@@ -1,0 +1,5 @@
+:HL["/paumonte.cl/_next/static/css/9de5993b0431eb5b.css","style"]
+:HL["/paumonte.cl/_next/static/css/e0cd3fb8213104fa.css","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"_not-found","h":96,"c":"$Q2"}]]
+0:{"b":"vNH61ltsNJJxm_m8FZ0M6","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
