@@ -2,8 +2,8 @@ node_modules
 .next
 out
 build
-imagenes
-data
+/imagenes
+/data
 .env
 .env*.local
 .DS_Store
