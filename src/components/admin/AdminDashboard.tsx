@@ -69,6 +69,7 @@ export function AdminDashboard({
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(
     null
   );
+  const [verifyingKv, setVerifyingKv] = useState(false);
 
   // New Fragrance inline form
   const [newFragName, setNewFragName] = useState("");
@@ -81,6 +82,31 @@ export function AdminDashboard({
   const showToast = (type: "ok" | "err", text: string) => {
     setToast({ type, text });
     window.setTimeout(() => setToast(null), 3200);
+  };
+
+  const handleVerifyUpstash = async () => {
+    setVerifyingKv(true);
+    try {
+      const res = await fetch("/api/admin/session?verify=1", {
+        cache: "no-store",
+      });
+      const data = await res.json();
+      if (data.storageMode) {
+        setStorageMode(data.storageMode);
+      }
+      if (data.kvHealth) {
+        showToast(
+          data.kvHealth.ok ? "ok" : "err",
+          data.kvHealth.message
+        );
+      } else {
+        showToast("err", "No se pudo verificar la conexión a Upstash.");
+      }
+    } catch {
+      showToast("err", "Error al probar conexión Upstash.");
+    } finally {
+      setVerifyingKv(false);
+    }
   };
 
   const persistCatalog = async (
@@ -313,16 +339,13 @@ export function AdminDashboard({
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Storage Mode Pill */}
-            <span
-              title={
-                storageMode === "kv"
-                  ? "Conectado a Vercel KV / Upstash Redis"
-                  : storageMode === "file"
-                    ? "Guardado local en archivo JSON"
-                    : "Modo memoria temporal (conecta Redis/KV en Vercel para persistencia global)"
-              }
-              className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium border ${
+            {/* Storage Mode Pill + Live Verify */}
+            <button
+              type="button"
+              disabled={verifyingKv}
+              onClick={handleVerifyUpstash}
+              title="Haz clic para probar la conexión a Upstash Redis"
+              className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium border cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-60 ${
                 storageMode === "kv"
                   ? "bg-[#485C34]/40 border-[#A3C982]/40 text-[#E5F7D4]"
                   : storageMode === "file"
@@ -330,13 +353,17 @@ export function AdminDashboard({
                     : "bg-[#E29242]/25 border-[#E29242]/60 text-[#FFE1BE]"
               }`}
             >
-              <Database className="w-3.5 h-3.5" />
+              {verifyingKv ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Database className="w-3.5 h-3.5" />
+              )}
               {storageMode === "kv"
-                ? "Nube KV Activa"
+                ? "Nube KV Activa · Probar"
                 : storageMode === "file"
-                  ? "Guardado Local"
-                  : "Falta KV en Vercel"}
-            </span>
+                  ? "Guardado Local · Probar"
+                  : "Falta KV en Vercel · Probar"}
+            </button>
 
             <Link
               href="/"
@@ -380,6 +407,14 @@ export function AdminDashboard({
                 )}
               </div>
             </div>
+            <button
+              type="button"
+              disabled={verifyingKv}
+              onClick={handleVerifyUpstash}
+              className="shrink-0 rounded-full bg-[#2D3510] text-[#FCFCE4] px-4 py-2 text-xs font-semibold hover:bg-[#3D3A13] cursor-pointer disabled:opacity-60"
+            >
+              {verifyingKv ? "Probando..." : "Probar Upstash Redis"}
+            </button>
           </div>
         )}
 

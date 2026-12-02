@@ -74,6 +74,90 @@ export async function detectStorageMode(): Promise<StorageMode> {
   }
 }
 
+export async function pingKvConnection(): Promise<{
+  configured: boolean;
+  ok: boolean;
+  latencyMs?: number;
+  hasCatalogKey?: boolean;
+  message: string;
+}> {
+  const kv = getKvConfig();
+  if (!kv) {
+    return {
+      configured: false,
+      ok: false,
+      message:
+        "No se detectaron UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN en Vercel.",
+    };
+  }
+
+  const startedAt = Date.now();
+  try {
+    const [pingRes, existsRes] = await Promise.all([
+      fetch(kv.url, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${kv.token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(["PING"]),
+        cache: "no-store",
+      }),
+      fetch(kv.url, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${kv.token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(["EXISTS", KV_KEY]),
+        cache: "no-store",
+      }),
+    ]);
+
+    const latencyMs = Date.now() - startedAt;
+    if (!pingRes.ok) {
+      return {
+        configured: true,
+        ok: false,
+        latencyMs,
+        message: `Upstash respondió HTTP ${pingRes.status}. Revisa tu token y URL.`,
+      };
+    }
+
+    const pingJson = (await pingRes.json()) as { result?: string };
+    const existsJson = existsRes.ok
+      ? ((await existsRes.json()) as { result?: number })
+      : { result: 0 };
+
+    if (pingJson.result !== "PONG") {
+      return {
+        configured: true,
+        ok: false,
+        latencyMs,
+        message: "Respuesta inesperada de Upstash Redis.",
+      };
+    }
+
+    return {
+      configured: true,
+      ok: true,
+      latencyMs,
+      hasCatalogKey: Number(existsJson.result) === 1,
+      message: `Upstash Redis conectado (${latencyMs} ms) · ${
+        Number(existsJson.result) === 1
+          ? "Catálogo guardado encontrado en la nube"
+          : "Listo para guardar tu primer cambio"
+      }.`,
+    };
+  } catch {
+    return {
+      configured: true,
+      ok: false,
+      message: "Error de red al conectar con Upstash Redis.",
+    };
+  }
+}
+
 export async function getCatalogState(): Promise<CatalogState> {
   const kv = getKvConfig();
   if (kv) {
@@ -85,7 +169,12 @@ export async function getCatalogState(): Promise<CatalogState> {
       if (res.ok) {
         const json = (await res.json()) as { result?: string | null };
         if (json.result) {
-          return normalizeState(JSON.parse(json.result) as Partial<CatalogState>);
+          const parsedFirst = JSON.parse(json.result) as unknown;
+          const parsedObj =
+            typeof parsedFirst === "string"
+              ? (JSON.parse(parsedFirst) as Partial<CatalogState>)
+              : (parsedFirst as Partial<CatalogState>);
+          return normalizeState(parsedObj);
         }
       }
     } catch (err) {
@@ -118,13 +207,13 @@ export async function saveCatalogState(nextState: CatalogState): Promise<{
 
   const kv = getKvConfig();
   if (kv) {
-    const res = await fetch(`${kv.url}/set/${encodeURIComponent(KV_KEY)}`, {
+    const res = await fetch(kv.url, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${kv.token}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(JSON.stringify(cleanState)),
+      body: JSON.stringify(["SET", KV_KEY, JSON.stringify(cleanState)]),
     });
     if (!res.ok) {
       throw new Error("No se pudo guardar en Vercel KV / Upstash Redis.");
