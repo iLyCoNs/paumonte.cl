@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { sanitizeSiteConfig } from "@/lib/campaigns";
 import { getCatalogState, saveCatalogState } from "@/lib/catalogStore";
 import {
   DEFAULT_CATALOG_STATE,
+  DEFAULT_SITE_CONFIG,
   type CatalogState,
   type Fragrance,
   type Product,
@@ -168,11 +170,21 @@ export async function PUT(req: NextRequest) {
         body.finishes !== undefined
           ? sanitizeFinishes(body.finishes)
           : current.finishes,
+      siteConfig:
+        body.siteConfig !== undefined
+          ? sanitizeSiteConfig(body.siteConfig, current.siteConfig || DEFAULT_SITE_CONFIG)
+          : current.siteConfig || DEFAULT_SITE_CONFIG,
       updatedAt: new Date().toISOString(),
     };
 
     const result = await saveCatalogState(nextState);
     revalidatePath("/");
+    revalidatePath("/sitemap.xml");
+    revalidatePath("/llms.txt");
+    revalidatePath("/llms-full.txt");
+    for (const product of result.state.products) {
+      revalidatePath(`/producto/${product.slug}`);
+    }
     return NextResponse.json(result);
   } catch (err) {
     return NextResponse.json(
@@ -205,6 +217,12 @@ export async function POST(req: NextRequest) {
       updatedAt: new Date().toISOString(),
     });
     revalidatePath("/");
+    revalidatePath("/sitemap.xml");
+    revalidatePath("/llms.txt");
+    revalidatePath("/llms-full.txt");
+    for (const product of result.state.products) {
+      revalidatePath(`/producto/${product.slug}`);
+    }
     return NextResponse.json(result);
   }
 

@@ -1,4 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import {
+  type MercadoPagoPaymentPayload,
+  reconcileMercadoPagoPayment,
+} from "@/lib/orderStore";
 
 interface WebhookBody {
   type?: string;
@@ -18,7 +23,11 @@ export async function POST(req: NextRequest) {
     // Some IPN notifications send query params without JSON body
   }
 
-  const topic = body.type || body.topic || req.nextUrl.searchParams.get("type") || req.nextUrl.searchParams.get("topic");
+  const topic =
+    body.type ||
+    body.topic ||
+    req.nextUrl.searchParams.get("type") ||
+    req.nextUrl.searchParams.get("topic");
   const paymentId =
     body.data?.id ||
     req.nextUrl.searchParams.get("data.id") ||
@@ -27,22 +36,29 @@ export async function POST(req: NextRequest) {
   if (topic === "payment" && paymentId && accessToken) {
     try {
       const verifyRes = await fetch(
-        `https://api.mercadopago.com/v1/payments/${encodeURIComponent(String(paymentId))}`,
+        `https://api.mercadopago.com/v1/payments/${encodeURIComponent(
+          String(paymentId)
+        )}`,
         {
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
+          cache: "no-store",
         }
       );
 
       if (verifyRes.ok) {
-        const payment = await verifyRes.json();
-        console.info("[MercadoPago Webhook]", {
+        const payment = (await verifyRes.json()) as MercadoPagoPaymentPayload;
+        const saved = await reconcileMercadoPagoPayment(payment);
+        if (saved?.paymentStatus === "approved") {
+          revalidatePath("/");
+        }
+        console.info("[MercadoPago Webhook Reconciled]", {
           paymentId: payment.id,
           status: payment.status,
-          statusDetail: payment.status_detail,
           externalReference: payment.external_reference,
           amount: payment.transaction_amount,
+          savedOrderStatus: saved?.paymentStatus,
         });
       }
     } catch (err) {

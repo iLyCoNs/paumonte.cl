@@ -2,11 +2,13 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import {
   DEFAULT_CATALOG_STATE,
+  DEFAULT_SITE_CONFIG,
   type CatalogState,
   type Fragrance,
   type Product,
   type WarmerFinish,
 } from "@/data/catalog";
+import { sanitizeSiteConfig } from "@/lib/campaigns";
 
 export type StorageMode = "kv" | "file" | "memory";
 
@@ -15,7 +17,7 @@ const LOCAL_FILE_PATH = path.join(process.cwd(), "data", "catalog-store.json");
 
 let memoryCatalog: CatalogState | null = null;
 
-function getKvConfig(): { url: string; token: string } | null {
+export function getKvConfig(): { url: string; token: string } | null {
   const url =
     process.env.UPSTASH_REDIS_REST_URL?.trim() ||
     process.env.KV_REST_API_URL?.trim();
@@ -55,10 +57,13 @@ function normalizeState(raw: Partial<CatalogState> | null | undefined): CatalogS
       }))
     : DEFAULT_CATALOG_STATE.finishes;
 
+  const siteConfig = sanitizeSiteConfig(raw.siteConfig, DEFAULT_SITE_CONFIG);
+
   return {
     products,
     fragrances,
     finishes,
+    siteConfig,
     updatedAt: raw.updatedAt || new Date().toISOString(),
   };
 }

@@ -30,3 +30,54 @@ body {
   background-color: #2D3510;
   color: #FCFCE4;
 }
+
+@keyframes pau-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(26px, 108vh, 0) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pau-float-sway {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(12px, -16px, 0) scale(1.25);
+    opacity: 0.95;
+  }
+}
+
+.pau-particle-fall {
+  animation-name: pau-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.pau-particle-float {
+  animation-name: pau-float-sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pau-particle-fall,
+  .pau-particle-float {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}

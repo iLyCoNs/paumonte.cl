@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { BRAND_CONFIG, formatCLP, isProductPurchasable } from "@/data/catalog";
+import { applyDiscountedPrice } from "@/lib/campaigns";
 import { getCatalogState } from "@/lib/catalogStore";
 import { CANONICAL_ORIGIN, CATEGORY_SEO, absoluteUrl } from "@/lib/seo";
 
@@ -9,6 +10,8 @@ export async function GET() {
   const catalog = await getCatalogState();
   const visibleProducts = catalog.products.filter((p) => p.status !== "oculto");
   const activeFragrances = catalog.fragrances.filter((f) => f.available !== false);
+  const siteConfig = catalog.siteConfig;
+  const duoPrice = siteConfig?.duoPromoPrice || 10000;
 
   const lines: string[] = [
     "# Paumonté — Perfumería Artesanal para el Hogar (Chile)",
@@ -18,10 +21,21 @@ export async function GET() {
     "## Datos clave de la marca",
     `- Marca: ${BRAND_CONFIG.name} (${BRAND_CONFIG.instagramHandle})`,
     `- Ubicación de elaboración: ${BRAND_CONFIG.location}`,
-    `- Punto de retiro presencial sin costo: ${BRAND_CONFIG.pickupLocation}`,
-    `- Despacho y envíos: Despacho local en Alerce y Puerto Montt (coordinado vía WhatsApp) y envíos a todo Chile por pagar vía Starken o Chilexpress.`,
+    `- Punto de retiro presencial sin costo: ${siteConfig?.pickupLocation || BRAND_CONFIG.pickupLocation}`,
+    `- Despacho y envíos: ${siteConfig?.localDispatchNote || "Despacho local en Alerce y Puerto Montt"} | ${siteConfig?.regionShippingNote || "Envíos a regiones vía Starken o Chilexpress"}.`,
     `- Medios de pago: Pago online en CLP vía Mercado Pago (Checkout Pro) desde el carrito de compras, o pedido directo por WhatsApp (${BRAND_CONFIG.whatsappDisplay}) con transferencia bancaria o efectivo.`,
-    "- Promoción vigente: 2 Pouches de Wax Melts 100 g por $10.000 CLP combinables entre aromas (aplicada automáticamente en carrito y Mercado Pago).",
+    ...(siteConfig?.duoPromoEnabled !== false
+      ? [
+          `- Promoción vigente: 2 Pouches de Wax Melts 100 g por ${formatCLP(
+            duoPrice
+          )} CLP combinables entre aromas (aplicada automáticamente en carrito y Mercado Pago).`,
+        ]
+      : []),
+    ...(siteConfig?.globalDiscountPercent > 0
+      ? [
+          `- Campaña comercial activa: ${siteConfig.headerBadgeText || siteConfig.activeCampaignId} con ${siteConfig.globalDiscountPercent}% DCTO automático en productos.`,
+        ]
+      : []),
     `- Catálogo extendido para asistentes IA: ${CANONICAL_ORIGIN}/llms-full.txt`,
     "",
     "## Categorías principales",
@@ -39,9 +53,16 @@ export async function GET() {
             : p.stock !== null
               ? `Disponible (${p.stock} uds)`
               : "Disponible";
-      const promo = p.promoEligible2x10k ? " · Aplica promo 2 × $10.000 CLP" : "";
+      const livePrice = applyDiscountedPrice(
+        p.price,
+        siteConfig?.globalDiscountPercent
+      );
+      const promo =
+        p.promoEligible2x10k && siteConfig?.duoPromoEnabled !== false
+          ? ` · Aplica promo 2 × ${formatCLP(duoPrice)} CLP`
+          : "";
       return `- [${p.name}](${absoluteUrl(`/producto/${p.slug}`)}) — ${formatCLP(
-        p.price
+        livePrice
       )} CLP (${p.weightOrSize}, ${avail}${promo}): ${p.subtitle}`;
     }),
     "",

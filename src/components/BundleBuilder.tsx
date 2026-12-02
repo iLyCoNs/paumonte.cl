@@ -3,18 +3,23 @@
 import React, { useState } from "react";
 import { Check, ShoppingBag, Sparkles } from "lucide-react";
 import { assetPath, formatCLP, isProductPurchasable } from "@/data/catalog";
+import { getCampaignPreset } from "@/lib/campaigns";
 import { useCart } from "@/context/CartContext";
 import { useCatalog } from "@/context/CatalogContext";
 
 export function BundleBuilder() {
-  const { addDuoPromo } = useCart();
-  const { products, fragrances } = useCatalog();
+  const { addDuoPromo, effectivePriceMap } = useCart();
+  const { products, fragrances, siteConfig } = useCatalog();
   const activeFragrances = fragrances.filter((f) => f.available !== false);
 
   const [scent1, setScent1] = useState<string>(activeFragrances[0]?.id ?? "");
   const [scent2, setScent2] = useState<string>(
     activeFragrances[1]?.id ?? activeFragrances[0]?.id ?? ""
   );
+
+  if (siteConfig.duoPromoEnabled === false) {
+    return null;
+  }
 
   const frag1 =
     activeFragrances.find((f) => f.id === scent1) ?? activeFragrances[0];
@@ -28,28 +33,43 @@ export function BundleBuilder() {
 
   if (!frag1 || !frag2) return null;
 
+  const preset = getCampaignPreset(siteConfig.activeCampaignId);
+  const duoPrice = siteConfig.duoPromoPrice || 10000;
+  const singleEffective = pouchProduct
+    ? effectivePriceMap[pouchProduct.id] ?? pouchProduct.price
+    : 5990;
+  const twoRegularCompare = (pouchProduct?.compareAtPrice || pouchProduct?.price || 7990) * 2;
+  const twoLaunchTotal = singleEffective * 2;
+  const finalDuoTotal = Math.min(twoLaunchTotal, duoPrice);
+
   return (
-    <section id="duo-promo" className="bg-[#2D3510] text-[#FCFCE4] py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+    <section
+      id="duo-promo"
+      style={{ backgroundColor: preset.visuals.duoBannerBgHex }}
+      className="text-[#FCFCE4] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 transition-colors duration-300"
+    >
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         {/* Left Selection Column */}
         <div className="lg:col-span-7 space-y-6">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.22em] text-[#E1BFA6] font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
-              Promoción Especial Paumonté
+              {siteConfig.headerBadgeText || "Promoción Especial Paumonté"}
             </span>
             <h2 className="font-serif text-4xl sm:text-5xl font-semibold mt-2 leading-tight">
-              Arma tu dúo <em className="italic font-normal text-[#E1BFA6]">2 × $10.000</em>
+              {siteConfig.duoPromoTitle}{" "}
+              <em className="italic font-normal text-[#E1BFA6]">
+                × {formatCLP(finalDuoTotal)}
+              </em>
             </h2>
             <p className="text-[#FCFCE4]/80 text-sm sm:text-base mt-2.5 max-w-xl">
-              Elige dos Pouches de 100 g (iguales o distintos) y llévalos por $10.000 CLP.
-              Ideal para alternar aromas entre día y noche o regalar.
+              {siteConfig.duoPromoSubtitle}
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {/* Slot 1 */}
-            <div className="rounded-2xl bg-[#3D3A13]/70 border border-[#E1BFA6]/25 p-4 space-y-3">
+            <div className="rounded-2xl bg-white/8 border border-[#E1BFA6]/25 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs uppercase tracking-widest text-[#E1BFA6] font-semibold">
                   1er Aroma (100 g)
@@ -69,7 +89,7 @@ export function BundleBuilder() {
                       className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs transition-all cursor-pointer ${
                         active
                           ? "bg-[#FCFCE4] text-[#2D3510] font-semibold shadow-xs"
-                          : "bg-black/15 text-[#FCFCE4]/90 hover:bg-black/25"
+                          : "bg-black/20 text-[#FCFCE4]/90 hover:bg-black/30"
                       }`}
                     >
                       <span className="flex items-center gap-2 truncate">
@@ -82,7 +102,9 @@ export function BundleBuilder() {
                       {active ? (
                         <Check className="w-3.5 h-3.5 shrink-0" />
                       ) : (
-                        <span className="text-[10px] opacity-70 shrink-0">{frag.family}</span>
+                        <span className="text-[10px] opacity-70 shrink-0">
+                          {frag.family}
+                        </span>
                       )}
                     </button>
                   );
@@ -91,7 +113,7 @@ export function BundleBuilder() {
             </div>
 
             {/* Slot 2 */}
-            <div className="rounded-2xl bg-[#3D3A13]/70 border border-[#E1BFA6]/25 p-4 space-y-3">
+            <div className="rounded-2xl bg-white/8 border border-[#E1BFA6]/25 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs uppercase tracking-widest text-[#E1BFA6] font-semibold">
                   2do Aroma (100 g)
@@ -111,7 +133,7 @@ export function BundleBuilder() {
                       className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs transition-all cursor-pointer ${
                         active
                           ? "bg-[#FCFCE4] text-[#2D3510] font-semibold shadow-xs"
-                          : "bg-black/15 text-[#FCFCE4]/90 hover:bg-black/25"
+                          : "bg-black/20 text-[#FCFCE4]/90 hover:bg-black/30"
                       }`}
                     >
                       <span className="flex items-center gap-2 truncate">
@@ -124,7 +146,9 @@ export function BundleBuilder() {
                       {active ? (
                         <Check className="w-3.5 h-3.5 shrink-0" />
                       ) : (
-                        <span className="text-[10px] opacity-70 shrink-0">{frag.family}</span>
+                        <span className="text-[10px] opacity-70 shrink-0">
+                          {frag.family}
+                        </span>
                       )}
                     </button>
                   );
@@ -139,7 +163,9 @@ export function BundleBuilder() {
           <div className="rounded-3xl bg-[#FAF6EF] text-[#2D3510] p-6 sm:p-8 shadow-2xl border border-[#E1BFA6]/40">
             <div className="flex items-center gap-4 pb-5 border-b border-[#2D3510]/10">
               <img
-                src={assetPath(pouchProduct?.image || "/images/pouch-wax-melts.jpg")}
+                src={assetPath(
+                  pouchProduct?.image || "/images/pouch-wax-melts.jpg"
+                )}
                 alt="Dúo de Pouches 100g Paumonté"
                 className="w-20 h-20 rounded-2xl object-cover shrink-0 bg-[#F2E6CD]"
               />
@@ -181,18 +207,26 @@ export function BundleBuilder() {
             </div>
 
             <div className="pt-4 border-t border-[#2D3510]/10 space-y-2">
-              <div className="flex justify-between text-xs text-[#7A5E48]">
-                <span>Valor regular (2 × $7.990)</span>
-                <span className="line-through">{formatCLP(15980)}</span>
-              </div>
-              <div className="flex justify-between text-xs text-[#7A5E48]">
-                <span>Valor individual lanzamiento</span>
-                <span className="line-through">{formatCLP(11980)}</span>
-              </div>
+              {twoRegularCompare > finalDuoTotal && (
+                <div className="flex justify-between text-xs text-[#7A5E48]">
+                  <span>Valor referencia anterior</span>
+                  <span className="line-through">
+                    {formatCLP(twoRegularCompare)}
+                  </span>
+                </div>
+              )}
+              {twoLaunchTotal > finalDuoTotal && (
+                <div className="flex justify-between text-xs text-[#7A5E48]">
+                  <span>2 unidades por separado</span>
+                  <span className="line-through">
+                    {formatCLP(twoLaunchTotal)}
+                  </span>
+                </div>
+              )}
               <div className="flex items-baseline justify-between pt-1">
                 <span className="font-semibold text-sm">Total Pack Dúo</span>
                 <span className="text-3xl font-bold text-[#2D3510]">
-                  {formatCLP(10000)}
+                  {formatCLP(finalDuoTotal)}
                 </span>
               </div>
             </div>
@@ -209,7 +243,7 @@ export function BundleBuilder() {
             >
               <ShoppingBag className="w-4 h-4 text-[#E1BFA6]" />
               {canPurchaseDuo
-                ? "Agregar Dúo 2 × $10.000 al carrito"
+                ? `Agregar Dúo 2 × ${formatCLP(finalDuoTotal)} al carrito`
                 : "Pouches 100 g agotados temporalmente"}
             </button>
           </div>

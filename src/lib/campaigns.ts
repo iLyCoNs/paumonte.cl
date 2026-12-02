@@ -1,0 +1,732 @@
+import {
+  CampaignPresetId,
+  DEFAULT_SITE_CONFIG,
+  SeasonalEffect,
+  SiteConfig,
+  formatCLP,
+  type Product,
+} from "@/data/catalog";
+
+export interface CampaignThemeVisuals {
+  announcementBgHex: string;
+  announcementTextHex: string;
+  announcementAccentHex: string;
+  heroBgHex: string;
+  heroBgCss: string;
+  heroEyebrowBgCss: string;
+  heroEyebrowTextHex: string;
+  heroEyebrowBorderHex: string;
+  heroTitleHex: string;
+  heroHighlightHex: string;
+  heroSubtitleHex: string;
+  heroPrimaryBtnBgHex: string;
+  heroPrimaryBtnTextHex: string;
+  heroSecondaryBtnBgCss: string;
+  heroSecondaryBtnBorderHex: string;
+  heroSecondaryBtnTextHex: string;
+  heroTrustHex: string;
+  heroShowcaseBorderHex: string;
+  duoBannerBgHex: string;
+  isDarkHero: boolean;
+}
+
+export interface CampaignPreset {
+  id: CampaignPresetId;
+  name: string;
+  shortLabel: string;
+  description: string;
+  previewSwatch: string;
+  recommendedDaysDuration: number;
+  patch: Omit<
+    SiteConfig,
+    | "pickupLocation"
+    | "pickupHours"
+    | "localDispatchNote"
+    | "regionShippingNote"
+    | "countdownEndsAt"
+  >;
+  visuals: CampaignThemeVisuals;
+}
+
+export const SEASONAL_EFFECT_OPTIONS: Array<{
+  id: SeasonalEffect;
+  label: string;
+  description: string;
+}> = [
+  {
+    id: "none",
+    label: "Sin efecto especial",
+    description: "Estética botánica limpia sin partículas superpuestas",
+  },
+  {
+    id: "sparkles",
+    label: "Destellos dorados",
+    description: "Chispas cálidas doradas flotando sutilmente en la portada",
+  },
+  {
+    id: "snow",
+    label: "Nieve navideña",
+    description: "Copos suaves de invierno ideales para Navidad o Año Nuevo",
+  },
+  {
+    id: "cyber_glow",
+    label: "Neón Cyber / Black",
+    description: "Destellos luminosos ámbar y cian de evento especial",
+  },
+  {
+    id: "petals",
+    label: "Pétalos botánicos",
+    description: "Pétalos rosa coral y crema ideales para Mamá o San Valentín",
+  },
+  {
+    id: "autumn",
+    label: "Hojas de otoño",
+    description: "Hojas ocres y terracota suaves evocando bosque del sur",
+  },
+];
+
+export const CAMPAIGN_PRESETS: Record<CampaignPresetId, CampaignPreset> = {
+  normal: {
+    id: "normal",
+    name: "Clásico Paumonté",
+    shortLabel: "Normal",
+    description:
+      "Identidad botánica habitual en tonos oliva profundo, crema y champaña.",
+    previewSwatch: "linear-gradient(135deg, #2D3510 0%, #9E7B42 100%)",
+    recommendedDaysDuration: 0,
+    patch: {
+      activeCampaignId: "normal",
+      seasonalEffect: DEFAULT_SITE_CONFIG.seasonalEffect,
+      announcementVisible: DEFAULT_SITE_CONFIG.announcementVisible,
+      announcementBadge: DEFAULT_SITE_CONFIG.announcementBadge,
+      announcementText: DEFAULT_SITE_CONFIG.announcementText,
+      announcementHighlight: DEFAULT_SITE_CONFIG.announcementHighlight,
+      headerBadgeText: DEFAULT_SITE_CONFIG.headerBadgeText,
+      heroEyebrow: DEFAULT_SITE_CONFIG.heroEyebrow,
+      heroTitle: DEFAULT_SITE_CONFIG.heroTitle,
+      heroTitleHighlight: DEFAULT_SITE_CONFIG.heroTitleHighlight,
+      heroSubtitle: DEFAULT_SITE_CONFIG.heroSubtitle,
+      heroPrimaryCta: DEFAULT_SITE_CONFIG.heroPrimaryCta,
+      heroSecondaryCta: DEFAULT_SITE_CONFIG.heroSecondaryCta,
+      heroPillars: DEFAULT_SITE_CONFIG.heroPillars,
+      heroShowcaseBadge: DEFAULT_SITE_CONFIG.heroShowcaseBadge,
+      heroShowcaseTitle: DEFAULT_SITE_CONFIG.heroShowcaseTitle,
+      heroShowcaseSubtitle: DEFAULT_SITE_CONFIG.heroShowcaseSubtitle,
+      countdownEnabled: false,
+      countdownLabel: "Oferta termina en",
+      duoPromoEnabled: true,
+      duoPromoPrice: 10000,
+      duoPromoTitle: DEFAULT_SITE_CONFIG.duoPromoTitle,
+      duoPromoSubtitle: DEFAULT_SITE_CONFIG.duoPromoSubtitle,
+      globalDiscountPercent: 0,
+    },
+    visuals: {
+      announcementBgHex: "#2D3510",
+      announcementTextHex: "#FCFCE4",
+      announcementAccentHex: "#E1BFA6",
+      heroBgHex: "#2D3510",
+      heroBgCss: "#2D3510",
+      heroEyebrowBgCss: "rgba(250, 246, 239, 0.12)",
+      heroEyebrowTextHex: "#E1BFA6",
+      heroEyebrowBorderHex: "rgba(225, 191, 166, 0.32)",
+      heroTitleHex: "#FCFCE4",
+      heroHighlightHex: "#E1BFA6",
+      heroSubtitleHex: "rgba(252, 252, 228, 0.86)",
+      heroPrimaryBtnBgHex: "#FCFCE4",
+      heroPrimaryBtnTextHex: "#2D3510",
+      heroSecondaryBtnBgCss: "rgba(255, 255, 255, 0.1)",
+      heroSecondaryBtnBorderHex: "rgba(225, 191, 166, 0.45)",
+      heroSecondaryBtnTextHex: "#FCFCE4",
+      heroTrustHex: "#E1BFA6",
+      heroShowcaseBorderHex: "rgba(225, 191, 166, 0.35)",
+      duoBannerBgHex: "#2D3510",
+      isDarkHero: true,
+    },
+  },
+  black_friday: {
+    id: "black_friday",
+    name: "Black Friday Paumonté",
+    shortLabel: "Black Friday",
+    description:
+      "Portada oscura de lujo en obsidiana y oro con contador activo, destellos elegantes y 15% DCTO global sugerido.",
+    previewSwatch: "linear-gradient(135deg, #12100E 0%, #E29242 100%)",
+    recommendedDaysDuration: 4,
+    patch: {
+      activeCampaignId: "black_friday",
+      seasonalEffect: "cyber_glow",
+      announcementVisible: true,
+      announcementBadge: "BLACK FRIDAY",
+      announcementText:
+        "Solo por pocos días · 15% DCTO automático en todo el catálogo +",
+      announcementHighlight: "Duo 2 × $8.990 CLP",
+      headerBadgeText: "Edición Black Friday",
+      heroEyebrow: "BLACK FRIDAY OFICIAL · HASTA AGOTAR STOCK",
+      heroTitle: "Aromas botánicos de lujo con",
+      heroTitleHighlight: "precios Black Friday",
+      heroSubtitle:
+        "Aprovecha descuentos exclusivos en pouches de cera vegetal, kits de inicio con quemador cerámico y sets de regalo. Stock artesanal limitado con envío a todo Chile.",
+      heroPrimaryCta: "Ver ofertas Black Friday",
+      heroSecondaryCta: "Armar Duo 2 × $8.990",
+      heroPillars: [
+        "15% DCTO automático en tienda",
+        "Stock artesanal limitado",
+        "Mercado Pago y retiro gratis",
+      ],
+      heroShowcaseBadge: "Black Friday Exclusive",
+      heroShowcaseTitle: "Tu ritual aromático al mejor precio del año",
+      heroShowcaseSubtitle: "Aplica directo al carrito · Sin cupones",
+      countdownEnabled: true,
+      countdownLabel: "Black Friday termina en",
+      duoPromoEnabled: true,
+      duoPromoPrice: 8990,
+      duoPromoTitle: "Especial Black Friday: 2 Pouches 100 g",
+      duoPromoSubtitle:
+        "Combina dos pouches artesanales por solo $8.990 CLP mientras dure el evento.",
+      globalDiscountPercent: 15,
+    },
+    visuals: {
+      announcementBgHex: "#14110F",
+      announcementTextHex: "#FBF7EE",
+      announcementAccentHex: "#F4B560",
+      heroBgHex: "#15120F",
+      heroBgCss:
+        "radial-gradient(circle at top right, rgba(226, 146, 66, 0.28), transparent 52%), linear-gradient(135deg, #15120F 0%, #241C16 58%, #1A210B 100%)",
+      heroEyebrowBgCss: "rgba(226, 146, 66, 0.18)",
+      heroEyebrowTextHex: "#F7C67E",
+      heroEyebrowBorderHex: "rgba(226, 146, 66, 0.45)",
+      heroTitleHex: "#FBF7EE",
+      heroHighlightHex: "#F4B560",
+      heroSubtitleHex: "rgba(239, 234, 224, 0.88)",
+      heroPrimaryBtnBgHex: "#E29242",
+      heroPrimaryBtnTextHex: "#1A140F",
+      heroSecondaryBtnBgCss: "rgba(255, 255, 255, 0.08)",
+      heroSecondaryBtnBorderHex: "rgba(242, 230, 205, 0.4)",
+      heroSecondaryBtnTextHex: "#FBF7EE",
+      heroTrustHex: "#F4B560",
+      heroShowcaseBorderHex: "rgba(226, 146, 66, 0.45)",
+      duoBannerBgHex: "#15120F",
+      isDarkHero: true,
+    },
+  },
+  navidad: {
+    id: "navidad",
+    name: "Navidad Botánica",
+    shortLabel: "Navidad",
+    description:
+      "Atmósfera festiva de pino, rojo vino y nieve cayendo suavemente para regalos y kits navideños.",
+    previewSwatch: "linear-gradient(135deg, #6E1E19 0%, #233818 100%)",
+    recommendedDaysDuration: 14,
+    patch: {
+      activeCampaignId: "navidad",
+      seasonalEffect: "snow",
+      announcementVisible: true,
+      announcementBadge: "NAVIDAD PAUMONTÉ",
+      announcementText: "Ediciones festivas listas para regalar ·",
+      announcementHighlight: "10% DCTO + Promo Dúo $9.500",
+      headerBadgeText: "Colección Navidad",
+      heroEyebrow: "REGALOS CON SENTIDO · ENVÍOS NAVIDEÑOS A TODO CHILE",
+      heroTitle: "Regala calidez artesanal esta",
+      heroTitleHighlight: "Navidad mágica",
+      heroSubtitle:
+        "Sorprende con Discovery Sets con cinta satinada, quemadores cerámicos y blends invernales de Manzana Canela & Cookies y Pino con Naranja Dulce.",
+      heroPrimaryCta: "Elegir regalos de Navidad",
+      heroSecondaryCta: "Armar Duo Regalo",
+      heroPillars: [
+        "Listo para regalar con cinta satinada",
+        "Blends exclusivos de temporada",
+        "Retiro sin costo en Puerto Montt",
+      ],
+      heroShowcaseBadge: "Edición Festiva",
+      heroShowcaseTitle: "Aromas de pino, especias y repostería tibia",
+      heroShowcaseSubtitle: "100% cera vegetal · Envoltura artesanal",
+      countdownEnabled: true,
+      countdownLabel: "Campaña navideña termina en",
+      duoPromoEnabled: true,
+      duoPromoPrice: 9500,
+      duoPromoTitle: "Dúo Navideño: 2 Pouches 100 g",
+      duoPromoSubtitle:
+        "Lleva dos pouches artesanales (incluye Edición Limitada festiva) para regalar o disfrutar en casa.",
+      globalDiscountPercent: 10,
+    },
+    visuals: {
+      announcementBgHex: "#6E1E19",
+      announcementTextHex: "#FBF7EE",
+      announcementAccentHex: "#F7C97E",
+      heroBgHex: "#FBF7EE",
+      heroBgCss:
+        "radial-gradient(circle at top right, rgba(156, 37, 32, 0.16), transparent 48%), radial-gradient(circle at bottom left, rgba(45, 53, 16, 0.12), transparent 52%), linear-gradient(180deg, #FBF7EE 0%, #F5EAE2 100%)",
+      heroEyebrowBgCss: "rgba(138, 35, 30, 0.1)",
+      heroEyebrowTextHex: "#7A1D18",
+      heroEyebrowBorderHex: "rgba(138, 35, 30, 0.3)",
+      heroTitleHex: "#233312",
+      heroHighlightHex: "#8A231E",
+      heroSubtitleHex: "#5E5247",
+      heroPrimaryBtnBgHex: "#7A1D18",
+      heroPrimaryBtnTextHex: "#FBF7EE",
+      heroSecondaryBtnBgCss: "rgba(35, 51, 18, 0.05)",
+      heroSecondaryBtnBorderHex: "rgba(35, 51, 18, 0.35)",
+      heroSecondaryBtnTextHex: "#233312",
+      heroTrustHex: "#5E5247",
+      heroShowcaseBorderHex: "rgba(138, 35, 30, 0.3)",
+      duoBannerBgHex: "#5D1915",
+      isDarkHero: false,
+    },
+  },
+  cyber_monday: {
+    id: "cyber_monday",
+    name: "CyberMonday Chile",
+    shortLabel: "CyberMonday",
+    description:
+      "Campaña digital de alto impacto en azul petróleo profundo y ámbar con contador en vivo.",
+    previewSwatch: "linear-gradient(135deg, #102B38 0%, #3182A1 100%)",
+    recommendedDaysDuration: 3,
+    patch: {
+      activeCampaignId: "cyber_monday",
+      seasonalEffect: "cyber_glow",
+      announcementVisible: true,
+      announcementBadge: "CYBERMONDAY",
+      announcementText: "Solo 72 horas online · 15% DCTO en tienda +",
+      announcementHighlight: "Duo 2 × $8.990 CLP",
+      headerBadgeText: "Cyber Oficial",
+      heroEyebrow: "CYBERMONDAY ONLINE · ENVÍOS A TODO CHILE",
+      heroTitle: "Tu hogar perfumado con precios",
+      heroTitleHighlight: "CyberMonday",
+      heroSubtitle:
+        "Activa tus espacios favoritos con nuestra promoción Cyber: descuento automático en todo el catálogo, kits cerámicos listos para encender y pago seguro con Mercado Pago.",
+      heroPrimaryCta: "Aprovechar Cyber",
+      heroSecondaryCta: "Armar Duo Cyber",
+      heroPillars: [
+        "15% DCTO automático sin código",
+        "Pago seguro con Mercado Pago",
+        "Despachos rápidos desde Puerto Montt",
+      ],
+      heroShowcaseBadge: "Cyber Offer",
+      heroShowcaseTitle: "Renueva tus aromas con descuento Cyber",
+      heroShowcaseSubtitle: "Promoción válida por tiempo limitado",
+      countdownEnabled: true,
+      countdownLabel: "Cyber termina en",
+      duoPromoEnabled: true,
+      duoPromoPrice: 8990,
+      duoPromoTitle: "Cyber Dúo: 2 Pouches 100 g",
+      duoPromoSubtitle:
+        "Combina tus fragancias favoritas y aprovecha el precio Cyber automático en el carrito.",
+      globalDiscountPercent: 15,
+    },
+    visuals: {
+      announcementBgHex: "#133544",
+      announcementTextHex: "#FBF7EE",
+      announcementAccentHex: "#7AD3EC",
+      heroBgHex: "#0F2430",
+      heroBgCss:
+        "radial-gradient(circle at top right, rgba(49, 130, 161, 0.34), transparent 52%), linear-gradient(135deg, #0F2430 0%, #173949 55%, #1D2912 100%)",
+      heroEyebrowBgCss: "rgba(49, 130, 161, 0.25)",
+      heroEyebrowTextHex: "#9CE4FA",
+      heroEyebrowBorderHex: "rgba(122, 211, 236, 0.4)",
+      heroTitleHex: "#FBF7EE",
+      heroHighlightHex: "#7AD3EC",
+      heroSubtitleHex: "rgba(239, 234, 224, 0.88)",
+      heroPrimaryBtnBgHex: "#3182A1",
+      heroPrimaryBtnTextHex: "#FBF7EE",
+      heroSecondaryBtnBgCss: "rgba(255, 255, 255, 0.08)",
+      heroSecondaryBtnBorderHex: "rgba(122, 211, 236, 0.45)",
+      heroSecondaryBtnTextHex: "#FBF7EE",
+      heroTrustHex: "#7AD3EC",
+      heroShowcaseBorderHex: "rgba(122, 211, 236, 0.4)",
+      duoBannerBgHex: "#133544",
+      isDarkHero: true,
+    },
+  },
+  dia_mama: {
+    id: "dia_mama",
+    name: "Día de la Mamá",
+    shortLabel: "Día Mamá",
+    description:
+      "Acentos en rosa coral y crema cálida con pétalos botánicos flotantes para regalar a mamá.",
+    previewSwatch: "linear-gradient(135deg, #E1725D 0%, #F2E6CD 100%)",
+    recommendedDaysDuration: 10,
+    patch: {
+      activeCampaignId: "dia_mama",
+      seasonalEffect: "petals",
+      announcementVisible: true,
+      announcementBadge: "ESPECIAL MAMÁ",
+      announcementText: "Regalos listos con lazo satinado ·",
+      announcementHighlight: "10% DCTO + Promo Dúo $9.500",
+      headerBadgeText: "Especial Mamá",
+      heroEyebrow: "DÍA DE LA MAMÁ · REGALOS ARTESANALES DESDE PUERTO MONTT",
+      heroTitle: "Regala momentos de calma para",
+      heroTitleHighlight: "celebrar a mamá",
+      heroSubtitle:
+        "Kits de inicio con quemador cerámico, cajas Discovery y aromas florales de Vainilla & Rosa Búlgara preparados a mano y listos para entregar.",
+      heroPrimaryCta: "Ver regalos para mamá",
+      heroSecondaryCta: "Armar Duo Regalo",
+      heroPillars: [
+        "Presentación regalo lista para entregar",
+        "Notas florales y cálidas envolventes",
+        "Retiro coordinado en Puerto Montt",
+      ],
+      heroShowcaseBadge: "Regalo Especial",
+      heroShowcaseTitle: "Bienestar y perfume botánico en cada rincón",
+      heroShowcaseSubtitle: "Incluye lazo satinado en cada caja y pouch",
+      countdownEnabled: true,
+      countdownLabel: "Especial Mamá termina en",
+      duoPromoEnabled: true,
+      duoPromoPrice: 9500,
+      duoPromoTitle: "Dúo Especial Mamá: 2 Pouches 100 g",
+      duoPromoSubtitle:
+        "Combina dos fragancias a elección para consentir a mamá o complementar su kit cerámico.",
+      globalDiscountPercent: 10,
+    },
+    visuals: {
+      announcementBgHex: "#9C3B2B",
+      announcementTextHex: "#FBF7EE",
+      announcementAccentHex: "#FAD4C9",
+      heroBgHex: "#FBF7EE",
+      heroBgCss:
+        "radial-gradient(circle at top right, rgba(225, 114, 93, 0.22), transparent 50%), linear-gradient(180deg, #FBF7EE 0%, #F7EAE4 100%)",
+      heroEyebrowBgCss: "rgba(225, 114, 93, 0.15)",
+      heroEyebrowTextHex: "#9C3B2B",
+      heroEyebrowBorderHex: "rgba(225, 114, 93, 0.35)",
+      heroTitleHex: "#2D3510",
+      heroHighlightHex: "#B84A36",
+      heroSubtitleHex: "#5E5247",
+      heroPrimaryBtnBgHex: "#B84A36",
+      heroPrimaryBtnTextHex: "#FBF7EE",
+      heroSecondaryBtnBgCss: "rgba(225, 114, 93, 0.08)",
+      heroSecondaryBtnBorderHex: "rgba(184, 74, 54, 0.35)",
+      heroSecondaryBtnTextHex: "#9C3B2B",
+      heroTrustHex: "#5E5247",
+      heroShowcaseBorderHex: "rgba(225, 114, 93, 0.35)",
+      duoBannerBgHex: "#7A2F23",
+      isDarkHero: false,
+    },
+  },
+  san_valentin: {
+    id: "san_valentin",
+    name: "San Valentín",
+    shortLabel: "San Valentín",
+    description:
+      "Edición romántica con pétalos suaves, fragancias florales/gourmand y promo especial en parejas.",
+    previewSwatch: "linear-gradient(135deg, #8B293B 0%, #E1725D 100%)",
+    recommendedDaysDuration: 7,
+    patch: {
+      activeCampaignId: "san_valentin",
+      seasonalEffect: "petals",
+      announcementVisible: true,
+      announcementBadge: "SAN VALENTÍN",
+      announcementText: "Enamora con aromas inolvidables ·",
+      announcementHighlight: "10% DCTO + Promo Dúo $9.500",
+      headerBadgeText: "San Valentín",
+      heroEyebrow: "SAN VALENTÍN · DETALLES QUE PERFUMAN EL HOGAR",
+      heroTitle: "Aromas románticos pensados para",
+      heroTitleHighlight: "compartir de a dos",
+      heroSubtitle:
+        "Desde Vainilla & Rosa Búlgara hasta Café Caramelo. Elige un kit cerámico o caja Discovery lista para sorprender este 14 de febrero.",
+      heroPrimaryCta: "Ver regalos románticos",
+      heroSecondaryCta: "Armar Duo Pareja",
+      heroPillars: [
+        "Notas de Rosa Búlgara y Café Caramelo",
+        "Empaque delicado con cinta crema",
+        "Envíos a todo Chile y retiro local",
+      ],
+      heroShowcaseBadge: "Edición Romántica",
+      heroShowcaseTitle: "Enciende un momento especial sin llama directa",
+      heroShowcaseSubtitle: "100% cera vegetal · Hecho a mano",
+      countdownEnabled: true,
+      countdownLabel: "San Valentín termina en",
+      duoPromoEnabled: true,
+      duoPromoPrice: 9500,
+      duoPromoTitle: "Dúo Romántico: 2 Pouches 100 g",
+      duoPromoSubtitle:
+        "Elige dos aromas que se complementen y disfruten juntos la promoción de temporada.",
+      globalDiscountPercent: 10,
+    },
+    visuals: {
+      announcementBgHex: "#6D1F2D",
+      announcementTextHex: "#FBF7EE",
+      announcementAccentHex: "#F8C6D0",
+      heroBgHex: "#FBF7EE",
+      heroBgCss:
+        "radial-gradient(circle at top right, rgba(194, 65, 91, 0.16), transparent 50%), linear-gradient(180deg, #FBF7EE 0%, #F6E8EA 100%)",
+      heroEyebrowBgCss: "rgba(139, 41, 59, 0.1)",
+      heroEyebrowTextHex: "#7A2131",
+      heroEyebrowBorderHex: "rgba(139, 41, 59, 0.3)",
+      heroTitleHex: "#2D3510",
+      heroHighlightHex: "#8B293B",
+      heroSubtitleHex: "#5E5247",
+      heroPrimaryBtnBgHex: "#8B293B",
+      heroPrimaryBtnTextHex: "#FBF7EE",
+      heroSecondaryBtnBgCss: "rgba(139, 41, 59, 0.05)",
+      heroSecondaryBtnBorderHex: "rgba(139, 41, 59, 0.35)",
+      heroSecondaryBtnTextHex: "#8B293B",
+      heroTrustHex: "#5E5247",
+      heroShowcaseBorderHex: "rgba(139, 41, 59, 0.25)",
+      duoBannerBgHex: "#6D1F2D",
+      isDarkHero: false,
+    },
+  },
+  otono_invierno: {
+    id: "otono_invierno",
+    name: "Otoño / Invierno del Sur",
+    shortLabel: "Otoño/Invierno",
+    description:
+      "Tonos especiados y hojas de otoño cayendo para días lluviosos y acogedores en casa.",
+    previewSwatch: "linear-gradient(135deg, #8A4D10 0%, #5B381B 100%)",
+    recommendedDaysDuration: 21,
+    patch: {
+      activeCampaignId: "otono_invierno",
+      seasonalEffect: "autumn",
+      announcementVisible: true,
+      announcementBadge: "TEMPORADA SUR",
+      announcementText: "Blends tibios para días de lluvia ·",
+      announcementHighlight: "2 Pouches 100 g × $10.000 CLP",
+      headerBadgeText: "Otoño / Invierno",
+      heroEyebrow: "TEMPORADA ACOGEDORA · HECHOS EN ALERCE, PUERTO MONTT",
+      heroTitle: "Aromas tibios que abrazan tu hogar",
+      heroTitleHighlight: "en días de lluvia",
+      heroSubtitle:
+        "Disfruta notas de Café Caramelo, Manzana Canela & Cookies y Ambre Sandal fundiendo suavemente mientras descansas en casa.",
+      heroPrimaryCta: "Ver aromas de temporada",
+      heroSecondaryCta: "Armar Duo Promo",
+      heroPillars: [
+        "Especiales para ambientes cálidos",
+        "Larga fijación con cera vegetal",
+        "Retiro local y despacho regional",
+      ],
+      heroShowcaseBadge: "Calidez Sureña",
+      heroShowcaseTitle: "Canela, maderas y café tostado en tu hogar",
+      heroShowcaseSubtitle: "Fusión limpia y duradera sin humo",
+      countdownEnabled: false,
+      countdownLabel: "Temporada termina en",
+      duoPromoEnabled: true,
+      duoPromoPrice: 10000,
+      duoPromoTitle: "Combina 2 Pouches de Temporada",
+      duoPromoSubtitle:
+        "Arma tu dúo otoñal e invernal con cualquier fragancia clásica o de edición limitada.",
+      globalDiscountPercent: 0,
+    },
+    visuals: {
+      announcementBgHex: "#5B381B",
+      announcementTextHex: "#FBF7EE",
+      announcementAccentHex: "#F0B46C",
+      heroBgHex: "#FBF7EE",
+      heroBgCss:
+        "radial-gradient(circle at top right, rgba(193, 111, 35, 0.2), transparent 50%), linear-gradient(180deg, #FBF7EE 0%, #F3E6D8 100%)",
+      heroEyebrowBgCss: "rgba(193, 111, 35, 0.15)",
+      heroEyebrowTextHex: "#8A4D10",
+      heroEyebrowBorderHex: "rgba(193, 111, 35, 0.3)",
+      heroTitleHex: "#3D251E",
+      heroHighlightHex: "#A75914",
+      heroSubtitleHex: "#5E5247",
+      heroPrimaryBtnBgHex: "#8A4D10",
+      heroPrimaryBtnTextHex: "#FBF7EE",
+      heroSecondaryBtnBgCss: "rgba(193, 111, 35, 0.08)",
+      heroSecondaryBtnBorderHex: "rgba(138, 77, 16, 0.35)",
+      heroSecondaryBtnTextHex: "#8A4D10",
+      heroTrustHex: "#5E5247",
+      heroShowcaseBorderHex: "rgba(193, 111, 35, 0.3)",
+      duoBannerBgHex: "#5B381B",
+      isDarkHero: false,
+    },
+  },
+};
+
+export function getCampaignPreset(
+  campaignId?: CampaignPresetId | string | null
+): CampaignPreset {
+  if (campaignId && campaignId in CAMPAIGN_PRESETS) {
+    return CAMPAIGN_PRESETS[campaignId as CampaignPresetId];
+  }
+  return CAMPAIGN_PRESETS.normal;
+}
+
+export function applyDiscountedPrice(
+  basePrice: number,
+  discountPercent?: number
+): number {
+  const safeBase = Math.max(100, Math.round(Number(basePrice) || 0));
+  const pct = Math.min(80, Math.max(0, Math.round(Number(discountPercent) || 0)));
+  if (pct <= 0) return safeBase;
+  const discounted = Math.round((safeBase * (100 - pct)) / 100 / 10) * 10;
+  return Math.max(100, discounted);
+}
+
+export function formatProductBadge(
+  product: Pick<Product, "badge" | "promoEligible2x10k">,
+  duoPromoEnabled: boolean,
+  duoPromoPrice: number
+): string | undefined {
+  if (!product.badge) return undefined;
+  if (product.promoEligible2x10k && /2\s*[×x]\s*\$/i.test(product.badge)) {
+    return duoPromoEnabled
+      ? `Promo 2 × ${formatCLP(duoPromoPrice)}`
+      : "100% Cera Vegetal";
+  }
+  return product.badge;
+}
+
+export function formatProductHighlight(
+  text: string,
+  duoPromoEnabled: boolean,
+  duoPromoPrice: number
+): string {
+  if (/2\s+(pouches\s+por\s+|×\s+)\$10\.000/i.test(text) || /\$10\.000\s*CLP/i.test(text)) {
+    if (!duoPromoEnabled) {
+      return text.replace(/\$10\.000/g, formatCLP(duoPromoPrice));
+    }
+    return text.replace(/\$10\.000/g, formatCLP(duoPromoPrice));
+  }
+  return text;
+}
+
+const VALID_CAMPAIGN_IDS = new Set<string>(Object.keys(CAMPAIGN_PRESETS));
+const VALID_EFFECT_IDS = new Set<string>(
+  SEASONAL_EFFECT_OPTIONS.map((opt) => opt.id)
+);
+
+function cleanText(value: unknown, fallback: string, maxLen = 260): string {
+  if (typeof value !== "string") return fallback;
+  const trimmed = value.trim();
+  if (!trimmed) return fallback;
+  return trimmed.slice(0, maxLen);
+}
+
+function cleanAllowEmpty(value: unknown, fallback: string, maxLen = 260): string {
+  if (typeof value !== "string") return fallback;
+  return value.trim().slice(0, maxLen);
+}
+
+export function sanitizeSiteConfig(
+  raw: Partial<SiteConfig> | null | undefined,
+  fallback: SiteConfig = DEFAULT_SITE_CONFIG
+): SiteConfig {
+  const base = fallback || DEFAULT_SITE_CONFIG;
+  if (!raw || typeof raw !== "object") {
+    return { ...base };
+  }
+
+  const activeCampaignId =
+    raw.activeCampaignId && VALID_CAMPAIGN_IDS.has(raw.activeCampaignId)
+      ? (raw.activeCampaignId as CampaignPresetId)
+      : base.activeCampaignId;
+
+  const seasonalEffect =
+    raw.seasonalEffect && VALID_EFFECT_IDS.has(raw.seasonalEffect)
+      ? (raw.seasonalEffect as SeasonalEffect)
+      : base.seasonalEffect;
+
+  const parsedPromoPrice = Math.round(Number(raw.duoPromoPrice));
+  const duoPromoPrice =
+    Number.isFinite(parsedPromoPrice) && parsedPromoPrice >= 1000
+      ? Math.min(500000, parsedPromoPrice)
+      : base.duoPromoPrice;
+
+  const parsedDiscount = Math.round(Number(raw.globalDiscountPercent));
+  const globalDiscountPercent = Number.isFinite(parsedDiscount)
+    ? Math.min(80, Math.max(0, parsedDiscount))
+    : base.globalDiscountPercent;
+
+  const rawPillars = Array.isArray(raw.heroPillars) ? raw.heroPillars : [];
+  const heroPillars: [string, string, string] = [
+    cleanText(rawPillars[0], base.heroPillars[0], 60),
+    cleanText(rawPillars[1], base.heroPillars[1], 60),
+    cleanText(rawPillars[2], base.heroPillars[2], 60),
+  ];
+
+  let countdownEndsAt = cleanAllowEmpty(
+    raw.countdownEndsAt,
+    base.countdownEndsAt,
+    40
+  );
+  if (countdownEndsAt && Number.isNaN(Date.parse(countdownEndsAt))) {
+    countdownEndsAt = base.countdownEndsAt;
+  }
+
+  return {
+    activeCampaignId,
+    seasonalEffect,
+    announcementVisible:
+      raw.announcementVisible === undefined
+        ? base.announcementVisible
+        : Boolean(raw.announcementVisible),
+    announcementBadge: cleanAllowEmpty(
+      raw.announcementBadge,
+      base.announcementBadge,
+      40
+    ),
+    announcementText: cleanText(
+      raw.announcementText,
+      base.announcementText,
+      140
+    ),
+    announcementHighlight: cleanAllowEmpty(
+      raw.announcementHighlight,
+      base.announcementHighlight,
+      100
+    ),
+    headerBadgeText: cleanAllowEmpty(
+      raw.headerBadgeText,
+      base.headerBadgeText,
+      48
+    ),
+    heroEyebrow: cleanText(raw.heroEyebrow, base.heroEyebrow, 100),
+    heroTitle: cleanText(raw.heroTitle, base.heroTitle, 90),
+    heroTitleHighlight: cleanAllowEmpty(
+      raw.heroTitleHighlight,
+      base.heroTitleHighlight,
+      60
+    ),
+    heroSubtitle: cleanText(raw.heroSubtitle, base.heroSubtitle, 320),
+    heroPrimaryCta: cleanText(raw.heroPrimaryCta, base.heroPrimaryCta, 48),
+    heroSecondaryCta: cleanAllowEmpty(
+      raw.heroSecondaryCta,
+      base.heroSecondaryCta,
+      48
+    ),
+    heroPillars,
+    heroShowcaseBadge: cleanAllowEmpty(
+      raw.heroShowcaseBadge,
+      base.heroShowcaseBadge,
+      48
+    ),
+    heroShowcaseTitle: cleanText(
+      raw.heroShowcaseTitle,
+      base.heroShowcaseTitle,
+      100
+    ),
+    heroShowcaseSubtitle: cleanText(
+      raw.heroShowcaseSubtitle,
+      base.heroShowcaseSubtitle,
+      120
+    ),
+    countdownEnabled:
+      raw.countdownEnabled === undefined
+        ? base.countdownEnabled
+        : Boolean(raw.countdownEnabled),
+    countdownLabel: cleanText(raw.countdownLabel, base.countdownLabel, 60),
+    countdownEndsAt,
+    duoPromoEnabled:
+      raw.duoPromoEnabled === undefined
+        ? base.duoPromoEnabled
+        : Boolean(raw.duoPromoEnabled),
+    duoPromoPrice,
+    duoPromoTitle: cleanText(raw.duoPromoTitle, base.duoPromoTitle, 80),
+    duoPromoSubtitle: cleanText(
+      raw.duoPromoSubtitle,
+      base.duoPromoSubtitle,
+      200
+    ),
+    globalDiscountPercent,
+    pickupLocation: cleanText(raw.pickupLocation, base.pickupLocation, 140),
+    pickupHours: cleanText(raw.pickupHours, base.pickupHours, 120),
+    localDispatchNote: cleanText(
+      raw.localDispatchNote,
+      base.localDispatchNote,
+      160
+    ),
+    regionShippingNote: cleanText(
+      raw.regionShippingNote,
+      base.regionShippingNote,
+      160
+    ),
+  };
+}

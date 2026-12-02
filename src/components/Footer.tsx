@@ -1,12 +1,16 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { Lock, MapPin, MessageCircle } from "lucide-react";
-import { BRAND_CONFIG } from "@/data/catalog";
+import { BRAND_CONFIG, formatCLP } from "@/data/catalog";
 import { CATEGORY_SEO } from "@/lib/seo";
+import { useCatalog } from "@/context/CatalogContext";
 import { BrandMark } from "./BrandMark";
 import { InstagramIcon } from "./InstagramIcon";
 
 export function Footer() {
+  const { siteConfig } = useCatalog();
   return (
     <footer className="bg-[#2D3510] text-[#FCFCE4] mt-auto border-t border-[#E1BFA6]/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
@@ -49,11 +53,13 @@ export function Footer() {
                 Catálogo Completo
               </Link>
             </li>
-            <li>
-              <Link href="/#duo-promo" className="hover:text-[#E1BFA6] transition-colors">
-                Armar Pack 2 × $10.000
-              </Link>
-            </li>
+            {siteConfig.duoPromoEnabled && (
+              <li>
+                <Link href="/#duo-promo" className="hover:text-[#E1BFA6] transition-colors">
+                  Armar Pack 2 × {formatCLP(siteConfig.duoPromoPrice)}
+                </Link>
+              </li>
+            )}
             <li>
               <Link href="/#aromas" className="hover:text-[#E1BFA6] transition-colors">
                 Guía de Aromas
@@ -82,7 +88,7 @@ export function Footer() {
           <div className="space-y-2.5 text-sm text-[#FCFCE4]/85">
             <div className="flex items-start gap-2">
               <MapPin className="w-4 h-4 text-[#E1BFA6] shrink-0 mt-0.5" />
-              <span>{BRAND_CONFIG.pickupLocation}</span>
+              <span>{siteConfig.pickupLocation}</span>
             </div>
             <a
               href={`https://wa.me/${BRAND_CONFIG.whatsappNumber}`}

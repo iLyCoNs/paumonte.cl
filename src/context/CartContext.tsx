@@ -1,7 +1,8 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { isProductPurchasable, type Product } from "@/data/catalog";
+import { formatCLP, isProductPurchasable, type Product } from "@/data/catalog";
+import { applyDiscountedPrice } from "@/lib/campaigns";
 import { calculateOrder } from "@/lib/pricing";
 import { useCatalog } from "@/context/CatalogContext";
 
@@ -35,7 +36,11 @@ interface CartContextValue {
   promoDiscount: number;
   eligiblePouchCount: number;
   remainingForNextPromo: number;
+  duoPromoEnabled: boolean;
+  duoPromoPrice: number;
+  globalDiscountPercent: number;
   finalTotal: number;
+  effectivePriceMap: Record<string, number>;
   toastMessage: string | null;
   openCart: () => void;
   closeCart: () => void;
@@ -51,7 +56,7 @@ const STORAGE_KEY = "paumonte_cart_v1";
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const { products, fragrances, finishes } = useCatalog();
+  const { products, fragrances, finishes, siteConfig } = useCatalog();
   const [items, setItems] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -208,7 +213,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return next;
     });
 
-    setToastMessage(`Dúo 2 × $10.000 agregado (${f1.name} + ${f2.name})`);
+    const promoLabel = formatCLP(siteConfig.duoPromoPrice || 10000);
+    setToastMessage(`Dúo 2 × ${promoLabel} agregado (${f1.name} + ${f2.name})`);
     setIsOpen(true);
   };
 
@@ -260,7 +266,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       products,
       fragrances,
       finishes,
+      siteConfig,
     });
+    const effectivePriceMap: Record<string, number> = {};
+    for (const p of products) {
+      effectivePriceMap[p.id] = applyDiscountedPrice(
+        p.price,
+        siteConfig.globalDiscountPercent
+      );
+    }
     return {
       totalItems: calc.totalItems,
       subtotal: calc.subtotal,
@@ -268,9 +282,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       promoDiscount: calc.promoDiscount,
       eligiblePouchCount: calc.eligiblePouchCount,
       remainingForNextPromo: calc.remainingForNextPromo,
+      duoPromoEnabled: calc.duoPromoEnabled,
+      duoPromoPrice: calc.duoPromoPrice,
+      globalDiscountPercent: calc.globalDiscountPercent,
       finalTotal: calc.finalTotal,
+      effectivePriceMap,
     };
-  }, [items, products, fragrances, finishes]);
+  }, [items, products, fragrances, finishes, siteConfig]);
 
   return (
     <CartContext.Provider

@@ -68,10 +68,60 @@ export interface WarmerFinish {
   available?: boolean;
 }
 
+export type CampaignPresetId =
+  | "normal"
+  | "black_friday"
+  | "navidad"
+  | "cyber_monday"
+  | "dia_mama"
+  | "san_valentin"
+  | "otono_invierno";
+
+export type SeasonalEffect =
+  | "none"
+  | "sparkles"
+  | "snow"
+  | "cyber_glow"
+  | "petals"
+  | "autumn";
+
+export interface SiteConfig {
+  activeCampaignId: CampaignPresetId;
+  seasonalEffect: SeasonalEffect;
+  announcementVisible: boolean;
+  announcementBadge: string;
+  announcementText: string;
+  announcementHighlight: string;
+  headerBadgeText: string;
+  heroEyebrow: string;
+  heroTitle: string;
+  heroTitleHighlight: string;
+  heroSubtitle: string;
+  heroPrimaryCta: string;
+  heroSecondaryCta: string;
+  heroPillars: [string, string, string];
+  heroShowcaseBadge: string;
+  heroShowcaseTitle: string;
+  heroShowcaseSubtitle: string;
+  countdownEnabled: boolean;
+  countdownLabel: string;
+  countdownEndsAt: string;
+  duoPromoEnabled: boolean;
+  duoPromoPrice: number;
+  duoPromoTitle: string;
+  duoPromoSubtitle: string;
+  globalDiscountPercent: number;
+  pickupLocation: string;
+  pickupHours: string;
+  localDispatchNote: string;
+  regionShippingNote: string;
+}
+
 export interface CatalogState {
   products: Product[];
   fragrances: Fragrance[];
   finishes: WarmerFinish[];
+  siteConfig: SiteConfig;
   updatedAt: string;
 }
 
@@ -369,10 +419,51 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
+export const DEFAULT_SITE_CONFIG: SiteConfig = {
+  activeCampaignId: "normal",
+  seasonalEffect: "none",
+  announcementVisible: true,
+  announcementBadge: "Alerce, Puerto Montt",
+  announcementText: "Retiro gratis en Puerto Montt ·",
+  announcementHighlight: "Promo 2 Pouches 100 g × $10.000 CLP",
+  headerBadgeText: "Perfumería artesanal",
+  heroEyebrow: "Alerce · Puerto Montt · Envíos a todo Chile",
+  heroTitle: "Cera vegetal artesanal que",
+  heroTitleHighlight: "transforma tu hogar",
+  heroSubtitle:
+    "Wax melts hechos a mano en el sur de Chile con 100% cera de soya ecológica. Elige tus aromas favoritos o arma tu dúo en promoción con envío a todo Chile o retiro en Puerto Montt.",
+  heroPrimaryCta: "Explorar catálogo",
+  heroSecondaryCta: "Armar Duo Promo",
+  heroPillars: [
+    "Flores que inspiran",
+    "Hojas que renuevan",
+    "Aromas que acompañan",
+  ],
+  heroShowcaseBadge: "Ritual Botánico",
+  heroShowcaseTitle: "Funde suavemente, perfuma por horas",
+  heroShowcaseSubtitle: "Sin llama directa · Sin hollín · 100% cera vegetal",
+  countdownEnabled: false,
+  countdownLabel: "Oferta termina en",
+  countdownEndsAt: "",
+  duoPromoEnabled: true,
+  duoPromoPrice: 10000,
+  duoPromoTitle: "Combina 2 Pouches 100 g",
+  duoPromoSubtitle:
+    "Mezcla dos fragancias (o repite tu favorita) y llévate el par a precio especial de campaña.",
+  globalDiscountPercent: 0,
+  pickupLocation: BRAND_CONFIG.pickupLocation,
+  pickupHours: "Martes a Sábado · 10:30 a 19:30 hrs (previa coordinación)",
+  localDispatchNote:
+    "Puerto Montt y Alerce · Coordinamos horario exacto de entrega",
+  regionShippingNote:
+    "Todo Chile · Despacho vía Starken / Chilexpress desde Puerto Montt",
+};
+
 export const DEFAULT_CATALOG_STATE: CatalogState = {
   products: PRODUCTS,
   fragrances: FRAGRANCES,
   finishes: WARMER_FINISHES,
+  siteConfig: DEFAULT_SITE_CONFIG,
   updatedAt: "2026-12-01T00:00:00.000Z",
 };
 

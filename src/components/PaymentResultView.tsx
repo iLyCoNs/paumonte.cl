@@ -6,8 +6,10 @@ import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   ArrowLeft,
+  CalendarClock,
   CheckCircle2,
   Clock,
+  MapPin,
   MessageCircle,
   ShoppingBag,
 } from "lucide-react";
@@ -20,10 +22,36 @@ type PaymentStatusType = "success" | "pending" | "failure";
 interface SavedOrderSnapshot {
   externalReference: string;
   customerName?: string;
+  customerPhone?: string;
+  customerEmail?: string;
   deliveryLabel?: string;
   addressOrNote?: string;
+  preferredSchedule?: string;
   total?: number;
   summaryLines?: string[];
+}
+
+interface VerifiedOrderReceipt {
+  externalReference: string;
+  createdAt: string;
+  paymentStatus: string;
+  customerName: string;
+  deliveryLabel: string;
+  deliveryAddress: string;
+  deliveryCommune: string;
+  preferredSchedule: string;
+  deliveryNotes?: string;
+  items: Array<{
+    productName: string;
+    quantity: number;
+    lineTotal: number;
+    scentName?: string;
+    finishName?: string;
+  }>;
+  total: number;
+  mpPaymentId?: string;
+  mpPaymentMethod?: string;
+  mpPaidAt?: string;
 }
 
 interface PaymentResultViewProps {
@@ -44,7 +72,7 @@ const OUTCOME_CONTENT: Record<
     badge: "Pago aprobado",
     title: "¡Gracias por tu compra en Paumonté!",
     subtitle:
-      "Tu pago con Mercado Pago fue procesado correctamente. Envíanos tu comprobante por WhatsApp con un clic para coordinar entrega o retiro.",
+      "Tu pago con Mercado Pago fue procesado correctamente y ya quedó registrado en nuestro sistema con tus datos de entrega.",
     toneBg: "bg-[#485C34]/15",
     toneText: "text-[#2D3510]",
   },
@@ -70,30 +98,85 @@ function PaymentResultInner({ outcome }: PaymentResultViewProps) {
   const searchParams = useSearchParams();
   const { clearCart, openCart } = useCart();
   const [savedOrder, setSavedOrder] = useState<SavedOrderSnapshot | null>(null);
+  const [verifiedReceipt, setVerifiedReceipt] =
+    useState<VerifiedOrderReceipt | null>(null);
 
   const paymentId =
     searchParams.get("payment_id") || searchParams.get("collection_id");
   const externalRef = searchParams.get("external_reference");
-  const mpStatus = searchParams.get("status") || searchParams.get("collection_status");
+  const mpStatus =
+    searchParams.get("status") || searchParams.get("collection_status");
 
   useEffect(() => {
+    let parsedSnapshot: SavedOrderSnapshot | null = null;
     try {
       const raw = window.sessionStorage.getItem("paumonte_last_order");
       if (raw) {
-        setSavedOrder(JSON.parse(raw) as SavedOrderSnapshot);
+        parsedSnapshot = JSON.parse(raw) as SavedOrderSnapshot;
+        setSavedOrder(parsedSnapshot);
       }
     } catch {
       // Ignore sessionStorage errors
+    }
+
+    const refToVerify = externalRef || parsedSnapshot?.externalReference;
+    if (paymentId || refToVerify) {
+      fetch("/api/orders/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          paymentId: paymentId || undefined,
+          externalReference: refToVerify || undefined,
+        }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { order?: VerifiedOrderReceipt | null } | null) => {
+          if (data?.order) {
+            setVerifiedReceipt(data.order);
+          }
+        })
+        .catch(() => {
+          // Ignore verification network error in UI fallback
+        });
     }
 
     if (outcome === "success") {
       clearCart();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [outcome]);
+  }, [outcome, paymentId, externalRef]);
 
   const copy = OUTCOME_CONTENT[outcome];
-  const refCode = externalRef || savedOrder?.externalReference;
+  const refCode =
+    verifiedReceipt?.externalReference ||
+    externalRef ||
+    savedOrder?.externalReference;
+  const resolvedTotal = verifiedReceipt?.total ?? savedOrder?.total;
+  const resolvedName = verifiedReceipt?.customerName || savedOrder?.customerName;
+  const resolvedDeliveryLabel =
+    verifiedReceipt?.deliveryLabel || savedOrder?.deliveryLabel;
+  const resolvedAddress =
+    verifiedReceipt?.deliveryAddress
+      ? `${verifiedReceipt.deliveryAddress}${
+          verifiedReceipt.deliveryCommune
+            ? ` (${verifiedReceipt.deliveryCommune})`
+            : ""
+        }`
+      : savedOrder?.addressOrNote;
+  const resolvedSchedule =
+    verifiedReceipt?.preferredSchedule || savedOrder?.preferredSchedule;
+
+  const summaryLines =
+    verifiedReceipt?.items && verifiedReceipt.items.length > 0
+      ? verifiedReceipt.items.map((item) => {
+          const variant = [item.scentName, item.finishName]
+            .filter(Boolean)
+            .join(" · ");
+          return `• ${item.quantity}x ${item.productName}${
+            variant ? ` (${variant})` : ""
+          } — ${formatCLP(item.lineTotal)}`;
+        })
+      : savedOrder?.summaryLines;
 
   const whatsappText = [
     outcome === "success"
@@ -103,18 +186,23 @@ function PaymentResultInner({ outcome }: PaymentResultViewProps) {
         : "🌿 *CONSULTA DE PEDIDO — PAUMONTÉ*",
     "",
     ...(refCode ? [`🔖 *Código pedido:* ${refCode}`] : []),
-    ...(paymentId ? [`💳 *ID Pago Mercado Pago:* ${paymentId}`] : []),
-    ...(savedOrder?.customerName ? [`👤 *Cliente:* ${savedOrder.customerName}`] : []),
-    ...(savedOrder?.summaryLines?.length
-      ? ["", "🛍️ *Detalle:*", ...savedOrder.summaryLines]
+    ...(paymentId || verifiedReceipt?.mpPaymentId
+      ? [
+          `💳 *ID Pago Mercado Pago:* ${
+            paymentId || verifiedReceipt?.mpPaymentId
+          }`,
+        ]
       : []),
-    ...(savedOrder?.total ? ["", `💰 *Total:* ${formatCLP(savedOrder.total)}`] : []),
-    ...(savedOrder?.deliveryLabel
-      ? [`📦 *Entrega:* ${savedOrder.deliveryLabel}`]
+    ...(resolvedName ? [`👤 *Cliente:* ${resolvedName}`] : []),
+    ...(summaryLines?.length
+      ? ["", "🛍️ *Detalle:*", ...summaryLines]
       : []),
-    ...(savedOrder?.addressOrNote
-      ? [`📍 *Dirección / Nota:* ${savedOrder.addressOrNote}`]
+    ...(resolvedTotal ? ["", `💰 *Total pagado:* ${formatCLP(resolvedTotal)}`] : []),
+    ...(resolvedDeliveryLabel
+      ? [`📦 *Entrega:* ${resolvedDeliveryLabel}`]
       : []),
+    ...(resolvedAddress ? [`📍 *Dirección / Retiro:* ${resolvedAddress}`] : []),
+    ...(resolvedSchedule ? [`🕒 *Horario preferido:* ${resolvedSchedule}`] : []),
   ].join("\n");
 
   const Icon =
@@ -155,26 +243,67 @@ function PaymentResultInner({ outcome }: PaymentResultViewProps) {
             </p>
           </div>
 
-          {(refCode || paymentId || mpStatus) && (
-            <div className="rounded-2xl bg-[#FAF6EF] border border-[#2D3510]/10 p-4 text-left text-xs space-y-1.5 text-[#3D251E]">
+          {(refCode ||
+            paymentId ||
+            mpStatus ||
+            resolvedAddress ||
+            resolvedSchedule) && (
+            <div className="rounded-2xl bg-[#FAF6EF] border border-[#2D3510]/10 p-4 text-left text-xs space-y-2 text-[#3D251E]">
               {refCode && (
                 <div className="flex justify-between gap-2">
                   <span className="text-[#7A5E48]">Referencia de pedido:</span>
                   <span className="font-semibold text-[#2D3510]">{refCode}</span>
                 </div>
               )}
-              {paymentId && (
+              {(paymentId || verifiedReceipt?.mpPaymentId) && (
                 <div className="flex justify-between gap-2">
-                  <span className="text-[#7A5E48]">N° operación Mercado Pago:</span>
-                  <span className="font-semibold text-[#2D3510]">{paymentId}</span>
+                  <span className="text-[#7A5E48]">
+                    N° operación Mercado Pago:
+                  </span>
+                  <span className="font-semibold text-[#2D3510]">
+                    {paymentId || verifiedReceipt?.mpPaymentId}
+                  </span>
                 </div>
               )}
-              {savedOrder?.total && (
+              {verifiedReceipt?.mpPaymentMethod && (
                 <div className="flex justify-between gap-2">
-                  <span className="text-[#7A5E48]">Monto:</span>
-                  <span className="font-semibold text-[#2D3510]">
-                    {formatCLP(savedOrder.total)}
+                  <span className="text-[#7A5E48]">Medio de pago:</span>
+                  <span className="font-semibold text-[#2D3510] uppercase">
+                    {verifiedReceipt.mpPaymentMethod}
                   </span>
+                </div>
+              )}
+              {resolvedName && (
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#7A5E48]">Comprador:</span>
+                  <span className="font-semibold text-[#2D3510]">
+                    {resolvedName}
+                  </span>
+                </div>
+              )}
+              {resolvedTotal && (
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#7A5E48]">Total:</span>
+                  <span className="font-semibold text-[#2D3510]">
+                    {formatCLP(resolvedTotal)}
+                  </span>
+                </div>
+              )}
+              {resolvedDeliveryLabel && (
+                <div className="pt-2 border-t border-[#2D3510]/10 space-y-1">
+                  <div className="flex items-start gap-1.5 text-[#2D3510] font-medium">
+                    <MapPin className="w-3.5 h-3.5 mt-0.5 text-[#9E7B42] shrink-0" />
+                    <span>
+                      {resolvedDeliveryLabel}
+                      {resolvedAddress ? ` — ${resolvedAddress}` : ""}
+                    </span>
+                  </div>
+                  {resolvedSchedule && (
+                    <div className="flex items-center gap-1.5 text-[#5E5247]">
+                      <CalendarClock className="w-3.5 h-3.5 text-[#9E7B42] shrink-0" />
+                      <span>Horario preferido: {resolvedSchedule}</span>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -191,7 +320,7 @@ function PaymentResultInner({ outcome }: PaymentResultViewProps) {
             >
               <MessageCircle className="w-4 h-4 text-[#E1BFA6]" />
               {outcome === "success"
-                ? "Coordinar entrega por WhatsApp"
+                ? "Confirmar horario por WhatsApp"
                 : "Escribir a Paumonté por WhatsApp"}
             </a>
 

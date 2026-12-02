@@ -4,12 +4,14 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Search, SlidersHorizontal } from "lucide-react";
 import {
+  formatCLP,
   type Product,
   type ProductCategory,
   type ScentFamily,
 } from "@/data/catalog";
 import { CATEGORY_SEO } from "@/lib/seo";
 import { useCatalog } from "@/context/CatalogContext";
+import { useCart } from "@/context/CartContext";
 import { ProductCard } from "./ProductCard";
 import { ProductQuickViewModal } from "./ProductQuickViewModal";
 
@@ -31,6 +33,7 @@ const FAMILIES: Array<"Todas" | ScentFamily> = [
 
 export function CatalogSection() {
   const { products } = useCatalog();
+  const { duoPromoEnabled, duoPromoPrice } = useCart();
   const [selectedCategory, setSelectedCategory] =
     useState<"Todos" | ProductCategory>("Todos");
   const [selectedFamily, setSelectedFamily] =
@@ -83,9 +86,20 @@ export function CatalogSection() {
             Catálogo Paumonté
           </h2>
           <p className="text-[#5E5247] mt-2 max-w-2xl text-sm sm:text-base">
-            Elige tus formatos favoritos en cera 100% vegetal. Combina cualquier par de{" "}
-            <strong className="text-[#2D3510]">Pouches 100 g</strong> y obtén el valor
-            promocional <strong className="text-[#2D3510]">2 × $10.000</strong> en tu carrito.
+            Elige tus formatos favoritos en cera 100% vegetal.{" "}
+            {duoPromoEnabled ? (
+              <>
+                Combina cualquier par de{" "}
+                <strong className="text-[#2D3510]">Pouches 100 g</strong> y obtén
+                el valor promocional{" "}
+                <strong className="text-[#2D3510]">
+                  2 × {formatCLP(duoPromoPrice)}
+                </strong>{" "}
+                en tu carrito.
+              </>
+            ) : (
+              "Elaborados artesanalmente en Alerce, Puerto Montt, listos para envío o retiro sin costo."
+            )}
           </p>
         </div>
 

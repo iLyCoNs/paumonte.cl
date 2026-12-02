@@ -9,6 +9,7 @@ import {
   isProductPurchasable,
   type Product,
 } from "@/data/catalog";
+import { formatProductBadge, formatProductHighlight } from "@/lib/campaigns";
 import { useCart } from "@/context/CartContext";
 import { useCatalog } from "@/context/CatalogContext";
 
@@ -21,7 +22,8 @@ export function ProductQuickViewModal({
   product,
   onClose,
 }: ProductQuickViewModalProps) {
-  const { addItem, openCart } = useCart();
+  const { addItem, openCart, effectivePriceMap, duoPromoEnabled, duoPromoPrice } =
+    useCart();
   const { fragrances, finishes } = useCatalog();
 
   const activeFragrances = fragrances.filter((f) => f.available !== false);
@@ -105,14 +107,19 @@ export function ProductQuickViewModal({
               <Clock className="w-3.5 h-3.5" />
               Próximamente
             </span>
-          ) : (
-            product.badge && (
+          ) : (() => {
+            const badgeText = formatProductBadge(
+              product,
+              duoPromoEnabled,
+              duoPromoPrice
+            );
+            return badgeText ? (
               <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-[#2D3510] text-[#FCFCE4] px-3 py-1 text-xs font-medium">
                 <Sparkles className="w-3.5 h-3.5 text-[#E1BFA6]" />
-                {product.badge}
+                {badgeText}
               </span>
-            )
-          )}
+            ) : null;
+          })()}
           {product.isReferential && (
             <span className="absolute bottom-3 left-3 rounded-md bg-black/45 text-white/90 px-2.5 py-1 text-[10px]">
               Imagen referencial · Se reemplazará por foto real
@@ -144,7 +151,9 @@ export function ProductQuickViewModal({
               {product.highlights.map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-[#485C34] shrink-0 mt-0.5" />
-                  <span>{item}</span>
+                  <span>
+                    {formatProductHighlight(item, duoPromoEnabled, duoPromoPrice)}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -221,18 +230,31 @@ export function ProductQuickViewModal({
           {/* Price + Quantity + Action */}
           <div className="mt-auto pt-6 border-t border-[#2D3510]/10 flex flex-wrap items-center justify-between gap-4">
             <div>
-              {product.compareAtPrice && (
-                <div className="text-xs text-[#8D7D6E] line-through">
-                  {formatCLP(product.compareAtPrice)}
-                </div>
-              )}
-              <div className="text-2xl font-bold text-[#2D3510]">
-                {formatCLP(product.price * quantity)}
-              </div>
-              {product.promoEligible2x10k && purchasable && (
+              {(() => {
+                const effectivePrice = effectivePriceMap[product.id] ?? product.price;
+                const strikePrice =
+                  product.compareAtPrice && product.compareAtPrice > effectivePrice
+                    ? product.compareAtPrice
+                    : effectivePrice < product.price
+                      ? product.price
+                      : undefined;
+                return (
+                  <>
+                    {strikePrice && (
+                      <div className="text-xs text-[#8D7D6E] line-through">
+                        {formatCLP(strikePrice * quantity)}
+                      </div>
+                    )}
+                    <div className="text-2xl font-bold text-[#2D3510]">
+                      {formatCLP(effectivePrice * quantity)}
+                    </div>
+                  </>
+                );
+              })()}
+              {product.promoEligible2x10k && duoPromoEnabled && purchasable && (
                 <div className="text-[11px] text-[#3D3A13] flex items-center gap-1">
                   <Flame className="w-3 h-3 text-[#E29242]" />
-                  Aplica promo 2 × $10.000
+                  Aplica promo 2 × {formatCLP(duoPromoPrice)}
                 </div>
               )}
             </div>

@@ -3,9 +3,11 @@
 import React, { createContext, useCallback, useContext, useState } from "react";
 import {
   DEFAULT_CATALOG_STATE,
+  DEFAULT_SITE_CONFIG,
   type CatalogState,
   type Fragrance,
   type Product,
+  type SiteConfig,
   type WarmerFinish,
 } from "@/data/catalog";
 
@@ -13,6 +15,7 @@ interface CatalogContextValue {
   products: Product[];
   fragrances: Fragrance[];
   finishes: WarmerFinish[];
+  siteConfig: SiteConfig;
   updatedAt: string;
   setCatalogState: (next: CatalogState) => void;
   refreshCatalog: (includeHidden?: boolean) => Promise<void>;
@@ -52,6 +55,7 @@ export function CatalogProvider({
         products: catalog.products,
         fragrances: catalog.fragrances,
         finishes: catalog.finishes,
+        siteConfig: catalog.siteConfig || DEFAULT_SITE_CONFIG,
         updatedAt: catalog.updatedAt,
         setCatalogState: setCatalog,
         refreshCatalog,

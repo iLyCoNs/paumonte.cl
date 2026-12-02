@@ -25,6 +25,7 @@ import {
   isProductPurchasable,
   type Product,
 } from "@/data/catalog";
+import { formatProductBadge, formatProductHighlight } from "@/lib/campaigns";
 import { useCart } from "@/context/CartContext";
 import { useCatalog } from "@/context/CatalogContext";
 import { CategoryPageClient } from "./CategoryPageClient";
@@ -40,7 +41,8 @@ export function ProductDetailClient({
   categorySlug,
   relatedProducts,
 }: ProductDetailClientProps) {
-  const { addItem, openCart } = useCart();
+  const { addItem, openCart, effectivePriceMap, duoPromoEnabled, duoPromoPrice } =
+    useCart();
   const { fragrances, finishes } = useCatalog();
 
   const activeFragrances = fragrances.filter((f) => f.available !== false);
@@ -73,12 +75,17 @@ export function ProductDetailClient({
   const isComingSoon = product.status === "proximamente";
   const maxQty = product.stock !== null ? Math.max(1, product.stock) : 50;
 
-  const discountPct =
-    product.compareAtPrice && product.compareAtPrice > product.price
-      ? Math.round(
-          ((product.compareAtPrice - product.price) / product.compareAtPrice) * 100
-        )
-      : 0;
+  const effectivePrice = effectivePriceMap[product.id] ?? product.price;
+  const strikePrice =
+    product.compareAtPrice && product.compareAtPrice > effectivePrice
+      ? product.compareAtPrice
+      : effectivePrice < product.price
+        ? product.price
+        : undefined;
+
+  const discountPct = strikePrice
+    ? Math.round(((strikePrice - effectivePrice) / strikePrice) * 100)
+    : 0;
 
   const handleAddToCart = (openDrawerAfter: boolean) => {
     if (!purchasable) return;
@@ -145,12 +152,19 @@ export function ProductDetailClient({
                   <Clock className="w-3.5 h-3.5" />
                   Próximamente
                 </span>
-              ) : product.badge ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2D3510] text-[#FCFCE4] px-3.5 py-1.5 text-xs font-medium">
-                  <Sparkles className="w-3.5 h-3.5 text-[#E1BFA6]" />
-                  {product.badge}
-                </span>
-              ) : null}
+              ) : (() => {
+                const badgeText = formatProductBadge(
+                  product,
+                  duoPromoEnabled,
+                  duoPromoPrice
+                );
+                return badgeText ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2D3510] text-[#FCFCE4] px-3.5 py-1.5 text-xs font-medium">
+                    <Sparkles className="w-3.5 h-3.5 text-[#E1BFA6]" />
+                    {badgeText}
+                  </span>
+                ) : null;
+              })()}
 
               {!isSoldOut && discountPct > 0 && (
                 <span className="ml-auto rounded-full bg-[#E1725D] text-white px-3 py-1.5 text-xs font-bold">
@@ -191,20 +205,21 @@ export function ProductDetailClient({
           <div className="bg-white rounded-2xl border border-[#2D3510]/12 p-5 space-y-2">
             <div className="flex items-baseline gap-3">
               <span className="text-3xl sm:text-4xl font-bold text-[#2D3510]">
-                {formatCLP(product.price)}
+                {formatCLP(effectivePrice)}
               </span>
-              {product.compareAtPrice && (
+              {strikePrice && (
                 <span className="text-base text-[#8D7D6E] line-through">
-                  {formatCLP(product.compareAtPrice)}
+                  {formatCLP(strikePrice)}
                 </span>
               )}
               <span className="text-xs font-medium text-[#7A5E48]">CLP</span>
             </div>
 
-            {product.promoEligible2x10k && purchasable && (
+            {product.promoEligible2x10k && duoPromoEnabled && purchasable && (
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2D3510] bg-[#F2E6CD] px-3 py-1.5 rounded-full">
                 <Flame className="w-3.5 h-3.5 text-[#C16F23]" />
-                Lleva 2 Pouches 100 g (iguales o distintos) por $10.000 CLP en tu carrito
+                Lleva 2 Pouches 100 g (iguales o distintos) por{" "}
+                {formatCLP(duoPromoPrice)} CLP en tu carrito
               </div>
             )}
 
@@ -397,7 +412,9 @@ export function ProductDetailClient({
                 {product.highlights.map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
                     <Check className="w-4 h-4 text-[#485C34] shrink-0 mt-0.5" />
-                    <span>{item}</span>
+                    <span>
+                      {formatProductHighlight(item, duoPromoEnabled, duoPromoPrice)}
+                    </span>
                   </li>
                 ))}
               </ul>

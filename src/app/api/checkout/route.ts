@@ -1,12 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { calculateOrder, type RawCartLine } from "@/lib/pricing";
 import { getCatalogState } from "@/lib/catalogStore";
+import {
+  buildOrderLineItems,
+  generateExternalReference,
+  type OrderRecord,
+  upsertOrder,
+  validateCustomerAndDeliveryInput,
+  type RawCustomerDeliveryInput,
+} from "@/lib/orderStore";
 
-interface CheckoutRequestBody {
+interface CheckoutRequestBody extends RawCustomerDeliveryInput {
   items?: RawCartLine[];
-  customerName?: string;
-  deliveryMethod?: "retiro" | "puerto-montt" | "regiones";
-  addressOrNote?: string;
 }
 
 function resolveSiteOrigin(req: NextRequest): string {
@@ -52,17 +57,23 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  let liveCatalog;
   let order;
+  let validatedCustomerDelivery;
   try {
-    const liveCatalog = await getCatalogState();
+    liveCatalog = await getCatalogState();
     order = calculateOrder(body.items, liveCatalog, { enforceStock: true });
+    validatedCustomerDelivery = validateCustomerAndDeliveryInput(
+      body,
+      liveCatalog.siteConfig
+    );
   } catch (err) {
     return NextResponse.json(
       {
         error:
           err instanceof Error
             ? err.message
-            : "No se pudieron validar los productos del carrito.",
+            : "No se pudieron validar los datos del pedido.",
       },
       { status: 400 }
     );
@@ -75,12 +86,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const { customer, delivery } = validatedCustomerDelivery;
   const origin = resolveSiteOrigin(req);
   const isHttps = origin.startsWith("https://");
-  const externalReference = `PAU-${Date.now()}-${Math.random()
-    .toString(36)
-    .slice(2, 7)
-    .toUpperCase()}`;
+  const externalReference = generateExternalReference();
 
   const preferencePayload: Record<string, unknown> = {
     items: order.mpItems,
@@ -91,26 +100,31 @@ export async function POST(req: NextRequest) {
       pending: `${origin}/pago/pendiente`,
       failure: `${origin}/pago/fallo`,
     },
+    payer: {
+      name: customer.name.slice(0, 80),
+      email: customer.email,
+      phone: {
+        number: customer.phone,
+      },
+    },
     metadata: {
-      customer_name: (body.customerName || "").slice(0, 100),
-      delivery_method: body.deliveryMethod || "retiro",
-      address_or_note: (body.addressOrNote || "").slice(0, 200),
+      customer_name: customer.name,
+      customer_phone: customer.phone,
+      customer_email: customer.email,
+      delivery_method: delivery.method,
+      delivery_address: delivery.address,
+      delivery_commune: delivery.commune,
+      preferred_schedule: delivery.preferredSchedule,
+      delivery_notes: delivery.notes,
       promo_pairs: order.promoPairsCount,
       promo_discount_clp: order.promoDiscount,
       total_clp: order.finalTotal,
     },
   };
 
-  // Mercado Pago requires HTTPS back_urls when auto_return is enabled
   if (isHttps) {
     preferencePayload.auto_return = "approved";
     preferencePayload.notification_url = `${origin}/api/mercadopago/webhook`;
-  }
-
-  if (body.customerName?.trim()) {
-    preferencePayload.payer = {
-      name: body.customerName.trim().slice(0, 80),
-    };
   }
 
   try {
@@ -144,6 +158,27 @@ export async function POST(req: NextRequest) {
       isTestToken && mpData.sandbox_init_point
         ? mpData.sandbox_init_point
         : mpData.init_point;
+
+    const now = new Date().toISOString();
+    const record: OrderRecord = {
+      id: externalReference,
+      externalReference,
+      createdAt: now,
+      updatedAt: now,
+      paymentChannel: "mercadopago",
+      paymentStatus: "pending",
+      fulfillmentStatus: "nuevo",
+      campaignId: liveCatalog.siteConfig.activeCampaignId,
+      customer,
+      delivery,
+      items: buildOrderLineItems(order),
+      subtotal: order.subtotal,
+      promoDiscount: order.promoDiscount,
+      total: order.finalTotal,
+      mpPreferenceId: typeof mpData.id === "string" ? mpData.id : undefined,
+      stockDeducted: false,
+    };
+    await upsertOrder(record);
 
     return NextResponse.json({
       preferenceId: mpData.id,

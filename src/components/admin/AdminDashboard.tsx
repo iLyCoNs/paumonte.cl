@@ -1,16 +1,18 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
   CheckCircle2,
+  ClipboardList,
   Copy,
   Database,
   ExternalLink,
   Flame,
   Loader2,
   LogOut,
+  Megaphone,
   Minus,
   Package,
   Pencil,
@@ -29,10 +31,13 @@ import {
   type Product,
   type ProductStatus,
   type ScentFamily,
+  type SiteConfig,
 } from "@/data/catalog";
 import { useCatalog } from "@/context/CatalogContext";
 import { BrandMark } from "@/components/BrandMark";
 import { ProductEditorModal } from "./ProductEditorModal";
+import { CampaignEditorPanel } from "./CampaignEditorPanel";
+import { OrdersPanel } from "./OrdersPanel";
 import type { StorageMode } from "@/lib/catalogStore";
 
 interface AdminDashboardProps {
@@ -41,7 +46,7 @@ interface AdminDashboardProps {
   onLogout: () => void;
 }
 
-type AdminTab = "products" | "fragrances";
+type AdminTab = "products" | "campaigns" | "orders" | "fragrances";
 type StatusFilter = "todos" | ProductStatus;
 
 const FRAGRANCE_FAMILIES: ScentFamily[] = [
@@ -56,7 +61,14 @@ export function AdminDashboard({
   isDefaultPassword,
   onLogout,
 }: AdminDashboardProps) {
-  const { products, fragrances, finishes, setCatalogState } = useCatalog();
+  const {
+    products,
+    fragrances,
+    finishes,
+    siteConfig,
+    setCatalogState,
+    refreshCatalog,
+  } = useCatalog();
   const [storageMode, setStorageMode] = useState<StorageMode>(initialStorageMode);
   const [activeTab, setActiveTab] = useState<AdminTab>("products");
   const [search, setSearch] = useState("");
@@ -79,10 +91,10 @@ export function AdminDashboard({
   const [newFragMood, setNewFragMood] = useState("");
   const [newFragLimited, setNewFragLimited] = useState(false);
 
-  const showToast = (type: "ok" | "err", text: string) => {
+  const showToast = useCallback((type: "ok" | "err", text: string) => {
     setToast({ type, text });
     window.setTimeout(() => setToast(null), 3200);
-  };
+  }, []);
 
   const handleVerifyUpstash = async () => {
     setVerifyingKv(true);
@@ -463,11 +475,11 @@ export function AdminDashboard({
 
         {/* Tab Switcher + New Product Button */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2D3510]/10 pb-4">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setActiveTab("products")}
-              className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-full px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                 activeTab === "products"
                   ? "bg-[#2D3510] text-[#FCFCE4] shadow-xs"
                   : "bg-white text-[#3D251E] border border-[#2D3510]/12"
@@ -478,8 +490,32 @@ export function AdminDashboard({
             </button>
             <button
               type="button"
+              onClick={() => setActiveTab("campaigns")}
+              className={`inline-flex items-center gap-2 rounded-full px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                activeTab === "campaigns"
+                  ? "bg-[#2D3510] text-[#FCFCE4] shadow-xs"
+                  : "bg-white text-[#3D251E] border border-[#2D3510]/12"
+              }`}
+            >
+              <Megaphone className="w-4 h-4 text-[#E1BFA6]" />
+              Portada, Ofertas y Precios
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("orders")}
+              className={`inline-flex items-center gap-2 rounded-full px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                activeTab === "orders"
+                  ? "bg-[#2D3510] text-[#FCFCE4] shadow-xs"
+                  : "bg-white text-[#3D251E] border border-[#2D3510]/12"
+              }`}
+            >
+              <ClipboardList className="w-4 h-4 text-[#E1BFA6]" />
+              Pedidos y Ventas
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveTab("fragrances")}
-              className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-full px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                 activeTab === "fragrances"
                   ? "bg-[#2D3510] text-[#FCFCE4] shadow-xs"
                   : "bg-white text-[#3D251E] border border-[#2D3510]/12"
@@ -911,6 +947,38 @@ export function AdminDashboard({
               </div>
             </div>
           </div>
+        )}
+
+        {/* Tab 2: Campaigns, Header & Pricing CMS */}
+        {activeTab === "campaigns" && (
+          <CampaignEditorPanel
+            siteConfig={siteConfig}
+            products={products}
+            saving={savingGlobal}
+            onSave={async (
+              nextSiteConfig: SiteConfig,
+              nextProducts?: Product[],
+              successMsg?: string
+            ) => {
+              await persistCatalog(
+                {
+                  siteConfig: nextSiteConfig,
+                  ...(nextProducts ? { products: nextProducts } : {}),
+                },
+                successMsg
+              );
+            }}
+          />
+        )}
+
+        {/* Tab 3: Orders & Sales Registry */}
+        {activeTab === "orders" && (
+          <OrdersPanel
+            onShowToast={showToast}
+            onOrderStockChanged={async () => {
+              await refreshCatalog(true);
+            }}
+          />
         )}
 
         {/* Footer Reset */}

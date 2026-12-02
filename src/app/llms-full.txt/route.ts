@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { BRAND_CONFIG, formatCLP, isProductPurchasable } from "@/data/catalog";
-import { STORE_FAQS } from "@/data/faq";
+import { buildStoreFaqs } from "@/data/faq";
+import { applyDiscountedPrice } from "@/lib/campaigns";
 import { getCatalogState } from "@/lib/catalogStore";
 import {
   CANONICAL_ORIGIN,
@@ -16,6 +17,8 @@ export async function GET() {
   const visibleProducts = catalog.products.filter((p) => p.status !== "oculto");
   const activeFragrances = catalog.fragrances.filter((f) => f.available !== false);
   const activeFinishes = catalog.finishes.filter((w) => w.available !== false);
+  const siteConfig = catalog.siteConfig;
+  const duoPrice = siteConfig?.duoPromoPrice || 10000;
 
   const sections: string[] = [
     "# Paumonté — Guía Completa de Catálogo y Tienda Online (llms-full.txt)",
@@ -27,16 +30,22 @@ export async function GET() {
     "## 1. Sobre Paumonté",
     `${BRAND_CONFIG.name} es un emprendimiento artesanal de perfumería para el hogar ubicado en ${BRAND_CONFIG.location}.`,
     "Elabora wax melts (ceras aromáticas sin mecha para quemador cerámico) con cera 100% vegetal, moldes botánicos hechos a mano, empaques en papel kraft natural con cinta satinada crema y kits listos para regalar.",
-    `Pilares de marca: ${BRAND_CONFIG.pillars.join(" · ")}.`,
+    `Pilares de marca: ${(siteConfig?.heroPillars || BRAND_CONFIG.pillars).join(" · ")}.`,
     "",
     "## 2. Cómo comprar, pagos y entregas en Chile",
     "- Carrito de compras integrado con cálculo automático de promociones y validación de stock en tiempo real.",
     "- Pago en línea: Mercado Pago Checkout Pro en pesos chilenos (CLP) — tarjetas de débito, crédito y medios habilitados por Mercado Pago.",
     `- Pedido asistido por WhatsApp: ${BRAND_CONFIG.whatsappDisplay} (https://wa.me/${BRAND_CONFIG.whatsappNumber}) con transferencia bancaria o efectivo al retirar.`,
-    `- Retiro presencial gratuito: ${BRAND_CONFIG.pickupLocation}.`,
-    "- Despacho local: Alerce y Puerto Montt (coordinado vía WhatsApp tras el pedido).",
-    "- Envíos a regiones de Chile: Por pagar vía Starken o Chilexpress.",
-    "- Promoción automática vigente: Cualquier combinación de 2 Pouches de 100 g por $10.000 CLP (ahorro de $1.980 sobre el precio lanzamiento de $5.990 c/u y $5.980 sobre precio normal).",
+    `- Retiro presencial gratuito: ${siteConfig?.pickupLocation || BRAND_CONFIG.pickupLocation} (${siteConfig?.pickupHours || "previa coordinación"}).`,
+    `- Despacho local: ${siteConfig?.localDispatchNote || "Alerce y Puerto Montt (coordinado en horario preferido)"}.`,
+    `- Envíos a regiones de Chile: ${siteConfig?.regionShippingNote || "Por pagar vía Starken o Chilexpress"}.`,
+    ...(siteConfig?.duoPromoEnabled !== false
+      ? [
+          `- Promoción automática vigente: Cualquier combinación de 2 Pouches de 100 g por ${formatCLP(
+            duoPrice
+          )} CLP.`,
+        ]
+      : []),
     "",
     "## 3. Categorías de la tienda",
     ...CATEGORY_SEO.map(
@@ -47,6 +56,10 @@ export async function GET() {
     "## 4. Ficha completa de productos",
     ...visibleProducts.map((p) => {
       const cat = getCategoryByName(p.category);
+      const livePrice = applyDiscountedPrice(
+        p.price,
+        siteConfig?.globalDiscountPercent
+      );
       const statusText =
         p.status === "proximamente"
           ? "Próximamente"
@@ -60,13 +73,17 @@ export async function GET() {
         `- URL del producto: ${absoluteUrl(`/producto/${p.slug}`)}`,
         `- Categoría: ${p.category}${cat ? ` (${absoluteUrl(`/categoria/${cat.slug}`)})` : ""}`,
         `- SKU: ${p.id.toUpperCase()}`,
-        `- Precio actual: ${formatCLP(p.price)} CLP${
-          p.compareAtPrice ? ` (precio normal tachado: ${formatCLP(p.compareAtPrice)} CLP)` : ""
+        `- Precio actual: ${formatCLP(livePrice)} CLP${
+          p.compareAtPrice ? ` (precio anterior: ${formatCLP(p.compareAtPrice)} CLP)` : ""
         }`,
         `- Disponibilidad: ${statusText}`,
         `- Formato / Contenido: ${p.weightOrSize}`,
         `- Familias olfativas: ${p.families.join(", ")}`,
-        `- Aplica promo 2 × $10.000: ${p.promoEligible2x10k ? "Sí" : "No"}`,
+        `- Aplica promo Dúo: ${
+          p.promoEligible2x10k && siteConfig?.duoPromoEnabled !== false
+            ? `Sí (${formatCLP(duoPrice)} CLP el par)`
+            : "No"
+        }`,
         `- Descripción: ${p.description || p.subtitle}`,
         ...(p.highlights.length > 0
           ? [`- Atributos destacados: ${p.highlights.join(" | ")}`]
@@ -86,7 +103,7 @@ export async function GET() {
     ...activeFinishes.map((w) => `- **${w.name}**: ${w.note}`),
     "",
     "## 7. Preguntas Frecuentes (FAQ)",
-    ...STORE_FAQS.map((q) => `### ${q.question}\n${q.answer}`),
+    ...buildStoreFaqs(siteConfig).map((q) => `### ${q.question}\n${q.answer}`),
     "",
   ];
 

@@ -1,11 +1,14 @@
 import {
   BRAND_CONFIG,
+  DEFAULT_SITE_CONFIG,
   isProductPurchasable,
   type CatalogState,
   type Product,
   type ProductCategory,
+  type SiteConfig,
 } from "@/data/catalog";
-import { STORE_FAQS } from "@/data/faq";
+import { applyDiscountedPrice } from "@/lib/campaigns";
+import { buildStoreFaqs } from "@/data/faq";
 
 export const CANONICAL_ORIGIN = "https://www.paumonte.cl";
 
@@ -101,7 +104,9 @@ export function getSchemaAvailability(product: Product): string {
   return "https://schema.org/InStock";
 }
 
-export function buildOrganizationSchema() {
+export function buildOrganizationSchema(
+  siteConfig: SiteConfig = DEFAULT_SITE_CONFIG
+) {
   return {
     "@type": "Store",
     "@id": `${CANONICAL_ORIGIN}/#organization`,
@@ -118,10 +123,11 @@ export function buildOrganizationSchema() {
     telephone: "+56962461811",
     priceRange: "$3.490 - $9.990 CLP",
     currenciesAccepted: "CLP",
-    paymentAccepted: "Mercado Pago, Tarjeta de Débito, Tarjeta de Crédito, Transferencia Bancaria, Efectivo",
+    paymentAccepted:
+      "Mercado Pago, Tarjeta de Débito, Tarjeta de Crédito, Transferencia Bancaria, Efectivo",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Av. Presidente Ibáñez #432 (Punto de retiro Salón de Belleza Nicole)",
+      streetAddress: siteConfig.pickupLocation || BRAND_CONFIG.pickupLocation,
       addressLocality: "Puerto Montt",
       addressRegion: "Los Lagos",
       addressCountry: "CL",
@@ -134,11 +140,11 @@ export function buildOrganizationSchema() {
   };
 }
 
-export function buildFaqSchema() {
+export function buildFaqSchema(siteConfig: SiteConfig = DEFAULT_SITE_CONFIG) {
   return {
     "@type": "FAQPage",
     "@id": `${CANONICAL_ORIGIN}/#faq`,
-    mainEntity: STORE_FAQS.map((item) => ({
+    mainEntity: buildStoreFaqs(siteConfig).map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: {
@@ -149,12 +155,19 @@ export function buildFaqSchema() {
   };
 }
 
-export function buildProductSchemaNode(product: Product) {
+export function buildProductSchemaNode(
+  product: Product,
+  siteConfig?: SiteConfig
+) {
   const categoryInfo = getCategoryByName(product.category);
   const productUrl = absoluteUrl(`/producto/${product.slug}`);
   const imgUrl = product.image.startsWith("data:")
     ? `${CANONICAL_ORIGIN}/images/pouch-wax-melts.jpg`
     : absoluteAssetUrl(product.image);
+  const livePrice = applyDiscountedPrice(
+    product.price,
+    siteConfig?.globalDiscountPercent
+  );
 
   return {
     "@type": "Product",
@@ -169,12 +182,12 @@ export function buildProductSchemaNode(product: Product) {
       "@type": "Brand",
       name: BRAND_CONFIG.name,
     },
-    material: "Cera 100% vegetal" ,
+    material: "Cera 100% vegetal",
     offers: {
       "@type": "Offer",
       url: productUrl,
       priceCurrency: "CLP",
-      price: product.price,
+      price: livePrice,
       availability: getSchemaAvailability(product),
       itemCondition: "https://schema.org/NewCondition",
       seller: {
@@ -186,10 +199,11 @@ export function buildProductSchemaNode(product: Product) {
 
 export function buildHomeGraphSchema(catalog: CatalogState) {
   const visibleProducts = catalog.products.filter((p) => p.status !== "oculto");
+  const siteConfig = catalog.siteConfig ?? DEFAULT_SITE_CONFIG;
   return {
     "@context": "https://schema.org",
     "@graph": [
-      buildOrganizationSchema(),
+      buildOrganizationSchema(siteConfig),
       {
         "@type": "WebSite",
         "@id": `${CANONICAL_ORIGIN}/#website`,
@@ -217,10 +231,10 @@ export function buildHomeGraphSchema(catalog: CatalogState) {
           "@type": "ListItem",
           position: index + 1,
           url: absoluteUrl(`/producto/${product.slug}`),
-          item: buildProductSchemaNode(product),
+          item: buildProductSchemaNode(product, siteConfig),
         })),
       },
-      buildFaqSchema(),
+      buildFaqSchema(siteConfig),
     ],
   };
 }

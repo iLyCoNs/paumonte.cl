@@ -1,9 +1,13 @@
+"use client";
+
 import React from "react";
 import { Flame, Leaf, MapPin, MessageCircle, Sparkles } from "lucide-react";
 import { BRAND_CONFIG, assetPath } from "@/data/catalog";
+import { useCatalog } from "@/context/CatalogContext";
 import { InstagramIcon } from "./InstagramIcon";
 
 export function RitualGuide() {
+  const { siteConfig } = useCatalog();
   return (
     <section className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-20">
       {/* Cómo usar & Comparativa */}
@@ -111,7 +115,8 @@ export function RitualGuide() {
               <MapPin className="w-5 h-5 text-[#2D3510] shrink-0 mt-0.5" />
               <div className="text-xs">
                 <div className="font-semibold text-[#2D3510]">Punto de Venta Físico</div>
-                <div className="text-[#5E5247] mt-0.5">{BRAND_CONFIG.pickupLocation}</div>
+                <div className="text-[#5E5247] mt-0.5">{siteConfig.pickupLocation}</div>
+                <div className="text-[11px] text-[#7A5E48] mt-1">{siteConfig.pickupHours}</div>
               </div>
             </div>
 

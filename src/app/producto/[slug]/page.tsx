@@ -13,12 +13,14 @@ import {
   getCategoryByName,
 } from "@/lib/seo";
 import { Navbar } from "@/components/Navbar";
+import { SeasonalEffects } from "@/components/SeasonalEffects";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { ToastNotification } from "@/components/ToastNotification";
 import { ProductDetailClient } from "@/components/ProductDetailClient";
 import { FaqSection } from "@/components/FaqSection";
 import { JsonLd } from "@/components/JsonLd";
+import { applyDiscountedPrice } from "@/lib/campaigns";
 
 export const dynamic = "force-dynamic";
 
@@ -41,10 +43,17 @@ export async function generateMetadata({
   }
 
   const canonical = absoluteUrl(`/producto/${product.slug}`);
+  const livePrice = applyDiscountedPrice(
+    product.price,
+    catalog.siteConfig?.globalDiscountPercent
+  );
   const title = `${product.name} · ${product.category} | Paumonté Chile`;
-  const promoText = product.promoEligible2x10k ? " (Promo 2 × $10.000)" : "";
+  const promoText =
+    product.promoEligible2x10k && catalog.siteConfig?.duoPromoEnabled !== false
+      ? ` (Promo 2 × ${formatCLP(catalog.siteConfig?.duoPromoPrice || 10000)})`
+      : "";
   const description = `${product.name} (${product.weightOrSize}) a ${formatCLP(
-    product.price
+    livePrice
   )} CLP${promoText}. ${product.subtitle}. Compra con Mercado Pago o WhatsApp desde Puerto Montt a todo Chile.`;
 
   const ogImg = product.image.startsWith("data:")
@@ -86,7 +95,7 @@ export async function generateMetadata({
     },
     other: {
       "og:type": "product",
-      "product:price:amount": String(product.price),
+      "product:price:amount": String(livePrice),
       "product:price:currency": "CLP",
     },
   };
@@ -120,7 +129,7 @@ export default async function ProductDetailPage({
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      buildOrganizationSchema(),
+      buildOrganizationSchema(catalog.siteConfig),
       {
         "@type": "BreadcrumbList",
         "@id": `${canonical}#breadcrumb`,
@@ -145,14 +154,15 @@ export default async function ProductDetailPage({
           },
         ],
       },
-      buildProductSchemaNode(product),
-      buildFaqSchema(),
+      buildProductSchemaNode(product, catalog.siteConfig),
+      buildFaqSchema(catalog.siteConfig),
     ],
   };
 
   return (
     <>
       <JsonLd data={jsonLd} />
+      <SeasonalEffects />
       <Navbar />
       <main className="flex-1 bg-[#FAF6EF]">
         <ProductDetailClient

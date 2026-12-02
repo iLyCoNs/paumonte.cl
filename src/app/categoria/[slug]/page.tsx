@@ -15,6 +15,7 @@ import {
   getCategoryBySlug,
 } from "@/lib/seo";
 import { Navbar } from "@/components/Navbar";
+import { SeasonalEffects } from "@/components/SeasonalEffects";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { ToastNotification } from "@/components/ToastNotification";
@@ -144,16 +145,17 @@ export default async function CategoryPage({
           "@type": "ListItem",
           position: index + 1,
           url: absoluteUrl(`/producto/${product.slug}`),
-          item: buildProductSchemaNode(product),
+          item: buildProductSchemaNode(product, catalog.siteConfig),
         })),
       },
-      buildFaqSchema(),
+      buildFaqSchema(catalog.siteConfig),
     ],
   };
 
   return (
     <>
       <JsonLd data={jsonLd} />
+      <SeasonalEffects />
       <Navbar />
 
       <main className="flex-1 bg-[#FAF6EF]">

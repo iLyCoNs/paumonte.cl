@@ -3,50 +3,103 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Lock, Menu, ShoppingBag, Sparkles, X } from "lucide-react";
-import { BRAND_CONFIG } from "@/data/catalog";
+import { BRAND_CONFIG, formatCLP } from "@/data/catalog";
+import { getCampaignPreset } from "@/lib/campaigns";
 import { BrandMark } from "./BrandMark";
+import { CountdownBadge } from "./CountdownBadge";
 import { InstagramIcon } from "./InstagramIcon";
 import { useCart } from "@/context/CartContext";
-
-const NAV_LINKS = [
-  { href: "/#catalogo", label: "Catálogo" },
-  { href: "/#duo-promo", label: "Promo 2×$10.000" },
-  { href: "/#aromas", label: "Aromas" },
-  { href: "/#como-usar", label: "Cómo Usar" },
-  { href: "/#ubicacion", label: "Puerto Montt" },
-];
+import { useCatalog } from "@/context/CatalogContext";
 
 export function Navbar() {
   const { totalItems, openCart } = useCart();
+  const { siteConfig } = useCatalog();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const preset = getCampaignPreset(siteConfig.activeCampaignId);
+  const visuals = preset.visuals;
+
+  const navLinks = [
+    { href: "/#catalogo", label: "Catálogo" },
+    ...(siteConfig.duoPromoEnabled
+      ? [
+          {
+            href: "/#duo-promo",
+            label: `Promo 2×${formatCLP(siteConfig.duoPromoPrice)}`,
+          },
+        ]
+      : []),
+    { href: "/#aromas", label: "Aromas" },
+    { href: "/#como-usar", label: "Cómo Usar" },
+    { href: "/#ubicacion", label: "Puerto Montt" },
+  ];
 
   return (
     <header className="sticky top-0 z-40 w-full">
-      {/* Announcement Strip */}
-      <div className="bg-[#2D3510] text-[#FCFCE4] px-4 py-2 text-center text-[11px] sm:text-xs tracking-wide border-b border-[#E1BFA6]/20">
-        <span className="inline-flex items-center justify-center gap-1.5 flex-wrap">
-          <Sparkles className="w-3.5 h-3.5 text-[#E1BFA6] shrink-0" />
-          <span>
-            <strong>100% Cera Vegetal</strong> · Promo{" "}
-            <strong className="text-[#E1BFA6]">2 Pouches 100 g × $10.000 CLP</strong> · Alerce &amp;
-            Puerto Montt
+      {/* Editable Announcement Dock */}
+      {siteConfig.announcementVisible && (
+        <div
+          style={{
+            backgroundColor: visuals.announcementBgHex,
+            color: visuals.announcementTextHex,
+          }}
+          className="px-4 py-2 text-center text-[11px] sm:text-xs tracking-wide border-b border-[#E1BFA6]/20 transition-colors duration-300"
+        >
+          <span className="inline-flex items-center justify-center gap-1.5 flex-wrap">
+            <Sparkles
+              className="w-3.5 h-3.5 shrink-0"
+              style={{ color: visuals.announcementAccentHex }}
+            />
+            {siteConfig.announcementBadge && (
+              <strong className="uppercase tracking-wider">
+                {siteConfig.announcementBadge} ·
+              </strong>
+            )}
+            <span>{siteConfig.announcementText}</span>
+            {siteConfig.announcementHighlight && (
+              <strong style={{ color: visuals.announcementAccentHex }}>
+                {siteConfig.announcementHighlight}
+              </strong>
+            )}
+            {siteConfig.countdownEnabled && siteConfig.countdownEndsAt && (
+              <CountdownBadge
+                label={siteConfig.countdownLabel}
+                endsAt={siteConfig.countdownEndsAt}
+                variant="dock"
+              />
+            )}
           </span>
-        </span>
-      </div>
+        </div>
+      )}
 
       {/* Main Nav */}
       <div className="bg-[#FAF6EF]/92 backdrop-blur-md border-b border-[#2D3510]/10">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2 sm:gap-4">
-          <Link href="/" className="focus:outline-none min-w-0 shrink" aria-label="Ir al inicio de Paumonté">
-            <BrandMark variant="wordmark" tone="dark" size="sm" />
-          </Link>
+          <div className="flex items-center gap-3 min-w-0">
+            <Link
+              href="/"
+              className="focus:outline-none shrink-0"
+              aria-label="Ir al inicio de Paumonté"
+            >
+              <BrandMark variant="wordmark" tone="dark" size="sm" />
+            </Link>
+            {siteConfig.activeCampaignId !== "normal" &&
+              siteConfig.headerBadgeText && (
+                <span className="hidden xl:inline-flex items-center rounded-full bg-[#2D3510]/8 border border-[#2D3510]/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#2D3510] shrink-0 whitespace-nowrap">
+                  {siteConfig.headerBadgeText}
+                </span>
+              )}
+          </div>
 
-          <nav className="hidden md:flex items-center gap-7" aria-label="Navegación principal">
-            {NAV_LINKS.map((link) => (
+          <nav
+            className="hidden md:flex items-center gap-6 lg:gap-7"
+            aria-label="Navegación principal"
+          >
+            {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-sm font-medium text-[#3D251E]/85 hover:text-[#2D3510] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1.5px] after:bg-[#2D3510] hover:after:w-full after:transition-all"
+                className="text-sm font-medium text-[#3D251E]/85 hover:text-[#2D3510] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1.5px] after:bg-[#2D3510] hover:after:w-full after:transition-all whitespace-nowrap"
               >
                 {link.label}
               </Link>
@@ -67,7 +120,6 @@ export function Navbar() {
               </span>
             </button>
 
-            {/* Instagram profile button: Paumonté palette at rest -> original Instagram gradient on hover */}
             <a
               href={BRAND_CONFIG.instagramUrl}
               target="_blank"
@@ -87,7 +139,6 @@ export function Navbar() {
               <InstagramIcon className="relative z-10 w-4 h-4 transition-transform duration-300 group-hover:scale-105" />
             </a>
 
-            {/* Discreet circular admin button matching australdrone.cl */}
             <Link
               href="/admin"
               rel="nofollow"
@@ -104,18 +155,22 @@ export function Navbar() {
               aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
               className="md:hidden p-2 rounded-full border border-[#2D3510]/15 text-[#2D3510] hover:bg-[#2D3510]/5 cursor-pointer"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? (
+                <X className="w-5 h-5" />
+              ) : (
+                <Menu className="w-5 h-5" />
+              )}
             </button>
           </div>
         </div>
 
-        {/* Mobile Nav Drawer (includes low-emphasis Portal Administración link matching aerolex.cl) */}
+        {/* Mobile Nav Drawer */}
         {mobileMenuOpen && (
           <nav
             className="md:hidden border-t border-[#2D3510]/10 bg-[#FAF6EF] px-4 py-4 space-y-1.5"
             aria-label="Navegación móvil"
           >
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}

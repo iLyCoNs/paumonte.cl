@@ -1,9 +1,13 @@
 import {
   DEFAULT_CATALOG_STATE,
+  DEFAULT_SITE_CONFIG,
+  formatCLP,
   isProductPurchasable,
   type CatalogState,
   type Product,
+  type SiteConfig,
 } from "@/data/catalog";
+import { applyDiscountedPrice } from "@/lib/campaigns";
 
 export interface RawCartLine {
   productId: string;
@@ -16,6 +20,7 @@ export interface ValidatedOrderItem {
   cartKey: string;
   product: Product;
   quantity: number;
+  baseUnitPrice: number;
   unitPrice: number;
   scentId?: string;
   scentName?: string;
@@ -42,16 +47,31 @@ export interface CalculatedOrder {
   promoPairsCount: number;
   promoDiscount: number;
   remainingForNextPromo: number;
+  duoPromoEnabled: boolean;
+  duoPromoPrice: number;
+  globalDiscountPercent: number;
   finalTotal: number;
   mpItems: MercadoPagoLineItem[];
 }
 
 export function calculateOrder(
   rawLines: RawCartLine[],
-  catalog: Pick<CatalogState, "products" | "fragrances" | "finishes"> = DEFAULT_CATALOG_STATE,
+  catalog: Pick<CatalogState, "products" | "fragrances" | "finishes"> & {
+    siteConfig?: SiteConfig;
+  } = DEFAULT_CATALOG_STATE,
   options: { enforceStock?: boolean } = {}
 ): CalculatedOrder {
   const { products, fragrances, finishes } = catalog;
+  const siteConfig = catalog.siteConfig ?? DEFAULT_SITE_CONFIG;
+  const globalDiscountPercent = Math.min(
+    80,
+    Math.max(0, Math.round(Number(siteConfig.globalDiscountPercent) || 0))
+  );
+  const duoPromoEnabled = siteConfig.duoPromoEnabled !== false;
+  const duoPromoPrice = Math.max(
+    1000,
+    Math.round(Number(siteConfig.duoPromoPrice) || 10000)
+  );
   const validatedMap = new Map<string, ValidatedOrderItem>();
   const productTotalQty = new Map<string, number>();
 
@@ -105,6 +125,11 @@ export function calculateOrder(
       resolvedFinish?.id ?? "none"
     }`;
 
+    const effectivePrice = applyDiscountedPrice(
+      product.price,
+      globalDiscountPercent
+    );
+
     const existing = validatedMap.get(cartKey);
     if (existing) {
       existing.quantity = Math.min(50, existing.quantity + boundedQty);
@@ -113,7 +138,8 @@ export function calculateOrder(
         cartKey,
         product,
         quantity: boundedQty,
-        unitPrice: product.price,
+        baseUnitPrice: product.price,
+        unitPrice: effectivePrice,
         scentId: resolvedScent?.id,
         scentName: resolvedScent?.name,
         finishId: resolvedFinish?.id,
@@ -143,7 +169,7 @@ export function calculateOrder(
       .filter(Boolean)
       .join(" · ");
 
-    if (item.promoEligible2x10k) {
+    if (duoPromoEnabled && item.promoEligible2x10k) {
       for (let i = 0; i < item.quantity; i++) {
         eligibleUnits.push({
           unitPrice: item.unitPrice,
@@ -166,21 +192,21 @@ export function calculateOrder(
 
   eligibleUnits.sort((a, b) => b.unitPrice - a.unitPrice);
   const eligiblePouchCount = eligibleUnits.length;
-  const promoPairsCount = Math.floor(eligiblePouchCount / 2);
+  const promoPairsCount = duoPromoEnabled ? Math.floor(eligiblePouchCount / 2) : 0;
   let promoDiscount = 0;
 
   for (let p = 0; p < promoPairsCount; p++) {
     const first = eligibleUnits[p * 2];
     const second = eligibleUnits[p * 2 + 1];
     const pairRegular = first.unitPrice + second.unitPrice;
-    const pairPrice = Math.min(pairRegular, 10000);
+    const pairPrice = Math.min(pairRegular, duoPromoPrice);
     if (pairRegular > pairPrice) {
       promoDiscount += pairRegular - pairPrice;
     }
 
     mpItems.push({
-      id: "pack-duo-2x10000",
-      title: `Pack Dúo 2×$10.000 (${first.label} + ${second.label})`,
+      id: "pack-duo-promo",
+      title: `Pack Dúo 2×${formatCLP(pairPrice)} (${first.label} + ${second.label})`,
       description: "2 Pouches 100 g de Wax Melts 100% cera vegetal",
       category_id: "home",
       quantity: 1,
@@ -189,7 +215,7 @@ export function calculateOrder(
     });
   }
 
-  if (eligiblePouchCount % 2 === 1) {
+  if (duoPromoEnabled && eligiblePouchCount % 2 === 1) {
     const leftover = eligibleUnits[eligiblePouchCount - 1];
     mpItems.push({
       id: leftover.productId,
@@ -202,7 +228,8 @@ export function calculateOrder(
     });
   }
 
-  const remainingForNextPromo = eligiblePouchCount % 2 === 1 ? 1 : 0;
+  const remainingForNextPromo =
+    duoPromoEnabled && eligiblePouchCount % 2 === 1 ? 1 : 0;
   const finalTotal = Math.max(0, subtotal - promoDiscount);
 
   return {
@@ -213,6 +240,9 @@ export function calculateOrder(
     promoPairsCount,
     promoDiscount,
     remainingForNextPromo,
+    duoPromoEnabled,
+    duoPromoPrice,
+    globalDiscountPercent,
     finalTotal,
     mpItems,
   };

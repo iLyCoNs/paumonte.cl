@@ -1,12 +1,18 @@
+"use client";
+
 import React from "react";
 import { ChevronDown, HelpCircle } from "lucide-react";
-import { STORE_FAQS } from "@/data/faq";
+import { buildStoreFaqs } from "@/data/faq";
+import { useCatalog } from "@/context/CatalogContext";
 
 export function FaqSection({
   heading = "Preguntas frecuentes sobre tu compra",
 }: {
   heading?: string;
 }) {
+  const { siteConfig } = useCatalog();
+  const faqs = buildStoreFaqs(siteConfig);
+
   return (
     <section
       id="preguntas-frecuentes"
@@ -25,13 +31,13 @@ export function FaqSection({
           {heading}
         </h2>
         <p className="text-sm sm:text-base text-[#5E5247]">
-          Información clara sobre uso, promociones, pagos con Mercado Pago y despachos desde
-          Puerto Montt a todo Chile.
+          Información clara sobre uso, promociones, pagos con Mercado Pago y
+          despachos desde Puerto Montt a todo Chile.
         </p>
       </div>
 
       <div className="space-y-3">
-        {STORE_FAQS.map((item) => (
+        {faqs.map((item) => (
           <details
             key={item.id}
             className="group bg-white rounded-2xl border border-[#2D3510]/12 px-5 sm:px-6 py-4 shadow-2xs open:shadow-md transition-all"
