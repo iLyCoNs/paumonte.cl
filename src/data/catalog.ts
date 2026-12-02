@@ -54,7 +54,9 @@ export interface Product {
   status: ProductStatus;
   stock: number | null; // null means unlimited / made-to-order
   requiresScentSelection?: boolean;
+  scentIds?: string[];
   requiresFinishSelection?: boolean;
+  finishIds?: string[];
   promoEligible2x10k?: boolean;
   featured?: boolean;
   isReferential?: boolean;
@@ -487,4 +489,43 @@ export function isProductPurchasable(product: Product): boolean {
     return false;
   }
   return true;
+}
+
+export function getProductScentOptions(
+  product: Pick<Product, "category" | "scentIds"> | null | undefined,
+  fragrances: Fragrance[]
+): Fragrance[] {
+  const active = fragrances.filter((f) => f.available !== false);
+  const basePool = active.length > 0 ? active : fragrances;
+  if (!product) return basePool;
+
+  if (Array.isArray(product.scentIds) && product.scentIds.length > 0) {
+    const allowed = new Set(product.scentIds);
+    const matched = basePool.filter((f) => allowed.has(f.id));
+    if (matched.length > 0) return matched;
+  }
+
+  if (product.category === "Edición Limitada") {
+    const limited = basePool.filter((f) => f.limitedEdition);
+    if (limited.length > 0) return limited;
+  }
+
+  return basePool;
+}
+
+export function getProductFinishOptions(
+  product: Pick<Product, "finishIds"> | null | undefined,
+  finishes: WarmerFinish[]
+): WarmerFinish[] {
+  const active = finishes.filter((w) => w.available !== false);
+  const basePool = active.length > 0 ? active : finishes;
+  if (!product) return basePool;
+
+  if (Array.isArray(product.finishIds) && product.finishIds.length > 0) {
+    const allowed = new Set(product.finishIds);
+    const matched = basePool.filter((w) => allowed.has(w.id));
+    if (matched.length > 0) return matched;
+  }
+
+  return basePool;
 }

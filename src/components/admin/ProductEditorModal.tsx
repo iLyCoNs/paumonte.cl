@@ -7,6 +7,7 @@ import {
   Flame,
   ImagePlus,
   Loader2,
+  Palette,
   Plus,
   Sparkles,
   Trash2,
@@ -17,15 +18,28 @@ import {
   PRODUCT_STATUS_META,
   assetPath,
   formatCLP,
+  getProductFinishOptions,
+  getProductScentOptions,
+  type Fragrance,
   type Product,
   type ProductCategory,
   type ProductStatus,
   type ScentFamily,
+  type WarmerFinish,
 } from "@/data/catalog";
+import { formatProductBadge } from "@/lib/campaigns";
 
 interface ProductEditorModalProps {
   initialProduct: Product | null;
-  onSave: (product: Product) => Promise<void>;
+  fragrances: Fragrance[];
+  finishes: WarmerFinish[];
+  duoPromoEnabled?: boolean;
+  duoPromoPrice?: number;
+  onSave: (
+    product: Product,
+    updatedFragrances?: Fragrance[],
+    updatedFinishes?: WarmerFinish[]
+  ) => Promise<void>;
   onClose: () => void;
 }
 
@@ -58,6 +72,17 @@ const STUDIO_PRESETS = [
   { label: "Kit Inicio", path: "/images/kit-inicio.jpg" },
   { label: "Quemadores", path: "/images/quemadores-ceramicos.jpg" },
   { label: "Ed. Limitada", path: "/images/edicion-limitada.jpg" },
+];
+
+const WAX_COLOR_SWATCHES = [
+  "#E59647",
+  "#E1725D",
+  "#6B442E",
+  "#D6B78D",
+  "#C16F23",
+  "#485C34",
+  "#8B293B",
+  "#9B72AA",
 ];
 
 async function compressImageFile(file: File): Promise<string> {
@@ -108,7 +133,9 @@ function makeEmptyProduct(): Product {
     status: "disponible",
     stock: 15,
     requiresScentSelection: true,
+    scentIds: undefined,
     requiresFinishSelection: false,
+    finishIds: undefined,
     promoEligible2x10k: false,
     featured: false,
   };
@@ -116,6 +143,10 @@ function makeEmptyProduct(): Product {
 
 export function ProductEditorModal({
   initialProduct,
+  fragrances,
+  finishes,
+  duoPromoEnabled = true,
+  duoPromoPrice = 10000,
   onSave,
   onClose,
 }: ProductEditorModalProps) {
@@ -123,10 +154,49 @@ export function ProductEditorModal({
   const [form, setForm] = useState<Product>(
     initialProduct ? { ...initialProduct } : makeEmptyProduct()
   );
+
+  // Editable fragrance & ceramic finish drafts directly inside this product modal
+  const [fragDrafts, setFragDrafts] = useState<Fragrance[]>(() =>
+    fragrances.map((f) => ({ ...f }))
+  );
+  const [finishDrafts, setFinishDrafts] = useState<WarmerFinish[]>(() =>
+    finishes.map((w) => ({ ...w }))
+  );
+  const [fragsModified, setFragsModified] = useState(false);
+  const [finishesModified, setFinishesModified] = useState(false);
+
+  // Quick-add new fragrance inside modal
+  const [showNewFragForm, setShowNewFragForm] = useState(false);
+  const [newFragName, setNewFragName] = useState("");
+  const [newFragFamily, setNewFragFamily] = useState<ScentFamily>("Floral");
+  const [newFragColor, setNewFragColor] = useState("#E1725D");
+  const [newFragNotes, setNewFragNotes] = useState("");
+  const [newFragLimited, setNewFragLimited] = useState(false);
+
+  // Quick-add new ceramic finish inside modal
+  const [showNewFinishForm, setShowNewFinishForm] = useState(false);
+  const [newFinishName, setNewFinishName] = useState("");
+  const [newFinishColor, setNewFinishColor] = useState("#3182A1");
+
   const [newHighlight, setNewHighlight] = useState("");
   const [uploadingImage, setUploadingImage] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Preview card selection state
+  const previewScents = getProductScentOptions(form, fragDrafts);
+  const previewFinishes = getProductFinishOptions(form, finishDrafts);
+  const [previewScentId, setPreviewScentId] = useState<string>(
+    previewScents[0]?.id ?? ""
+  );
+  const [previewFinishId, setPreviewFinishId] = useState<string>(
+    previewFinishes[0]?.id ?? ""
+  );
+
+  const selectedPreviewScent =
+    previewScents.find((f) => f.id === previewScentId) ?? previewScents[0];
+  const selectedPreviewFinish =
+    previewFinishes.find((w) => w.id === previewFinishId) ?? previewFinishes[0];
 
   const handleFileChange = async (file: File | undefined) => {
     if (!file) return;
@@ -161,6 +231,158 @@ export function ProductEditorModal({
     });
   };
 
+  const isCustomScentMode =
+    Array.isArray(form.scentIds) && form.scentIds.length > 0;
+
+  const toggleProductScent = (fragId: string) => {
+    setForm((prev) => {
+      const currentResolved = isCustomScentMode
+        ? prev.scentIds || []
+        : getProductScentOptions(prev, fragDrafts).map((f) => f.id);
+      const exists = currentResolved.includes(fragId);
+      if (exists && currentResolved.length === 1) {
+        return prev;
+      }
+      const nextIds = exists
+        ? currentResolved.filter((id) => id !== fragId)
+        : [...currentResolved, fragId];
+      return {
+        ...prev,
+        requiresScentSelection: true,
+        scentIds: nextIds,
+      };
+    });
+  };
+
+  const handleUpdateFragColor = (fragId: string, nextHex: string) => {
+    setFragDrafts((prev) =>
+      prev.map((f) => (f.id === fragId ? { ...f, waxColor: nextHex } : f))
+    );
+    setFragsModified(true);
+  };
+
+  const handleCreateInlineFragrance = () => {
+    const cleanName = newFragName.trim();
+    if (!cleanName) {
+      setError("Escribe un nombre para el nuevo aroma.");
+      return;
+    }
+    setError(null);
+    const baseSlug = cleanName
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+
+    const created: Fragrance = {
+      id: `${baseSlug || "aroma"}-${Date.now().toString(36)}`,
+      name: cleanName,
+      family: newFragFamily,
+      notes: newFragNotes
+        .split(",")
+        .map((n) => n.trim())
+        .filter(Boolean),
+      mood: "Fragancia artesanal Paumonté",
+      waxColor: newFragColor,
+      intensity: 4,
+      limitedEdition: newFragLimited,
+      available: true,
+    };
+
+    const nextFrags = [created, ...fragDrafts];
+    setFragDrafts(nextFrags);
+    setFragsModified(true);
+
+    setForm((prev) => {
+      const currentIds =
+        Array.isArray(prev.scentIds) && prev.scentIds.length > 0
+          ? prev.scentIds
+          : getProductScentOptions(prev, fragDrafts).map((f) => f.id);
+      return {
+        ...prev,
+        requiresScentSelection: true,
+        scentIds: Array.from(new Set([...currentIds, created.id])),
+      };
+    });
+    setPreviewScentId(created.id);
+    setNewFragName("");
+    setNewFragNotes("");
+    setNewFragLimited(false);
+    setShowNewFragForm(false);
+  };
+
+  const isCustomFinishMode =
+    Array.isArray(form.finishIds) && form.finishIds.length > 0;
+
+  const toggleProductFinish = (finishId: string) => {
+    setForm((prev) => {
+      const currentResolved = isCustomFinishMode
+        ? prev.finishIds || []
+        : getProductFinishOptions(prev, finishDrafts).map((w) => w.id);
+      const exists = currentResolved.includes(finishId);
+      if (exists && currentResolved.length === 1) {
+        return prev;
+      }
+      const nextIds = exists
+        ? currentResolved.filter((id) => id !== finishId)
+        : [...currentResolved, finishId];
+      return {
+        ...prev,
+        requiresFinishSelection: true,
+        finishIds: nextIds,
+      };
+    });
+  };
+
+  const handleUpdateFinishColor = (finishId: string, nextHex: string) => {
+    setFinishDrafts((prev) =>
+      prev.map((w) => (w.id === finishId ? { ...w, hex: nextHex } : w))
+    );
+    setFinishesModified(true);
+  };
+
+  const handleCreateInlineFinish = () => {
+    const cleanName = newFinishName.trim();
+    if (!cleanName) {
+      setError("Escribe un nombre para el nuevo acabado/color.");
+      return;
+    }
+    setError(null);
+    const baseSlug = cleanName
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+
+    const created: WarmerFinish = {
+      id: `${baseSlug || "acabado"}-${Date.now().toString(36)}`,
+      name: cleanName,
+      hex: newFinishColor,
+      note: "Acabado cerámico esmaltado artesanal",
+      available: true,
+    };
+
+    setFinishDrafts((prev) => [...prev, created]);
+    setFinishesModified(true);
+
+    setForm((prev) => {
+      const currentIds =
+        Array.isArray(prev.finishIds) && prev.finishIds.length > 0
+          ? prev.finishIds
+          : getProductFinishOptions(prev, finishDrafts).map((w) => w.id);
+      return {
+        ...prev,
+        requiresFinishSelection: true,
+        finishIds: Array.from(new Set([...currentIds, created.id])),
+      };
+    });
+    setPreviewFinishId(created.id);
+    setNewFinishName("");
+    setShowNewFinishForm(false);
+  };
+
   const handleAddHighlight = () => {
     const trimmed = newHighlight.trim();
     if (!trimmed) return;
@@ -192,19 +414,29 @@ export function ProductEditorModal({
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/(^-|-$)/g, "");
 
-      await onSave({
+      const finalProduct: Product = {
         ...form,
         name: form.name.trim(),
         subtitle: form.subtitle.trim() || "Elaboración artesanal Paumonté",
         slug: isEditing ? form.slug : slug || form.id,
-        id: isEditing ? form.id : `${slug || "prod"}-${Date.now().toString(36)}`,
+        id: isEditing
+          ? form.id
+          : `${slug || "prod"}-${Date.now().toString(36)}`,
         badge: form.badge?.trim() || undefined,
         imageAlt: form.imageAlt?.trim() || form.name.trim(),
         compareAtPrice:
           form.compareAtPrice && form.compareAtPrice > form.price
             ? form.compareAtPrice
             : undefined,
-      });
+        scentIds: form.requiresScentSelection ? form.scentIds : undefined,
+        finishIds: form.requiresFinishSelection ? form.finishIds : undefined,
+      };
+
+      await onSave(
+        finalProduct,
+        fragsModified ? fragDrafts : undefined,
+        finishesModified ? finishDrafts : undefined
+      );
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Error al guardar el producto."
@@ -220,6 +452,12 @@ export function ProductEditorModal({
           ((form.compareAtPrice - form.price) / form.compareAtPrice) * 100
         )
       : 0;
+
+  const previewBadge = formatProductBadge(
+    form,
+    duoPromoEnabled,
+    duoPromoPrice
+  );
 
   return (
     <div
@@ -241,7 +479,9 @@ export function ProductEditorModal({
               {isEditing ? "Edición de Catálogo" : "Nuevo Lanzamiento"}
             </span>
             <h2 className="font-serif text-2xl font-semibold">
-              {isEditing ? `Editar: ${initialProduct?.name}` : "Agregar Nuevo Producto"}
+              {isEditing
+                ? `Editar: ${initialProduct?.name}`
+                : "Agregar Nuevo Producto"}
             </h2>
           </div>
           <button
@@ -302,7 +542,6 @@ export function ProductEditorModal({
                 </div>
               </div>
 
-              {/* Studio presets & URL fallback */}
               <div className="space-y-2 pt-1">
                 <div className="text-[11px] text-[#7A5E48] font-medium flex items-center gap-1">
                   <ImagePlus className="w-3.5 h-3.5" />
@@ -482,7 +721,6 @@ export function ProductEditorModal({
                 </div>
               </div>
 
-              {/* Status selector */}
               <div>
                 <label className="block text-xs font-semibold text-[#2D3510] mb-2">
                   Estado de disponibilidad en tienda
@@ -527,7 +765,6 @@ export function ProductEditorModal({
                 </div>
               </div>
 
-              {/* Stock quantity control */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#2D3510]/10">
                 <label className="inline-flex items-center gap-2 text-xs font-medium text-[#2D3510] cursor-pointer">
                   <input
@@ -575,7 +812,7 @@ export function ProductEditorModal({
               </div>
             </div>
 
-            {/* Families & Options */}
+            {/* Aromas, Colores & Finishes Included */}
             <div className="bg-white rounded-2xl border border-[#2D3510]/12 p-4 space-y-4">
               <div>
                 <span className="block text-xs font-semibold text-[#2D3510] mb-2">
@@ -615,7 +852,7 @@ export function ProductEditorModal({
                     }
                     className="accent-[#2D3510] w-4 h-4"
                   />
-                  <span>Selector de aroma</span>
+                  <span className="font-medium">Selector de aroma</span>
                 </label>
 
                 <label className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FAF6EF] cursor-pointer">
@@ -630,7 +867,7 @@ export function ProductEditorModal({
                     }
                     className="accent-[#2D3510] w-4 h-4"
                   />
-                  <span>Selector de quemador</span>
+                  <span className="font-medium">Selector de quemador</span>
                 </label>
 
                 <label className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FAF6EF] cursor-pointer">
@@ -645,9 +882,330 @@ export function ProductEditorModal({
                     }
                     className="accent-[#2D3510] w-4 h-4"
                   />
-                  <span>Promo 2 × $10.000</span>
+                  <span className="font-medium">
+                    Promo 2 × {formatCLP(duoPromoPrice)}
+                  </span>
                 </label>
               </div>
+
+              {/* Aromas & Colors Assignment + Color Picker */}
+              {form.requiresScentSelection && (
+                <div className="pt-3 border-t border-[#2D3510]/10 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="text-xs font-semibold text-[#2D3510] flex items-center gap-1.5">
+                        <Palette className="w-3.5 h-3.5 text-[#9E7B42]" />
+                        Aromas incluidos y colores de cera
+                      </span>
+                      <p className="text-[11px] text-[#7A5E48]">
+                        Marca los aromas de este producto y haz clic en cualquier
+                        círculo de color para editar el tono de la cera.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowNewFragForm((v) => !v)}
+                      className="inline-flex items-center gap-1 rounded-full bg-[#2D3510] text-[#FCFCE4] px-3 py-1.5 text-[11px] font-semibold hover:bg-[#3D3A13] cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3 text-[#E1BFA6]" />
+                      {showNewFragForm ? "Cerrar" : "Crear aroma nuevo"}
+                    </button>
+                  </div>
+
+                  {/* Scope selector: All active vs Specific */}
+                  <div className="flex flex-wrap gap-2 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((prev) => ({ ...prev, scentIds: undefined }))
+                      }
+                      className={`px-3 py-1 rounded-full border cursor-pointer font-medium ${
+                        !isCustomScentMode
+                          ? "bg-[#2D3510] text-[#FCFCE4] border-[#2D3510]"
+                          : "bg-[#FAF6EF] text-[#5E5247] border-[#2D3510]/15"
+                      }`}
+                    >
+                      Usar todos los aromas del catálogo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((prev) => ({
+                          ...prev,
+                          scentIds:
+                            prev.scentIds && prev.scentIds.length > 0
+                              ? prev.scentIds
+                              : getProductScentOptions(prev, fragDrafts).map(
+                                  (f) => f.id
+                                ),
+                        }))
+                      }
+                      className={`px-3 py-1 rounded-full border cursor-pointer font-medium ${
+                        isCustomScentMode
+                          ? "bg-[#2D3510] text-[#FCFCE4] border-[#2D3510]"
+                          : "bg-[#FAF6EF] text-[#5E5247] border-[#2D3510]/15"
+                      }`}
+                    >
+                      Elegir aromas específicos ({previewScents.length})
+                    </button>
+                  </div>
+
+                  {/* Aroma rows with inline color pickers */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {fragDrafts.map((frag) => {
+                      const included = isCustomScentMode
+                        ? form.scentIds?.includes(frag.id)
+                        : previewScents.some((s) => s.id === frag.id);
+
+                      return (
+                        <div
+                          key={frag.id}
+                          className={`flex items-center justify-between gap-2 p-2 rounded-xl border transition-colors ${
+                            included
+                              ? "border-[#2D3510]/35 bg-[#FAF6EF]"
+                              : "border-[#2D3510]/10 bg-white opacity-70"
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => toggleProductScent(frag.id)}
+                            className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
+                          >
+                            <span
+                              className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 ${
+                                included
+                                  ? "bg-[#2D3510] border-[#2D3510] text-[#FCFCE4]"
+                                  : "bg-white border-[#2D3510]/25"
+                              }`}
+                            >
+                              {included && <Check className="w-3 h-3" />}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-[#2D3510] truncate">
+                                {frag.name}
+                              </div>
+                              <div className="text-[10px] text-[#7A5E48] truncate">
+                                {frag.family}
+                                {frag.limitedEdition ? " · Ed. Limitada" : ""}
+                              </div>
+                            </div>
+                          </button>
+
+                          <label
+                            title={`Editar color de ${frag.name}`}
+                            className="inline-flex items-center gap-1 cursor-pointer shrink-0 bg-white border border-[#2D3510]/15 rounded-full px-1.5 py-0.5"
+                          >
+                            <input
+                              type="color"
+                              value={frag.waxColor}
+                              onChange={(e) =>
+                                handleUpdateFragColor(frag.id, e.target.value)
+                              }
+                              aria-label={`Color de ${frag.name}`}
+                              className="w-5 h-5 rounded-full border-0 p-0 bg-transparent cursor-pointer"
+                            />
+                            <span className="text-[10px] font-mono text-[#5E5247]">
+                              {frag.waxColor}
+                            </span>
+                          </label>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Quick Create New Fragrance Inside Modal */}
+                  {showNewFragForm && (
+                    <div className="rounded-2xl bg-[#F2E6CD]/65 border border-[#2D3510]/15 p-3.5 space-y-2.5">
+                      <div className="text-xs font-semibold text-[#2D3510]">
+                        Nuevo aroma para incluir en esta publicación
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input
+                          type="text"
+                          value={newFragName}
+                          onChange={(e) => setNewFragName(e.target.value)}
+                          placeholder="Ej. Lavanda & Bergamota"
+                          className="rounded-xl border border-[#2D3510]/15 bg-white px-3 py-1.5 text-xs text-[#2D3510]"
+                        />
+                        <select
+                          value={newFragFamily}
+                          onChange={(e) =>
+                            setNewFragFamily(e.target.value as ScentFamily)
+                          }
+                          className="rounded-xl border border-[#2D3510]/15 bg-white px-3 py-1.5 text-xs text-[#2D3510]"
+                        >
+                          {FAMILIES.map((f) => (
+                            <option key={f} value={f}>
+                              {f}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] font-medium text-[#3D251E]">
+                          Color de cera:
+                        </span>
+                        <input
+                          type="color"
+                          value={newFragColor}
+                          onChange={(e) => setNewFragColor(e.target.value)}
+                          className="w-8 h-7 rounded cursor-pointer border border-[#2D3510]/20 bg-white"
+                        />
+                        <div className="flex flex-wrap gap-1">
+                          {WAX_COLOR_SWATCHES.map((hex) => (
+                            <button
+                              key={hex}
+                              type="button"
+                              onClick={() => setNewFragColor(hex)}
+                              className={`w-5 h-5 rounded-full border cursor-pointer ${
+                                newFragColor.toUpperCase() === hex
+                                  ? "border-[#2D3510] scale-110"
+                                  : "border-black/20"
+                              }`}
+                              style={{ backgroundColor: hex }}
+                              aria-label={`Color sugerido ${hex}`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      <input
+                        type="text"
+                        value={newFragNotes}
+                        onChange={(e) => setNewFragNotes(e.target.value)}
+                        placeholder="Notas (ej. Lavanda silvestre, bergamota, sándalo)"
+                        className="w-full rounded-xl border border-[#2D3510]/15 bg-white px-3 py-1.5 text-xs text-[#2D3510]"
+                      />
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <label className="inline-flex items-center gap-1.5 text-[11px] text-[#2D3510] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={newFragLimited}
+                            onChange={(e) =>
+                              setNewFragLimited(e.target.checked)
+                            }
+                            className="accent-[#2D3510]"
+                          />
+                          Edición Limitada
+                        </label>
+                        <button
+                          type="button"
+                          onClick={handleCreateInlineFragrance}
+                          className="rounded-full bg-[#2D3510] text-[#FCFCE4] px-4 py-1.5 text-xs font-semibold hover:bg-[#3D3A13] cursor-pointer"
+                        >
+                          + Añadir aroma a este producto
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Warmers / Ceramic Finishes Assignment & Color Picker */}
+              {form.requiresFinishSelection && (
+                <div className="pt-3 border-t border-[#2D3510]/10 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="text-xs font-semibold text-[#2D3510] flex items-center gap-1.5">
+                        <Palette className="w-3.5 h-3.5 text-[#3182A1]" />
+                        Colores / acabados de quemador incluidos
+                      </span>
+                      <p className="text-[11px] text-[#7A5E48]">
+                        Activa los acabados disponibles o ajusta el color del
+                        esmalte.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowNewFinishForm((v) => !v)}
+                      className="inline-flex items-center gap-1 rounded-full bg-[#2D3510] text-[#FCFCE4] px-3 py-1.5 text-[11px] font-semibold hover:bg-[#3D3A13] cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3 text-[#E1BFA6]" />
+                      {showNewFinishForm ? "Cerrar" : "Nuevo color quemador"}
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {finishDrafts.map((w) => {
+                      const included = isCustomFinishMode
+                        ? form.finishIds?.includes(w.id)
+                        : previewFinishes.some((pw) => pw.id === w.id);
+
+                      return (
+                        <div
+                          key={w.id}
+                          className={`flex items-center justify-between gap-2 p-2 rounded-xl border ${
+                            included
+                              ? "border-[#2D3510]/35 bg-[#FAF6EF]"
+                              : "border-[#2D3510]/10 bg-white opacity-70"
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => toggleProductFinish(w.id)}
+                            className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
+                          >
+                            <span
+                              className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 ${
+                                included
+                                  ? "bg-[#2D3510] border-[#2D3510] text-[#FCFCE4]"
+                                  : "bg-white border-[#2D3510]/25"
+                              }`}
+                            >
+                              {included && <Check className="w-3 h-3" />}
+                            </span>
+                            <span className="text-xs font-semibold text-[#2D3510] truncate">
+                              {w.name}
+                            </span>
+                          </button>
+
+                          <label className="inline-flex items-center gap-1 cursor-pointer shrink-0 bg-white border border-[#2D3510]/15 rounded-full px-1.5 py-0.5">
+                            <input
+                              type="color"
+                              value={w.hex}
+                              onChange={(e) =>
+                                handleUpdateFinishColor(w.id, e.target.value)
+                              }
+                              aria-label={`Color de ${w.name}`}
+                              className="w-5 h-5 rounded-full border-0 p-0 bg-transparent cursor-pointer"
+                            />
+                            <span className="text-[10px] font-mono text-[#5E5247]">
+                              {w.hex}
+                            </span>
+                          </label>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {showNewFinishForm && (
+                    <div className="rounded-2xl bg-[#F2E6CD]/65 border border-[#2D3510]/15 p-3 flex flex-wrap items-center gap-2">
+                      <input
+                        type="text"
+                        value={newFinishName}
+                        onChange={(e) => setNewFinishName(e.target.value)}
+                        placeholder="Ej. Verde Salvia Mate"
+                        className="flex-1 min-w-[160px] rounded-xl border border-[#2D3510]/15 bg-white px-3 py-1.5 text-xs text-[#2D3510]"
+                      />
+                      <input
+                        type="color"
+                        value={newFinishColor}
+                        onChange={(e) => setNewFinishColor(e.target.value)}
+                        className="w-9 h-8 rounded border border-[#2D3510]/20 bg-white cursor-pointer"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleCreateInlineFinish}
+                        className="rounded-full bg-[#2D3510] text-[#FCFCE4] px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
+                      >
+                        + Añadir color
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Highlights */}
               <div className="pt-2 border-t border-[#2D3510]/10 space-y-2">
@@ -693,7 +1251,9 @@ export function ProductEditorModal({
                           onClick={() =>
                             setForm((prev) => ({
                               ...prev,
-                              highlights: prev.highlights.filter((_, i) => i !== idx),
+                              highlights: prev.highlights.filter(
+                                (_, i) => i !== idx
+                              ),
                             }))
                           }
                           className="text-[#8D7D6E] hover:text-[#E1725D] cursor-pointer"
@@ -708,7 +1268,7 @@ export function ProductEditorModal({
             </div>
           </div>
 
-          {/* Right Live Preview Column */}
+          {/* Right Live Preview Column (mirrors Storefront Card + Scent/Finish selectors!) */}
           <div className="lg:col-span-5 space-y-4">
             <div className="sticky top-0 space-y-4">
               <div className="text-xs font-semibold uppercase tracking-[0.18em] text-[#7A5E48]">
@@ -736,10 +1296,10 @@ export function ProductEditorModal({
                         <Clock className="w-3 h-3" />
                         Próximamente
                       </span>
-                    ) : form.badge ? (
+                    ) : previewBadge ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#2D3510] text-[#FCFCE4] px-3 py-1 text-[11px] font-medium">
                         <Sparkles className="w-3 h-3 text-[#E1BFA6]" />
-                        {form.badge}
+                        {previewBadge}
                       </span>
                     ) : null}
                     {discountPct > 0 && form.status !== "agotado" && (
@@ -750,17 +1310,93 @@ export function ProductEditorModal({
                   </div>
                 </div>
 
-                <div className="p-5 space-y-2">
-                  <div className="flex justify-between text-[11px] uppercase tracking-[0.14em] text-[#7A5E48] font-medium">
-                    <span>{form.category}</span>
-                    <span>{form.weightOrSize}</span>
+                <div className="p-5 space-y-3">
+                  <div>
+                    <div className="flex justify-between text-[11px] uppercase tracking-[0.14em] text-[#7A5E48] font-medium">
+                      <span>{form.category}</span>
+                      <span>{form.weightOrSize}</span>
+                    </div>
+                    <h3 className="font-serif text-2xl text-[#2D3510] font-semibold mt-1">
+                      {form.name || "Nombre de tu producto"}
+                    </h3>
+                    <p className="text-xs text-[#5E5247]">
+                      {form.subtitle || "Subtítulo descriptivo"}
+                    </p>
                   </div>
-                  <h3 className="font-serif text-2xl text-[#2D3510] font-semibold">
-                    {form.name || "Nombre de tu producto"}
-                  </h3>
-                  <p className="text-xs text-[#5E5247]">
-                    {form.subtitle || "Subtítulo descriptivo"}
-                  </p>
+
+                  {/* Interactive Preview: Aromas & Colors */}
+                  {form.requiresScentSelection && previewScents.length > 0 && (
+                    <div className="space-y-1.5 pt-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-[#5E5247] font-medium">Aroma:</span>
+                        <span className="text-[#2D3510] font-semibold flex items-center gap-1.5">
+                          <span
+                            className="w-2.5 h-2.5 rounded-full border border-black/15"
+                            style={{
+                              backgroundColor: selectedPreviewScent?.waxColor,
+                            }}
+                          />
+                          {selectedPreviewScent?.name}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {previewScents.map((frag) => {
+                          const active = frag.id === selectedPreviewScent?.id;
+                          return (
+                            <button
+                              key={frag.id}
+                              type="button"
+                              onClick={() => setPreviewScentId(frag.id)}
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer ${
+                                active
+                                  ? "bg-[#2D3510] text-[#FCFCE4] border-[#2D3510]"
+                                  : "bg-[#FAF6EF] text-[#3D251E] border-[#2D3510]/15"
+                              }`}
+                            >
+                              <span
+                                className="w-2 h-2 rounded-full"
+                                style={{ backgroundColor: frag.waxColor }}
+                              />
+                              {frag.name}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Interactive Preview: Ceramic Finishes */}
+                  {form.requiresFinishSelection && previewFinishes.length > 0 && (
+                    <div className="space-y-1.5 pt-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-[#5E5247] font-medium">
+                          Acabado:
+                        </span>
+                        <span className="text-[#2D3510] font-semibold">
+                          {selectedPreviewFinish?.name}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {previewFinishes.map((finish) => {
+                          const active = finish.id === selectedPreviewFinish?.id;
+                          return (
+                            <button
+                              key={finish.id}
+                              type="button"
+                              onClick={() => setPreviewFinishId(finish.id)}
+                              className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
+                                active
+                                  ? "border-[#2D3510] scale-110"
+                                  : "border-[#2D3510]/20"
+                              }`}
+                              style={{ backgroundColor: finish.hex }}
+                              aria-label={finish.name}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                   <div className="pt-4 border-t border-[#2D3510]/10 flex items-end justify-between">
                     <div>
@@ -772,9 +1408,10 @@ export function ProductEditorModal({
                       <div className="text-xl font-bold text-[#2D3510]">
                         {formatCLP(form.price || 0)}
                       </div>
-                      {form.promoEligible2x10k && (
+                      {form.promoEligible2x10k && duoPromoEnabled && (
                         <div className="text-[11px] text-[#3D3A13] flex items-center gap-1">
-                          <Flame className="w-3 h-3 text-[#E29242]" />2 × $10.000
+                          <Flame className="w-3 h-3 text-[#E29242]" />2 ×{" "}
+                          {formatCLP(duoPromoPrice)}
                         </div>
                       )}
                     </div>

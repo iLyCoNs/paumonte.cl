@@ -1,7 +1,13 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { formatCLP, isProductPurchasable, type Product } from "@/data/catalog";
+import {
+  formatCLP,
+  getProductFinishOptions,
+  getProductScentOptions,
+  isProductPurchasable,
+  type Product,
+} from "@/data/catalog";
 import { applyDiscountedPrice } from "@/lib/campaigns";
 import { calculateOrder } from "@/lib/pricing";
 import { useCatalog } from "@/context/CatalogContext";
@@ -103,19 +109,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    const activeFragrances = fragrances.filter((f) => f.available !== false);
-    const activeFinishes = finishes.filter((w) => w.available !== false);
+    const scentOptions = getProductScentOptions(product, fragrances);
+    const finishOptions = getProductFinishOptions(product, finishes);
 
     const resolvedScent = scentId
       ? fragrances.find((f) => f.id === scentId)
       : product.requiresScentSelection
-        ? activeFragrances[0] || fragrances[0]
+        ? scentOptions[0] || fragrances[0]
         : undefined;
 
     const resolvedFinish = finishId
       ? finishes.find((w) => w.id === finishId)
       : product.requiresFinishSelection
-        ? activeFinishes[0] || finishes[0]
+        ? finishOptions[0] || finishes[0]
         : undefined;
 
     const cartKey = `${product.id}::${resolvedScent?.id ?? "none"}::${

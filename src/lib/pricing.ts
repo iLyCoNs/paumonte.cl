@@ -2,6 +2,8 @@ import {
   DEFAULT_CATALOG_STATE,
   DEFAULT_SITE_CONFIG,
   formatCLP,
+  getProductFinishOptions,
+  getProductScentOptions,
   isProductPurchasable,
   type CatalogState,
   type Product,
@@ -106,19 +108,19 @@ export function calculateOrder(
     }
     productTotalQty.set(product.id, nextProductQty);
 
-    const activeFragrances = fragrances.filter((f) => f.available !== false);
-    const activeFinishes = finishes.filter((w) => w.available !== false);
+    const scentOptions = getProductScentOptions(product, fragrances);
+    const finishOptions = getProductFinishOptions(product, finishes);
 
     const resolvedScent = raw.scentId
       ? fragrances.find((f) => f.id === raw.scentId)
       : product.requiresScentSelection
-        ? activeFragrances[0] || fragrances[0]
+        ? scentOptions[0] || fragrances[0]
         : undefined;
 
     const resolvedFinish = raw.finishId
       ? finishes.find((w) => w.id === raw.finishId)
       : product.requiresFinishSelection
-        ? activeFinishes[0] || finishes[0]
+        ? finishOptions[0] || finishes[0]
         : undefined;
 
     const cartKey = `${product.id}::${resolvedScent?.id ?? "none"}::${

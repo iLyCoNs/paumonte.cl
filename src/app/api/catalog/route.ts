@@ -66,7 +66,13 @@ function sanitizeProducts(input: unknown): Product[] {
       status: p.status || "disponible",
       stock,
       requiresScentSelection: Boolean(p.requiresScentSelection),
+      scentIds: Array.isArray(p.scentIds)
+        ? p.scentIds.map((id) => String(id).trim()).filter(Boolean)
+        : undefined,
       requiresFinishSelection: Boolean(p.requiresFinishSelection),
+      finishIds: Array.isArray(p.finishIds)
+        ? p.finishIds.map((id) => String(id).trim()).filter(Boolean)
+        : undefined,
       promoEligible2x10k: Boolean(p.promoEligible2x10k),
       featured: Boolean(p.featured),
       isReferential: Boolean(p.isReferential),

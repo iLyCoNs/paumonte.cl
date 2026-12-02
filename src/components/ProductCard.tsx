@@ -16,6 +16,8 @@ import {
   BRAND_CONFIG,
   assetPath,
   formatCLP,
+  getProductFinishOptions,
+  getProductScentOptions,
   isProductPurchasable,
   type Product,
 } from "@/data/catalog";
@@ -32,16 +34,8 @@ export function ProductCard({ product, onInspect }: ProductCardProps) {
   const { addItem, effectivePriceMap, duoPromoEnabled, duoPromoPrice } = useCart();
   const { fragrances, finishes } = useCatalog();
 
-  const activeFragrances = fragrances.filter((f) => f.available !== false);
-  const activeFinishes = finishes.filter((w) => w.available !== false);
-
-  const availableFragrances =
-    product.category === "Edición Limitada"
-      ? activeFragrances.filter((f) => f.limitedEdition)
-      : activeFragrances;
-
-  const scentOptions =
-    availableFragrances.length > 0 ? availableFragrances : activeFragrances;
+  const scentOptions = getProductScentOptions(product, fragrances);
+  const activeFinishes = getProductFinishOptions(product, finishes);
 
   const [selectedScentId, setSelectedScentId] = useState<string>(
     scentOptions[0]?.id ?? fragrances[0]?.id ?? ""
