@@ -3,7 +3,9 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Lock, Menu, ShoppingBag, Sparkles, X } from "lucide-react";
+import { BRAND_CONFIG } from "@/data/catalog";
 import { BrandMark } from "./BrandMark";
+import { InstagramIcon } from "./InstagramIcon";
 import { useCart } from "@/context/CartContext";
 
 const NAV_LINKS = [
@@ -64,6 +66,26 @@ export function Navbar() {
                 {totalItems}
               </span>
             </button>
+
+            {/* Instagram profile button: Paumonté palette at rest -> original Instagram gradient on hover */}
+            <a
+              href={BRAND_CONFIG.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={`Instagram ${BRAND_CONFIG.instagramHandle}`}
+              aria-label={`Visitar Instagram ${BRAND_CONFIG.instagramHandle}`}
+              className="group relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F2E6CD] border border-[#2D3510]/15 text-[#2D3510] hover:border-transparent hover:text-white hover:scale-105 hover:shadow-md transition-all duration-300 overflow-hidden"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                style={{
+                  background:
+                    "radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)",
+                }}
+              />
+              <InstagramIcon className="relative z-10 w-4 h-4 transition-transform duration-300 group-hover:scale-105" />
+            </a>
 
             {/* Discreet circular admin button matching australdrone.cl */}
             <Link
