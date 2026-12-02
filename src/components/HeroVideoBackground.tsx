@@ -1,0 +1,106 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { assetPath } from "@/data/catalog";
+
+interface HeroVideoBackgroundProps {
+  videoUrl?: string;
+  enabled?: boolean;
+  opacityPct?: number;
+  tintHex: string;
+  isDarkHero: boolean;
+}
+
+function hexToRgb(hex: string): { r: number; g: number; b: number } {
+  const clean = hex.replace("#", "").trim();
+  if (clean.length === 3) {
+    const r = parseInt(clean[0] + clean[0], 16);
+    const g = parseInt(clean[1] + clean[1], 16);
+    const b = parseInt(clean[2] + clean[2], 16);
+    if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
+      return { r, g, b };
+    }
+  }
+  if (clean.length === 6) {
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
+      return { r, g, b };
+    }
+  }
+  return { r: 45, g: 53, b: 16 };
+}
+
+export function HeroVideoBackground({
+  videoUrl,
+  enabled = true,
+  opacityPct = 40,
+  tintHex,
+  isDarkHero,
+}: HeroVideoBackgroundProps) {
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    try {
+      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      setReducedMotion(mq.matches);
+      const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    } catch {
+      return undefined;
+    }
+  }, []);
+
+  if (!enabled || !videoUrl || failed || reducedMotion) {
+    return null;
+  }
+
+  const { r, g, b } = hexToRgb(tintHex);
+  const boundedOpacity = Math.min(0.8, Math.max(0.1, opacityPct / 100));
+
+  // Campaign-aware frosted/tinted palette scrim preserving text legibility
+  const directionalScrim = isDarkHero
+    ? `linear-gradient(112deg, rgba(${r},${g},${b},0.84) 0%, rgba(${r},${g},${b},0.56) 52%, rgba(${r},${g},${b},0.74) 100%)`
+    : `linear-gradient(112deg, rgba(${r},${g},${b},0.88) 0%, rgba(${r},${g},${b},0.70) 54%, rgba(${r},${g},${b},0.84) 100%)`;
+
+  const vignetteScrim = `radial-gradient(ellipse at 65% 45%, transparent 32%, rgba(${r},${g},${b},0.75) 100%)`;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+    >
+      <video
+        src={videoUrl}
+        poster={assetPath("/images/hero-ritual.jpg")}
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="metadata"
+        onCanPlay={() => setReady(true)}
+        onError={() => setFailed(true)}
+        style={{
+          opacity: ready ? boundedOpacity : 0,
+        }}
+        className={`w-full h-full object-cover scale-[1.03] transition-opacity duration-1000 ${
+          isDarkHero
+            ? "contrast-[1.06] saturate-[0.88]"
+            : "brightness-[1.06] saturate-[0.82]"
+        }`}
+      />
+
+      {/* Translucent palette wash + edge blend */}
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage: `${vignetteScrim}, ${directionalScrim}`,
+        }}
+      />
+    </div>
+  );
+}

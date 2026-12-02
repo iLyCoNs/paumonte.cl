@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import {
   CalendarClock,
   Check,
+  Film,
   Loader2,
   MapPin,
   Megaphone,
@@ -589,6 +590,86 @@ export function CampaignEditorPanel({
               }
               className="w-full rounded-xl border border-[#2D3510]/15 bg-[#FAF6EF] px-3 py-2 text-sm text-[#2D3510]"
             />
+          </div>
+        </div>
+
+        {/* Video de Fondo de Portada */}
+        <div className="pt-4 border-t border-[#2D3510]/10 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#2D3510] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={draft.heroVideoEnabled}
+                onChange={(e) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    heroVideoEnabled: e.target.checked,
+                  }))
+                }
+                className="accent-[#2D3510] w-4 h-4"
+              />
+              <Film className="w-4 h-4 text-[#9E7B42]" />
+              Mostrar video ambiental en loop de fondo en la portada
+            </label>
+            <button
+              type="button"
+              onClick={() =>
+                setDraft((prev) => ({
+                  ...prev,
+                  heroVideoEnabled: true,
+                  heroVideoUrl: DEFAULT_SITE_CONFIG.heroVideoUrl,
+                  heroVideoOpacity: DEFAULT_SITE_CONFIG.heroVideoOpacity,
+                }))
+              }
+              className="text-[11px] font-semibold text-[#7A5E48] hover:text-[#2D3510] underline underline-offset-2 cursor-pointer"
+            >
+              Usar video oficial predeterminado
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+            <div className="lg:col-span-8">
+              <label className="block text-xs font-medium text-[#5E5247] mb-1">
+                URL directa del video MP4
+              </label>
+              <input
+                type="url"
+                disabled={!draft.heroVideoEnabled}
+                value={draft.heroVideoUrl}
+                onChange={(e) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    heroVideoUrl: e.target.value,
+                  }))
+                }
+                placeholder="https://.../video.mp4"
+                className="w-full rounded-xl border border-[#2D3510]/15 bg-[#FAF6EF] px-3 py-2 text-sm text-[#2D3510] disabled:opacity-50"
+              />
+            </div>
+
+            <div className="lg:col-span-4">
+              <div className="flex items-center justify-between text-xs font-medium text-[#5E5247] mb-1">
+                <span>Visibilidad / transparencia del video</span>
+                <span className="font-bold text-[#2D3510]">
+                  {draft.heroVideoOpacity}%
+                </span>
+              </div>
+              <input
+                type="range"
+                min={15}
+                max={75}
+                step={5}
+                disabled={!draft.heroVideoEnabled}
+                value={draft.heroVideoOpacity}
+                onChange={(e) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    heroVideoOpacity: Number(e.target.value),
+                  }))
+                }
+                className="w-full accent-[#2D3510] cursor-pointer disabled:opacity-50"
+              />
+            </div>
           </div>
         </div>
       </section>

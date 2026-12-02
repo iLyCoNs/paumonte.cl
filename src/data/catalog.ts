@@ -105,6 +105,9 @@ export interface SiteConfig {
   heroShowcaseBadge: string;
   heroShowcaseTitle: string;
   heroShowcaseSubtitle: string;
+  heroVideoEnabled: boolean;
+  heroVideoUrl: string;
+  heroVideoOpacity: number;
   countdownEnabled: boolean;
   countdownLabel: string;
   countdownEndsAt: string;
@@ -444,6 +447,10 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   heroShowcaseBadge: "Ritual Botánico",
   heroShowcaseTitle: "Funde suavemente, perfuma por horas",
   heroShowcaseSubtitle: "Sin llama directa · Sin hollín · 100% cera vegetal",
+  heroVideoEnabled: true,
+  heroVideoUrl:
+    "https://github.com/iLyCoNs/paumonte.cl/releases/download/videos/wax_navidad.mp4",
+  heroVideoOpacity: 40,
   countdownEnabled: false,
   countdownLabel: "Oferta termina en",
   countdownEndsAt: "",

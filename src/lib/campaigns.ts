@@ -44,6 +44,9 @@ export interface CampaignPreset {
     | "localDispatchNote"
     | "regionShippingNote"
     | "countdownEndsAt"
+    | "heroVideoEnabled"
+    | "heroVideoUrl"
+    | "heroVideoOpacity"
   >;
   visuals: CampaignThemeVisuals;
 }
@@ -641,6 +644,22 @@ export function sanitizeSiteConfig(
     countdownEndsAt = base.countdownEndsAt;
   }
 
+  const parsedVideoOpacity = Math.round(Number(raw.heroVideoOpacity));
+  const heroVideoOpacity = Number.isFinite(parsedVideoOpacity)
+    ? Math.min(80, Math.max(10, parsedVideoOpacity))
+    : base.heroVideoOpacity;
+
+  const rawVideoUrl = cleanAllowEmpty(
+    raw.heroVideoUrl,
+    base.heroVideoUrl,
+    300
+  );
+  const heroVideoUrl =
+    rawVideoUrl &&
+    (rawVideoUrl.startsWith("https://") || rawVideoUrl.startsWith("/"))
+      ? rawVideoUrl
+      : base.heroVideoUrl;
+
   return {
     activeCampaignId,
     seasonalEffect,
@@ -698,6 +717,12 @@ export function sanitizeSiteConfig(
       base.heroShowcaseSubtitle,
       120
     ),
+    heroVideoEnabled:
+      raw.heroVideoEnabled === undefined
+        ? base.heroVideoEnabled
+        : Boolean(raw.heroVideoEnabled),
+    heroVideoUrl,
+    heroVideoOpacity,
     countdownEnabled:
       raw.countdownEnabled === undefined
         ? base.countdownEnabled

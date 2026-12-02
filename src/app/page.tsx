@@ -7,6 +7,7 @@ import { getCatalogState } from "@/lib/catalogStore";
 import { CANONICAL_ORIGIN, buildHomeGraphSchema } from "@/lib/seo";
 import { Navbar } from "@/components/Navbar";
 import { BrandMark } from "@/components/BrandMark";
+import { HeroVideoBackground } from "@/components/HeroVideoBackground";
 import { SeasonalEffects } from "@/components/SeasonalEffects";
 import { CountdownBadge } from "@/components/CountdownBadge";
 import { CatalogSection } from "@/components/CatalogSection";
@@ -84,12 +85,20 @@ export default async function HomePage() {
           }}
           className="relative overflow-hidden transition-colors duration-500"
         >
+          <HeroVideoBackground
+            videoUrl={siteConfig.heroVideoUrl}
+            enabled={siteConfig.heroVideoEnabled}
+            opacityPct={siteConfig.heroVideoOpacity}
+            tintHex={visuals.heroBgHex}
+            isDarkHero={visuals.isDarkHero}
+          />
+
           <div
-            className="absolute -top-32 -right-32 w-[520px] h-[520px] rounded-full bg-[#E1BFA6]/12 blur-3xl pointer-events-none"
+            className="absolute -top-32 -right-32 z-[1] w-[520px] h-[520px] rounded-full bg-[#E1BFA6]/12 blur-3xl pointer-events-none"
             aria-hidden="true"
           />
 
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-7 space-y-6">
               <div className="flex flex-wrap items-center gap-2.5">
                 <div
