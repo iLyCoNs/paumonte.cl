@@ -2,8 +2,11 @@
 
 import React, { useState } from "react";
 import {
+  AlertCircle,
   Check,
   Copy,
+  CreditCard,
+  Loader2,
   MapPin,
   MessageCircle,
   Minus,
@@ -18,7 +21,7 @@ import { useCart } from "@/context/CartContext";
 import { BRAND_CONFIG, PRODUCTS, formatCLP } from "@/data/catalog";
 
 type DeliveryOption = "retiro" | "puerto-montt" | "regiones";
-type PaymentOption = "transferencia" | "efectivo" | "link-pago";
+type PaymentOption = "transferencia" | "efectivo";
 
 export function CartDrawer() {
   const {
@@ -42,6 +45,8 @@ export function CartDrawer() {
   const [addressOrNote, setAddressOrNote] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentOption>("transferencia");
   const [copied, setCopied] = useState(false);
+  const [mpLoading, setMpLoading] = useState(false);
+  const [mpError, setMpError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -54,8 +59,15 @@ export function CartDrawer() {
   const paymentLabels: Record<PaymentOption, string> = {
     transferencia: "Transferencia bancaria",
     efectivo: "Efectivo al retirar / recibir",
-    "link-pago": "Link de pago (Webpay / Mercado Pago)",
   };
+
+  const formatItemLines = () =>
+    items.map((item) => {
+      const variant = [item.scentName, item.finishName].filter(Boolean).join(" · ");
+      return `• ${item.quantity}× ${item.name}${variant ? ` (${variant})` : ""} — ${formatCLP(
+        item.unitPrice * item.quantity
+      )}`;
+    });
 
   const buildOrderMessage = () => {
     const lines: string[] = [
@@ -63,12 +75,7 @@ export function CartDrawer() {
       "",
       ...(customerName.trim() ? [`👤 *Cliente:* ${customerName.trim()}`] : []),
       "🛍️ *Detalle de productos:*",
-      ...items.map((item) => {
-        const variant = [item.scentName, item.finishName].filter(Boolean).join(" · ");
-        return `• ${item.quantity}× ${item.name}${variant ? ` (${variant})` : ""} — ${formatCLP(
-          item.unitPrice * item.quantity
-        )}`;
-      }),
+      ...formatItemLines(),
       "",
       `Subtotal: ${formatCLP(subtotal)}`,
       ...(promoDiscount > 0
@@ -87,6 +94,61 @@ export function CartDrawer() {
       "¡Hola Paumonté! Quedo atento/a para confirmar disponibilidad y datos de pago ✨",
     ];
     return lines.join("\n");
+  };
+
+  const handleMercadoPagoCheckout = async () => {
+    setMpError(null);
+    setMpLoading(true);
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: items.map((i) => ({
+            productId: i.productId,
+            quantity: i.quantity,
+            scentId: i.scentId,
+            finishId: i.finishId,
+          })),
+          customerName: customerName.trim(),
+          deliveryMethod,
+          addressOrNote: addressOrNote.trim(),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.checkoutUrl) {
+        setMpError(
+          data.error ||
+            "No pudimos iniciar el pago con Mercado Pago. Intenta por WhatsApp."
+        );
+        return;
+      }
+
+      try {
+        window.sessionStorage.setItem(
+          "paumonte_last_order",
+          JSON.stringify({
+            externalReference: data.externalReference,
+            customerName: customerName.trim(),
+            deliveryLabel: deliveryLabels[deliveryMethod],
+            addressOrNote: addressOrNote.trim(),
+            total: data.total,
+            summaryLines: formatItemLines(),
+          })
+        );
+      } catch {
+        // Ignore sessionStorage errors
+      }
+
+      window.location.href = data.checkoutUrl;
+    } catch {
+      setMpError(
+        "Error de conexión al iniciar Mercado Pago. Puedes finalizar por WhatsApp."
+      );
+    } finally {
+      setMpLoading(false);
+    }
   };
 
   const handleWhatsAppCheckout = () => {
@@ -322,7 +384,7 @@ export function CartDrawer() {
                       {
                         id: "puerto-montt" as const,
                         title: "Despacho Alerce / Puerto Montt",
-                        sub: "Coordinamos horario y tarifa por WhatsApp",
+                        sub: "Se coordina horario y tarifa por WhatsApp",
                         icon: Truck,
                       },
                       {
@@ -377,13 +439,12 @@ export function CartDrawer() {
 
                 <div>
                   <span className="block text-xs font-medium text-[#5E5247] mb-1.5">
-                    Medio de pago preferido
+                    Si pides por WhatsApp, medio preferido:
                   </span>
-                  <div className="grid grid-cols-3 gap-1.5">
+                  <div className="grid grid-cols-2 gap-1.5">
                     {(
                       [
                         { id: "transferencia", label: "Transferencia" },
-                        { id: "link-pago", label: "Tarjeta / Link" },
                         { id: "efectivo", label: "Efectivo" },
                       ] as const
                     ).map((pm) => (
@@ -407,10 +468,10 @@ export function CartDrawer() {
           )}
         </div>
 
-        {/* Footer Summary + Checkout CTA */}
+        {/* Footer Summary + Checkout CTAs */}
         {items.length > 0 && (
-          <div className="p-5 bg-white border-t border-[#2D3510]/15 space-y-3">
-            <div className="space-y-1.5 text-sm">
+          <div className="p-5 bg-white border-t border-[#2D3510]/15 space-y-2.5">
+            <div className="space-y-1 text-sm pb-1">
               <div className="flex justify-between text-[#5E5247]">
                 <span>Subtotal</span>
                 <span>{formatCLP(subtotal)}</span>
@@ -421,25 +482,51 @@ export function CartDrawer() {
                   <span>-{formatCLP(promoDiscount)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-base font-bold text-[#2D3510] pt-2 border-t border-[#2D3510]/10">
-                <span>Total estimado</span>
+              <div className="flex justify-between text-base font-bold text-[#2D3510] pt-1.5 border-t border-[#2D3510]/10">
+                <span>Total productos</span>
                 <span className="text-xl">{formatCLP(finalTotal)}</span>
               </div>
             </div>
 
+            {mpError && (
+              <div className="rounded-xl bg-[#E1725D]/12 border border-[#E1725D]/35 p-2.5 text-xs text-[#8C3120] flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{mpError}</span>
+              </div>
+            )}
+
+            <button
+              type="button"
+              disabled={mpLoading}
+              onClick={handleMercadoPagoCheckout}
+              className="w-full rounded-full bg-[#009EE3] hover:bg-[#008AC7] disabled:opacity-65 text-white py-3.5 px-5 font-semibold text-sm flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer active:scale-[0.99]"
+            >
+              {mpLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Conectando con Mercado Pago...
+                </>
+              ) : (
+                <>
+                  <CreditCard className="w-4 h-4" />
+                  Pagar online con Mercado Pago
+                </>
+              )}
+            </button>
+
             <button
               type="button"
               onClick={handleWhatsAppCheckout}
-              className="w-full rounded-full bg-[#2D3510] text-[#FCFCE4] py-3.5 px-5 font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#3D3A13] transition-all shadow-md cursor-pointer active:scale-[0.99]"
+              className="w-full rounded-full bg-[#2D3510] text-[#FCFCE4] py-3 px-5 font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#3D3A13] transition-all cursor-pointer active:scale-[0.99]"
             >
               <MessageCircle className="w-4 h-4 text-[#E1BFA6]" />
-              Finalizar pedido por WhatsApp
+              Pedir por WhatsApp (Transferencia / Efectivo)
             </button>
 
             <button
               type="button"
               onClick={handleCopySummary}
-              className="w-full rounded-full border border-[#2D3510]/20 text-[#2D3510] py-2.5 px-4 text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-[#FAF6EF] transition-colors cursor-pointer"
+              className="w-full rounded-full border border-[#2D3510]/20 text-[#2D3510] py-2 px-4 text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-[#FAF6EF] transition-colors cursor-pointer"
             >
               {copied ? (
                 <>

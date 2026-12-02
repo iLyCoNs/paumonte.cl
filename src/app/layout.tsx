@@ -15,7 +15,9 @@ import { CartProvider } from "@/context/CartContext";
 import { assetPath } from "@/data/catalog";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ilycons.github.io"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://paumonte.vercel.app"
+  ),
   title: "Paumonté | Wax Melts & Perfumería Artesanal para el Hogar — Puerto Montt",
   description:
     "Wax melts 100% cera vegetal hechos a mano en Alerce, Puerto Montt. Descubre Discovery Sets, Kits de Inicio con quemador cerámico y nuestra promo 2 × $10.000 CLP.",

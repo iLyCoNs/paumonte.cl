@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { FRAGRANCES, PRODUCTS, WARMER_FINISHES, type Product } from "@/data/catalog";
+import { calculateOrder } from "@/lib/pricing";
 
 export interface CartItem {
   cartKey: string;
@@ -85,10 +86,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [toastMessage]);
 
-  const triggerToast = (message: string) => {
-    setToastMessage(message);
-  };
-
   const addItem = ({ product, quantity = 1, scentId, finishId }: AddToCartInput) => {
     const resolvedScent = scentId
       ? FRAGRANCES.find((f) => f.id === scentId)
@@ -102,7 +99,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         ? WARMER_FINISHES[0]
         : undefined;
 
-    const cartKey = `${product.id}::${resolvedScent?.id ?? "none"}::${resolvedFinish?.id ?? "none"}`;
+    const cartKey = `${product.id}::${resolvedScent?.id ?? "none"}::${
+      resolvedFinish?.id ?? "none"
+    }`;
 
     setItems((prev) => {
       const existing = prev.find((i) => i.cartKey === cartKey);
@@ -130,7 +129,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
 
     const detail = [resolvedScent?.name, resolvedFinish?.name].filter(Boolean).join(" · ");
-    triggerToast(`Agregado: ${product.name}${detail ? ` (${detail})` : ""}`);
+    setToastMessage(`Agregado: ${product.name}${detail ? ` (${detail})` : ""}`);
   };
 
   const addDuoPromo = (scent1Id: string, scent2Id: string) => {
@@ -142,7 +141,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
     addItem({ product: pouchProduct, quantity: 1, scentId: f1.id });
     addItem({ product: pouchProduct, quantity: 1, scentId: f2.id });
-    triggerToast(`Dúo 2 × $10.000 agregado (${f1.name} + ${f2.name})`);
+    setToastMessage(`Dúo 2 × $10.000 agregado (${f1.name} + ${f2.name})`);
     setIsOpen(true);
   };
 
@@ -165,43 +164,22 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const summary = useMemo(() => {
-    let totalItems = 0;
-    let subtotal = 0;
-    const eligiblePrices: number[] = [];
-
-    for (const item of items) {
-      totalItems += item.quantity;
-      subtotal += item.unitPrice * item.quantity;
-      if (item.promoEligible2x10k) {
-        for (let k = 0; k < item.quantity; k++) {
-          eligiblePrices.push(item.unitPrice);
-        }
-      }
-    }
-
-    eligiblePrices.sort((a, b) => b - a);
-    const eligiblePouchCount = eligiblePrices.length;
-    const promoPairsCount = Math.floor(eligiblePouchCount / 2);
-    let promoDiscount = 0;
-
-    for (let p = 0; p < promoPairsCount; p++) {
-      const pairRegular = eligiblePrices[p * 2] + eligiblePrices[p * 2 + 1];
-      if (pairRegular > 10000) {
-        promoDiscount += pairRegular - 10000;
-      }
-    }
-
-    const remainingForNextPromo = eligiblePouchCount % 2 === 1 ? 1 : 0;
-    const finalTotal = Math.max(0, subtotal - promoDiscount);
-
+    const calc = calculateOrder(
+      items.map((i) => ({
+        productId: i.productId,
+        quantity: i.quantity,
+        scentId: i.scentId,
+        finishId: i.finishId,
+      }))
+    );
     return {
-      totalItems,
-      subtotal,
-      promoPairsCount,
-      promoDiscount,
-      eligiblePouchCount,
-      remainingForNextPromo,
-      finalTotal,
+      totalItems: calc.totalItems,
+      subtotal: calc.subtotal,
+      promoPairsCount: calc.promoPairsCount,
+      promoDiscount: calc.promoDiscount,
+      eligiblePouchCount: calc.eligiblePouchCount,
+      remainingForNextPromo: calc.remainingForNextPromo,
+      finalTotal: calc.finalTotal,
     };
   }, [items]);
 

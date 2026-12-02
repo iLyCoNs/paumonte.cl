@@ -3,6 +3,8 @@ node_modules
 out
 build
 imagenes
+.env
+.env*.local
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
