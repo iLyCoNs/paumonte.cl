@@ -1,8 +1,9 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { FRAGRANCES, PRODUCTS, WARMER_FINISHES, type Product } from "@/data/catalog";
+import { isProductPurchasable, type Product } from "@/data/catalog";
 import { calculateOrder } from "@/lib/pricing";
+import { useCatalog } from "@/context/CatalogContext";
 
 export interface CartItem {
   cartKey: string;
@@ -50,6 +51,7 @@ const STORAGE_KEY = "paumonte_cart_v1";
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const { products, fragrances, finishes } = useCatalog();
   const [items, setItems] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -82,26 +84,49 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!toastMessage) return;
-    const timer = window.setTimeout(() => setToastMessage(null), 2600);
+    const timer = window.setTimeout(() => setToastMessage(null), 2800);
     return () => window.clearTimeout(timer);
   }, [toastMessage]);
 
   const addItem = ({ product, quantity = 1, scentId, finishId }: AddToCartInput) => {
+    if (!isProductPurchasable(product)) {
+      setToastMessage(
+        product.status === "proximamente"
+          ? `${product.name} estará disponible próximamente.`
+          : `${product.name} está agotado por ahora.`
+      );
+      return;
+    }
+
+    const activeFragrances = fragrances.filter((f) => f.available !== false);
+    const activeFinishes = finishes.filter((w) => w.available !== false);
+
     const resolvedScent = scentId
-      ? FRAGRANCES.find((f) => f.id === scentId)
+      ? fragrances.find((f) => f.id === scentId)
       : product.requiresScentSelection
-        ? FRAGRANCES[0]
+        ? activeFragrances[0] || fragrances[0]
         : undefined;
 
     const resolvedFinish = finishId
-      ? WARMER_FINISHES.find((w) => w.id === finishId)
+      ? finishes.find((w) => w.id === finishId)
       : product.requiresFinishSelection
-        ? WARMER_FINISHES[0]
+        ? activeFinishes[0] || finishes[0]
         : undefined;
 
     const cartKey = `${product.id}::${resolvedScent?.id ?? "none"}::${
       resolvedFinish?.id ?? "none"
     }`;
+
+    const currentForProduct = items
+      .filter((i) => i.productId === product.id)
+      .reduce((sum, i) => sum + i.quantity, 0);
+
+    if (product.stock !== null && currentForProduct + quantity > product.stock) {
+      setToastMessage(
+        `Stock máximo alcanzado: solo quedan ${product.stock} unidades de ${product.name}.`
+      );
+      return;
+    }
 
     setItems((prev) => {
       const existing = prev.find((i) => i.cartKey === cartKey);
@@ -133,14 +158,56 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const addDuoPromo = (scent1Id: string, scent2Id: string) => {
-    const pouchProduct = PRODUCTS.find((p) => p.id === "pouch-100g");
+    const pouchProduct = products.find((p) => p.id === "pouch-100g");
     if (!pouchProduct) return;
 
-    const f1 = FRAGRANCES.find((f) => f.id === scent1Id) ?? FRAGRANCES[0];
-    const f2 = FRAGRANCES.find((f) => f.id === scent2Id) ?? FRAGRANCES[1];
+    if (!isProductPurchasable(pouchProduct)) {
+      setToastMessage("Los Pouches 100 g están agotados temporalmente.");
+      return;
+    }
 
-    addItem({ product: pouchProduct, quantity: 1, scentId: f1.id });
-    addItem({ product: pouchProduct, quantity: 1, scentId: f2.id });
+    const currentPouchQty = items
+      .filter((i) => i.productId === pouchProduct.id)
+      .reduce((sum, i) => sum + i.quantity, 0);
+
+    if (pouchProduct.stock !== null && currentPouchQty + 2 > pouchProduct.stock) {
+      setToastMessage(
+        `Solo quedan ${pouchProduct.stock} Pouches 100 g disponibles.`
+      );
+      return;
+    }
+
+    const f1 = fragrances.find((f) => f.id === scent1Id) ?? fragrances[0];
+    const f2 = fragrances.find((f) => f.id === scent2Id) ?? fragrances[1] ?? fragrances[0];
+
+    setItems((prev) => {
+      let next = [...prev];
+      const pushScent = (frag: typeof f1) => {
+        const key = `${pouchProduct.id}::${frag.id}::none`;
+        const existing = next.find((i) => i.cartKey === key);
+        if (existing) {
+          next = next.map((i) =>
+            i.cartKey === key ? { ...i, quantity: i.quantity + 1 } : i
+          );
+        } else {
+          next.push({
+            cartKey: key,
+            productId: pouchProduct.id,
+            name: pouchProduct.name,
+            unitPrice: pouchProduct.price,
+            image: pouchProduct.image,
+            quantity: 1,
+            scentId: frag.id,
+            scentName: frag.name,
+            promoEligible2x10k: pouchProduct.promoEligible2x10k,
+          });
+        }
+      };
+      pushScent(f1);
+      pushScent(f2);
+      return next;
+    });
+
     setToastMessage(`Dúo 2 × $10.000 agregado (${f1.name} + ${f2.name})`);
     setIsOpen(true);
   };
@@ -150,6 +217,23 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setItems((prev) => prev.filter((i) => i.cartKey !== cartKey));
       return;
     }
+
+    const target = items.find((i) => i.cartKey === cartKey);
+    if (target) {
+      const product = products.find((p) => p.id === target.productId);
+      if (product && product.stock !== null) {
+        const otherQty = items
+          .filter((i) => i.productId === target.productId && i.cartKey !== cartKey)
+          .reduce((sum, i) => sum + i.quantity, 0);
+        if (otherQty + nextQty > product.stock) {
+          setToastMessage(
+            `Stock máximo disponible para ${product.name}: ${product.stock} uds.`
+          );
+          return;
+        }
+      }
+    }
+
     setItems((prev) =>
       prev.map((i) => (i.cartKey === cartKey ? { ...i, quantity: nextQty } : i))
     );
@@ -164,14 +248,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const summary = useMemo(() => {
-    const calc = calculateOrder(
-      items.map((i) => ({
+    const validLines = items
+      .filter((i) => products.some((p) => p.id === i.productId))
+      .map((i) => ({
         productId: i.productId,
         quantity: i.quantity,
         scentId: i.scentId,
         finishId: i.finishId,
-      }))
-    );
+      }));
+    const calc = calculateOrder(validLines, {
+      products,
+      fragrances,
+      finishes,
+    });
     return {
       totalItems: calc.totalItems,
       subtotal: calc.subtotal,
@@ -181,7 +270,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       remainingForNextPromo: calc.remainingForNextPromo,
       finalTotal: calc.finalTotal,
     };
-  }, [items]);
+  }, [items, products, fragrances, finishes]);
 
   return (
     <CartContext.Provider

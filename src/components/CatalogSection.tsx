@@ -3,11 +3,11 @@
 import React, { useMemo, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import {
-  PRODUCTS,
   type Product,
   type ProductCategory,
   type ScentFamily,
 } from "@/data/catalog";
+import { useCatalog } from "@/context/CatalogContext";
 import { ProductCard } from "./ProductCard";
 import { ProductQuickViewModal } from "./ProductQuickViewModal";
 
@@ -28,6 +28,7 @@ const FAMILIES: Array<"Todas" | ScentFamily> = [
 ];
 
 export function CatalogSection() {
+  const { products } = useCatalog();
   const [selectedCategory, setSelectedCategory] =
     useState<"Todos" | ProductCategory>("Todos");
   const [selectedFamily, setSelectedFamily] =
@@ -35,9 +36,14 @@ export function CatalogSection() {
   const [searchQuery, setSearchQuery] = useState("");
   const [inspectProduct, setInspectProduct] = useState<Product | null>(null);
 
+  const visibleProducts = useMemo(
+    () => products.filter((p) => p.status !== "oculto"),
+    [products]
+  );
+
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return PRODUCTS.filter((product) => {
+    return visibleProducts.filter((product) => {
       if (selectedCategory !== "Todos" && product.category !== selectedCategory) {
         return false;
       }
@@ -53,7 +59,7 @@ export function CatalogSection() {
       }
       return true;
     });
-  }, [selectedCategory, selectedFamily, searchQuery]);
+  }, [visibleProducts, selectedCategory, selectedFamily, searchQuery]);
 
   return (
     <section id="catalogo" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">

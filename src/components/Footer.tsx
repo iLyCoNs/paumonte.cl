@@ -1,5 +1,6 @@
 import React from "react";
-import { MapPin, MessageCircle } from "lucide-react";
+import Link from "next/link";
+import { Lock, MapPin, MessageCircle } from "lucide-react";
 import { BRAND_CONFIG } from "@/data/catalog";
 import { BrandMark } from "./BrandMark";
 import { InstagramIcon } from "./InstagramIcon";
@@ -78,8 +79,20 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-[#E1BFA6]/15 px-4 py-5 text-center text-[11px] text-[#FCFCE4]/60">
-        © {new Date().getFullYear()} Paumonté · Perfumería artesanal para el hogar · Alerce, Puerto Montt
+      <div className="border-t border-[#E1BFA6]/15 px-4 py-5 flex flex-col sm:flex-row items-center justify-center gap-3 text-center text-[11px] text-[#FCFCE4]/60">
+        <span>
+          © {new Date().getFullYear()} Paumonté · Perfumería artesanal para el hogar · Alerce,
+          Puerto Montt
+        </span>
+        <span className="hidden sm:inline opacity-40">·</span>
+        <Link
+          href="/admin"
+          rel="nofollow"
+          className="inline-flex items-center gap-1 text-[#FCFCE4]/55 hover:text-[#E1BFA6] transition-colors"
+        >
+          <Lock className="w-3 h-3" />
+          Acceso Administración
+        </Link>
       </div>
     </footer>
   );

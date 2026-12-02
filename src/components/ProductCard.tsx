@@ -1,14 +1,25 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, Eye, Flame, Plus, ShoppingBag, Sparkles } from "lucide-react";
 import {
-  FRAGRANCES,
-  WARMER_FINISHES,
+  Bell,
+  Check,
+  Clock,
+  Eye,
+  Flame,
+  Plus,
+  ShoppingBag,
+  Sparkles,
+} from "lucide-react";
+import {
+  BRAND_CONFIG,
+  assetPath,
   formatCLP,
+  isProductPurchasable,
   type Product,
 } from "@/data/catalog";
 import { useCart } from "@/context/CartContext";
+import { useCatalog } from "@/context/CatalogContext";
 
 interface ProductCardProps {
   product: Product;
@@ -17,22 +28,41 @@ interface ProductCardProps {
 
 export function ProductCard({ product, onInspect }: ProductCardProps) {
   const { addItem } = useCart();
+  const { fragrances, finishes } = useCatalog();
+
+  const activeFragrances = fragrances.filter((f) => f.available !== false);
+  const activeFinishes = finishes.filter((w) => w.available !== false);
 
   const availableFragrances =
     product.category === "Edición Limitada"
-      ? FRAGRANCES.filter((f) => f.limitedEdition)
-      : FRAGRANCES;
+      ? activeFragrances.filter((f) => f.limitedEdition)
+      : activeFragrances;
+
+  const scentOptions =
+    availableFragrances.length > 0 ? availableFragrances : activeFragrances;
 
   const [selectedScentId, setSelectedScentId] = useState<string>(
-    availableFragrances[0]?.id ?? FRAGRANCES[0].id
+    scentOptions[0]?.id ?? fragrances[0]?.id ?? ""
   );
   const [selectedFinishId, setSelectedFinishId] = useState<string>(
-    WARMER_FINISHES[0].id
+    activeFinishes[0]?.id ?? finishes[0]?.id ?? ""
   );
   const [justAdded, setJustAdded] = useState(false);
 
-  const selectedScent = FRAGRANCES.find((f) => f.id === selectedScentId);
-  const selectedFinish = WARMER_FINISHES.find((w) => w.id === selectedFinishId);
+  const selectedScent =
+    scentOptions.find((f) => f.id === selectedScentId) ?? scentOptions[0];
+  const selectedFinish =
+    activeFinishes.find((w) => w.id === selectedFinishId) ?? activeFinishes[0];
+
+  const purchasable = isProductPurchasable(product);
+  const isSoldOut =
+    product.status === "agotado" ||
+    (product.stock !== null && product.stock <= 0);
+  const isComingSoon = product.status === "proximamente";
+  const isLowStock =
+    purchasable &&
+    (product.status === "ultimas_unidades" ||
+      (product.stock !== null && product.stock <= 5));
 
   const discountPct = product.compareAtPrice
     ? Math.round(
@@ -41,40 +71,75 @@ export function ProductCard({ product, onInspect }: ProductCardProps) {
     : 0;
 
   const handleAdd = () => {
+    if (!purchasable) return;
     addItem({
       product,
       quantity: 1,
-      scentId: product.requiresScentSelection ? selectedScentId : undefined,
-      finishId: product.requiresFinishSelection ? selectedFinishId : undefined,
+      scentId: product.requiresScentSelection ? selectedScent?.id : undefined,
+      finishId: product.requiresFinishSelection ? selectedFinish?.id : undefined,
     });
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1200);
   };
 
   return (
-    <article className="group bg-white rounded-2xl border border-[#2D3510]/10 overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col">
+    <article
+      className={`group bg-white rounded-2xl border border-[#2D3510]/10 overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col ${
+        isSoldOut ? "opacity-90" : ""
+      }`}
+    >
       {/* Product Photo */}
       <div className="relative aspect-square overflow-hidden bg-[#F3ECE0]">
         <img
-          src={product.image}
-          alt={product.imageAlt}
-          className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
+          src={assetPath(product.image)}
+          alt={product.imageAlt || product.name}
+          className={`w-full h-full object-cover transition-transform duration-500 ${
+            isSoldOut
+              ? "grayscale-[45%] brightness-90"
+              : "group-hover:scale-[1.04]"
+          }`}
         />
 
         {/* Top badges */}
         <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 pointer-events-none">
-          {product.badge && (
+          {isSoldOut ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#3D251E]/92 backdrop-blur-xs text-[#FCFCE4] px-3 py-1 text-[11px] font-semibold tracking-wider uppercase shadow-xs">
+              Agotado
+            </span>
+          ) : isComingSoon ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#3182A1]/92 backdrop-blur-xs text-white px-3 py-1 text-[11px] font-semibold tracking-wide shadow-xs">
+              <Clock className="w-3 h-3" />
+              Próximamente
+            </span>
+          ) : product.badge ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-[#2D3510]/92 backdrop-blur-xs text-[#FCFCE4] px-3 py-1 text-[11px] font-medium tracking-wide shadow-xs">
               <Sparkles className="w-3 h-3 text-[#E1BFA6]" />
               {product.badge}
             </span>
-          )}
-          {discountPct > 0 && (
+          ) : null}
+
+          {!isSoldOut && discountPct > 0 && (
             <span className="ml-auto rounded-full bg-[#E1725D] text-white px-2.5 py-1 text-[11px] font-semibold shadow-xs">
               -{discountPct}%
             </span>
           )}
         </div>
+
+        {/* Low stock badge */}
+        {isLowStock && (
+          <span className="absolute bottom-3 left-3 rounded-full bg-[#E29242]/95 text-white px-2.5 py-0.5 text-[10px] font-semibold shadow-xs">
+            {product.stock !== null
+              ? `¡Últimas ${product.stock} uds!`
+              : "¡Últimas unidades!"}
+          </span>
+        )}
+
+        {/* Referential tag */}
+        {!isLowStock && product.isReferential && (
+          <span className="absolute bottom-3 left-3 rounded-md bg-black/45 backdrop-blur-xs text-white/90 px-2 py-0.5 text-[10px] tracking-wide">
+            Foto referencial
+          </span>
+        )}
 
         {/* Hover Quick View Button */}
         <button
@@ -85,12 +150,6 @@ export function ProductCard({ product, onInspect }: ProductCardProps) {
           <Eye className="w-3.5 h-3.5" />
           Detalles
         </button>
-
-        {product.isReferential && (
-          <span className="absolute bottom-3 left-3 rounded-md bg-black/45 backdrop-blur-xs text-white/90 px-2 py-0.5 text-[10px] tracking-wide">
-            Foto referencial
-          </span>
-        )}
       </div>
 
       {/* Product Body */}
@@ -113,7 +172,7 @@ export function ProductCard({ product, onInspect }: ProductCardProps) {
 
         {/* Interactive Variants */}
         <div className="mt-4 space-y-3">
-          {product.requiresScentSelection && (
+          {product.requiresScentSelection && scentOptions.length > 0 && (
             <div>
               <div className="flex items-center justify-between text-xs mb-1.5">
                 <span className="text-[#5E5247] font-medium">Aroma:</span>
@@ -126,8 +185,8 @@ export function ProductCard({ product, onInspect }: ProductCardProps) {
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {availableFragrances.map((frag) => {
-                  const active = frag.id === selectedScentId;
+                {scentOptions.map((frag) => {
+                  const active = frag.id === selectedScent?.id;
                   return (
                     <button
                       key={frag.id}
@@ -152,7 +211,7 @@ export function ProductCard({ product, onInspect }: ProductCardProps) {
             </div>
           )}
 
-          {product.requiresFinishSelection && (
+          {product.requiresFinishSelection && activeFinishes.length > 0 && (
             <div>
               <div className="flex items-center justify-between text-xs mb-1.5">
                 <span className="text-[#5E5247] font-medium">Quemador:</span>
@@ -161,8 +220,8 @@ export function ProductCard({ product, onInspect }: ProductCardProps) {
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                {WARMER_FINISHES.map((finish) => {
-                  const active = finish.id === selectedFinishId;
+                {activeFinishes.map((finish) => {
+                  const active = finish.id === selectedFinish?.id;
                   return (
                     <button
                       key={finish.id}
@@ -205,35 +264,54 @@ export function ProductCard({ product, onInspect }: ProductCardProps) {
             <div className="text-xl font-bold text-[#2D3510] tracking-tight">
               {formatCLP(product.price)}
             </div>
-            {product.promoEligible2x10k && (
+            {product.promoEligible2x10k && !isSoldOut && (
               <div className="text-[11px] font-medium text-[#3D3A13] flex items-center gap-1">
                 <Flame className="w-3 h-3 text-[#E29242]" />2 × $10.000 combinable
               </div>
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={handleAdd}
-            className={`inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-all cursor-pointer active:scale-[0.97] ${
-              justAdded
-                ? "bg-[#485C34] text-[#FCFCE4]"
-                : "bg-[#2D3510] text-[#FCFCE4] hover:bg-[#3D3A13]"
-            }`}
-          >
-            {justAdded ? (
-              <>
-                <Check className="w-4 h-4" />
-                Agregado
-              </>
-            ) : (
-              <>
-                <Plus className="w-4 h-4 text-[#E1BFA6]" />
-                <ShoppingBag className="w-4 h-4 sm:hidden" />
-                <span className="hidden sm:inline">Agregar</span>
-              </>
-            )}
-          </button>
+          {isComingSoon ? (
+            <a
+              href={`https://wa.me/${BRAND_CONFIG.whatsappNumber}?text=${encodeURIComponent(
+                `¡Hola Paumonté! Quisiera que me avisen cuando esté disponible: ${product.name} ✨`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#3182A1] hover:bg-[#276B85] text-white px-4 py-2.5 text-xs font-semibold transition-all"
+            >
+              <Bell className="w-3.5 h-3.5" />
+              Avísame
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled={!purchasable}
+              onClick={handleAdd}
+              className={`inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-all ${
+                !purchasable
+                  ? "bg-[#E5DFD3] text-[#7A6E61] cursor-not-allowed"
+                  : justAdded
+                    ? "bg-[#485C34] text-[#FCFCE4] cursor-pointer"
+                    : "bg-[#2D3510] text-[#FCFCE4] hover:bg-[#3D3A13] cursor-pointer active:scale-[0.97]"
+              }`}
+            >
+              {!purchasable ? (
+                <span>Agotado</span>
+              ) : justAdded ? (
+                <>
+                  <Check className="w-4 h-4" />
+                  Agregado
+                </>
+              ) : (
+                <>
+                  <Plus className="w-4 h-4 text-[#E1BFA6]" />
+                  <ShoppingBag className="w-4 h-4 sm:hidden" />
+                  <span className="hidden sm:inline">Agregar</span>
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
     </article>

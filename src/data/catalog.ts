@@ -1,11 +1,22 @@
 export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export function assetPath(path: string): string {
+  if (!path) return "";
+  if (path.startsWith("data:") || path.startsWith("http://") || path.startsWith("https://")) {
+    return path;
+  }
   const normalized = path.startsWith("/") ? path : `/${path}`;
   return `${BASE_PATH}${normalized}`;
 }
 
 export type ScentFamily = "Gourmand" | "Floral" | "Fresco Cítrico" | "Amaderado";
+
+export type ProductStatus =
+  | "disponible"
+  | "ultimas_unidades"
+  | "agotado"
+  | "proximamente"
+  | "oculto";
 
 export interface Fragrance {
   id: string;
@@ -16,6 +27,7 @@ export interface Fragrance {
   waxColor: string;
   intensity: number; // 1 to 5
   limitedEdition?: boolean;
+  available?: boolean;
 }
 
 export type ProductCategory =
@@ -39,6 +51,8 @@ export interface Product {
   highlights: string[];
   image: string;
   imageAlt: string;
+  status: ProductStatus;
+  stock: number | null; // null means unlimited / made-to-order
   requiresScentSelection?: boolean;
   requiresFinishSelection?: boolean;
   promoEligible2x10k?: boolean;
@@ -51,7 +65,51 @@ export interface WarmerFinish {
   name: string;
   hex: string;
   note: string;
+  available?: boolean;
 }
+
+export interface CatalogState {
+  products: Product[];
+  fragrances: Fragrance[];
+  finishes: WarmerFinish[];
+  updatedAt: string;
+}
+
+export const PRODUCT_STATUS_META: Record<
+  ProductStatus,
+  { label: string; description: string; badgeBg: string; badgeText: string }
+> = {
+  disponible: {
+    label: "Disponible",
+    description: "Visible y habilitado para agregar al carrito",
+    badgeBg: "bg-[#485C34]/15",
+    badgeText: "text-[#2D3510]",
+  },
+  ultimas_unidades: {
+    label: "Últimas unidades",
+    description: "En venta con aviso de stock limitado",
+    badgeBg: "bg-[#E29242]/20",
+    badgeText: "text-[#8A4D10]",
+  },
+  agotado: {
+    label: "Agotado",
+    description: "Visible en tienda pero bloqueado para compra",
+    badgeBg: "bg-[#E1725D]/20",
+    badgeText: "text-[#9C3321]",
+  },
+  proximamente: {
+    label: "Próximamente",
+    description: "Visible como adelanto con aviso por WhatsApp",
+    badgeBg: "bg-[#3182A1]/15",
+    badgeText: "text-[#1E5C75]",
+  },
+  oculto: {
+    label: "Oculto / Borrador",
+    description: "Solo visible en el panel de administración",
+    badgeBg: "bg-[#3D251E]/10",
+    badgeText: "text-[#5E5247]",
+  },
+};
 
 export const BRAND_CONFIG = {
   name: "Paumonté",
@@ -75,18 +133,21 @@ export const WARMER_FINISHES: WarmerFinish[] = [
     name: "Turquesa Glaseado",
     hex: "#3182A1",
     note: "Cerámica esmaltada azul petróleo protagonista de Paumonté",
+    available: true,
   },
   {
     id: "crema-ceramico",
     name: "Crema Cerámico",
     hex: "#EFEAE0",
     note: "Acabado cerámico luminoso ideal para espacios cálidos y minimalistas",
+    available: true,
   },
   {
     id: "mostaza-ambar",
     name: "Mostaza / Ámbar Glaseado",
     hex: "#A77C20",
     note: "Esmalte ocre cálido de estilo artesanal y acogedor",
+    available: true,
   },
 ];
 
@@ -99,6 +160,7 @@ export const FRAGRANCES: Fragrance[] = [
     mood: "Luminoso, cítrico-dulce y alegre para tardes en casa",
     waxColor: "#E59647",
     intensity: 4,
+    available: true,
   },
   {
     id: "vainilla-rosa-bulgara",
@@ -108,6 +170,7 @@ export const FRAGRANCES: Fragrance[] = [
     mood: "Envolvente, delicado y romántico con estética botánica",
     waxColor: "#E1725D",
     intensity: 4,
+    available: true,
   },
   {
     id: "cafe-caramelo",
@@ -117,6 +180,7 @@ export const FRAGRANCES: Fragrance[] = [
     mood: "Intenso y reconfortante como cafetería artesanal en día lluvioso",
     waxColor: "#6B442E",
     intensity: 5,
+    available: true,
   },
   {
     id: "ambre-sandal",
@@ -126,6 +190,7 @@ export const FRAGRANCES: Fragrance[] = [
     mood: "Sofisticado, sereno y cálido para rituales nocturnos",
     waxColor: "#D6B78D",
     intensity: 4,
+    available: true,
   },
   {
     id: "manzana-canela-cookies",
@@ -136,6 +201,7 @@ export const FRAGRANCES: Fragrance[] = [
     waxColor: "#C16F23",
     intensity: 5,
     limitedEdition: true,
+    available: true,
   },
   {
     id: "pino-naranja-canela",
@@ -146,6 +212,7 @@ export const FRAGRANCES: Fragrance[] = [
     waxColor: "#485C34",
     intensity: 4,
     limitedEdition: true,
+    available: true,
   },
 ];
 
@@ -168,8 +235,10 @@ export const PRODUCTS: Product[] = [
       "Aroma intenso desde los primeros minutos",
       "Combina 2 pouches por $10.000 CLP automáticamente en tu carrito",
     ],
-    image: assetPath("/images/pouch-wax-melts.jpg"),
+    image: "/images/pouch-wax-melts.jpg",
     imageAlt: "Pouch kraft 100g de wax melts artesanales Paumonté con cinta satinada",
+    status: "disponible",
+    stock: 25,
     requiresScentSelection: true,
     promoEligible2x10k: true,
     featured: true,
@@ -192,8 +261,10 @@ export const PRODUCTS: Product[] = [
       "Empaque listo para regalar con cinta satinada crema",
       "Más de 30 horas combinadas de aromatización",
     ],
-    image: assetPath("/images/discovery-set-4.jpg"),
+    image: "/images/discovery-set-4.jpg",
     imageAlt: "Caja regalo Discovery Set de 4 aromas en papel kraft con cinta crema",
+    status: "disponible",
+    stock: 18,
     featured: true,
   },
   {
@@ -214,8 +285,10 @@ export const PRODUCTS: Product[] = [
       "Ideal para regalos corporativos, cumpleaños y anfitrionas",
       "Incluye guía impresa de notas olfativas",
     ],
-    image: assetPath("/images/discovery-set-8.jpg"),
+    image: "/images/discovery-set-8.jpg",
     imageAlt: "Caja Discovery Set Deluxe de 8 aromas surtidos en papel kraft",
+    status: "disponible",
+    stock: 12,
     featured: true,
     isReferential: true,
   },
@@ -237,8 +310,10 @@ export const PRODUCTS: Product[] = [
       "Pouch de 100 g de cera vegetal con aroma a elección",
       "Incluye 2 velitas tealight sin aroma de regalo",
     ],
-    image: assetPath("/images/kit-inicio.jpg"),
+    image: "/images/kit-inicio.jpg",
     imageAlt: "Kit de inicio Paumonté con quemador cerámico, pouch kraft y velitas tealight",
+    status: "disponible",
+    stock: 10,
     requiresScentSelection: true,
     requiresFinishSelection: true,
     featured: true,
@@ -257,12 +332,14 @@ export const PRODUCTS: Product[] = [
     description:
       "Quemador de cerámica esmaltada pensado para fundir suavemente tus wax melts sin quemar los aceites aromáticos.",
     highlights: [
-      "Disponible en Crema Estrellas, Turquesa Glaseado y Espresso",
+      "Disponible en Turquesa Glaseado, Crema Cerámico y Mostaza Glaseado",
       "Plato superior amplio de fácil limpieza en frío",
       "Compatible con todo formato de wax melts",
     ],
-    image: assetPath("/images/quemadores-ceramicos.jpg"),
-    imageAlt: "Quemadores cerámicos Paumonté en acabado turquesa y espresso oscuro",
+    image: "/images/quemadores-ceramicos.jpg",
+    imageAlt: "Quemador cerámico turquesa Paumonté junto a cajas kraft",
+    status: "disponible",
+    stock: 14,
     requiresFinishSelection: true,
   },
   {
@@ -283,12 +360,21 @@ export const PRODUCTS: Product[] = [
       "También califica en la promo 2 × $10.000 CLP",
       "Presentación con lazo satinado crema",
     ],
-    image: assetPath("/images/edicion-limitada.jpg"),
+    image: "/images/edicion-limitada.jpg",
     imageAlt: "Pouch Edición Limitada de wax melts artesanales Paumonté",
+    status: "ultimas_unidades",
+    stock: 6,
     requiresScentSelection: true,
     promoEligible2x10k: true,
   },
 ];
+
+export const DEFAULT_CATALOG_STATE: CatalogState = {
+  products: PRODUCTS,
+  fragrances: FRAGRANCES,
+  finishes: WARMER_FINISHES,
+  updatedAt: "2026-12-01T00:00:00.000Z",
+};
 
 export function formatCLP(value: number): string {
   return new Intl.NumberFormat("es-CL", {
@@ -296,4 +382,18 @@ export function formatCLP(value: number): string {
     currency: "CLP",
     maximumFractionDigits: 0,
   }).format(value);
+}
+
+export function isProductPurchasable(product: Product): boolean {
+  if (
+    product.status === "agotado" ||
+    product.status === "proximamente" ||
+    product.status === "oculto"
+  ) {
+    return false;
+  }
+  if (product.stock !== null && product.stock <= 0) {
+    return false;
+  }
+  return true;
 }

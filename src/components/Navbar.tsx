@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Menu, ShoppingBag, Sparkles, X } from "lucide-react";
+import Link from "next/link";
+import { Lock, Menu, ShoppingBag, Sparkles, X } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import { useCart } from "@/context/CartContext";
 
@@ -50,7 +51,7 @@ export function Navbar() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={openCart}
@@ -64,6 +65,17 @@ export function Navbar() {
               </span>
             </button>
 
+            {/* Discreet circular admin button matching australdrone.cl */}
+            <Link
+              href="/admin"
+              rel="nofollow"
+              title="Acceso Privado · Administración"
+              aria-label="Acceso Privado"
+              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-white border border-[#2D3510]/15 text-[#7A6E61] hover:text-[#2D3510] hover:border-[#2D3510]/40 hover:shadow-xs transition-all"
+            >
+              <Lock className="w-3.5 h-3.5" />
+            </Link>
+
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
@@ -75,10 +87,10 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Nav Drawer */}
+        {/* Mobile Nav Drawer (includes low-emphasis Portal Administración link matching aerolex.cl) */}
         {mobileMenuOpen && (
           <nav
-            className="md:hidden border-t border-[#2D3510]/10 bg-[#FAF6EF] px-4 py-4 space-y-2"
+            className="md:hidden border-t border-[#2D3510]/10 bg-[#FAF6EF] px-4 py-4 space-y-1.5"
             aria-label="Navegación móvil"
           >
             {NAV_LINKS.map((link) => (
@@ -91,6 +103,17 @@ export function Navbar() {
                 {link.label}
               </a>
             ))}
+            <div className="pt-2 mt-2 border-t border-[#2D3510]/10">
+              <Link
+                href="/admin"
+                rel="nofollow"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-medium text-[#7A6E61] hover:text-[#2D3510] hover:bg-[#2D3510]/5"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                Portal Administración
+              </Link>
+            </div>
           </nav>
         )}
       </div>

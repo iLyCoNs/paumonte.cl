@@ -1,14 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, Flame, ShoppingBag, Sparkles, X } from "lucide-react";
+import { Bell, Check, Clock, Flame, ShoppingBag, Sparkles, X } from "lucide-react";
 import {
-  FRAGRANCES,
-  WARMER_FINISHES,
+  BRAND_CONFIG,
+  assetPath,
   formatCLP,
+  isProductPurchasable,
   type Product,
 } from "@/data/catalog";
 import { useCart } from "@/context/CartContext";
+import { useCatalog } from "@/context/CatalogContext";
 
 interface ProductQuickViewModalProps {
   product: Product | null;
@@ -20,34 +22,45 @@ export function ProductQuickViewModal({
   onClose,
 }: ProductQuickViewModalProps) {
   const { addItem, openCart } = useCart();
+  const { fragrances, finishes } = useCatalog();
+
+  const activeFragrances = fragrances.filter((f) => f.available !== false);
+  const activeFinishes = finishes.filter((w) => w.available !== false);
 
   const availableFragrances =
     product?.category === "Edición Limitada"
-      ? FRAGRANCES.filter((f) => f.limitedEdition)
-      : FRAGRANCES;
+      ? activeFragrances.filter((f) => f.limitedEdition)
+      : activeFragrances;
+
+  const scentOptions =
+    availableFragrances.length > 0 ? availableFragrances : activeFragrances;
 
   const [selectedScentId, setSelectedScentId] = useState<string>(
-    availableFragrances[0]?.id ?? FRAGRANCES[0].id
+    scentOptions[0]?.id ?? fragrances[0]?.id ?? ""
   );
   const [selectedFinishId, setSelectedFinishId] = useState<string>(
-    WARMER_FINISHES[0].id
+    activeFinishes[0]?.id ?? finishes[0]?.id ?? ""
   );
   const [quantity, setQuantity] = useState(1);
 
   if (!product) return null;
 
   const activeScent =
-    availableFragrances.find((f) => f.id === selectedScentId) ??
-    availableFragrances[0];
+    scentOptions.find((f) => f.id === selectedScentId) ?? scentOptions[0];
   const activeFinish =
-    WARMER_FINISHES.find((w) => w.id === selectedFinishId) ?? WARMER_FINISHES[0];
+    activeFinishes.find((w) => w.id === selectedFinishId) ?? activeFinishes[0];
+
+  const purchasable = isProductPurchasable(product);
+  const isComingSoon = product.status === "proximamente";
+  const maxQty = product.stock !== null ? Math.max(1, product.stock) : 50;
 
   const handleAdd = () => {
+    if (!purchasable) return;
     addItem({
       product,
       quantity,
-      scentId: product.requiresScentSelection ? activeScent.id : undefined,
-      finishId: product.requiresFinishSelection ? activeFinish.id : undefined,
+      scentId: product.requiresScentSelection ? activeScent?.id : undefined,
+      finishId: product.requiresFinishSelection ? activeFinish?.id : undefined,
     });
     onClose();
     openCart();
@@ -78,15 +91,27 @@ export function ProductQuickViewModal({
         {/* Image Column */}
         <div className="relative bg-[#F2E6CD] aspect-square md:aspect-auto">
           <img
-            src={product.image}
-            alt={product.imageAlt}
+            src={assetPath(product.image)}
+            alt={product.imageAlt || product.name}
             className="w-full h-full object-cover"
           />
-          {product.badge && (
-            <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-[#2D3510] text-[#FCFCE4] px-3 py-1 text-xs font-medium">
-              <Sparkles className="w-3.5 h-3.5 text-[#E1BFA6]" />
-              {product.badge}
+          {product.status === "agotado" ||
+          (product.stock !== null && product.stock <= 0) ? (
+            <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-[#3D251E] text-[#FCFCE4] px-3 py-1 text-xs font-semibold uppercase">
+              Agotado
             </span>
+          ) : isComingSoon ? (
+            <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-[#3182A1] text-white px-3 py-1 text-xs font-semibold">
+              <Clock className="w-3.5 h-3.5" />
+              Próximamente
+            </span>
+          ) : (
+            product.badge && (
+              <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-[#2D3510] text-[#FCFCE4] px-3 py-1 text-xs font-medium">
+                <Sparkles className="w-3.5 h-3.5 text-[#E1BFA6]" />
+                {product.badge}
+              </span>
+            )
           )}
           {product.isReferential && (
             <span className="absolute bottom-3 left-3 rounded-md bg-black/45 text-white/90 px-2.5 py-1 text-[10px]">
@@ -107,24 +132,33 @@ export function ProductQuickViewModal({
             {product.description}
           </p>
 
-          <ul className="mt-4 space-y-1.5 text-xs text-[#3D251E]">
-            {product.highlights.map((item) => (
-              <li key={item} className="flex items-start gap-2">
-                <Check className="w-4 h-4 text-[#485C34] shrink-0 mt-0.5" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
+          {product.stock !== null && product.stock > 0 && purchasable && (
+            <p className="text-xs font-semibold text-[#485C34] mt-2">
+              Stock disponible: {product.stock}{" "}
+              {product.stock === 1 ? "unidad" : "unidades"}
+            </p>
+          )}
+
+          {product.highlights.length > 0 && (
+            <ul className="mt-4 space-y-1.5 text-xs text-[#3D251E]">
+              {product.highlights.map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <Check className="w-4 h-4 text-[#485C34] shrink-0 mt-0.5" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          )}
 
           {/* Selectors */}
           <div className="mt-5 space-y-4">
-            {product.requiresScentSelection && (
+            {product.requiresScentSelection && activeScent && (
               <div>
                 <div className="text-xs font-semibold text-[#2D3510] mb-2">
                   Selecciona tu aroma ({activeScent.family}):
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  {availableFragrances.map((frag) => {
+                  {scentOptions.map((frag) => {
                     const active = frag.id === activeScent.id;
                     return (
                       <button
@@ -152,13 +186,13 @@ export function ProductQuickViewModal({
               </div>
             )}
 
-            {product.requiresFinishSelection && (
+            {product.requiresFinishSelection && activeFinish && (
               <div>
                 <div className="text-xs font-semibold text-[#2D3510] mb-2">
                   Acabado del quemador cerámico: {activeFinish.name}
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {WARMER_FINISHES.map((finish) => {
+                  {activeFinishes.map((finish) => {
                     const active = finish.id === activeFinish.id;
                     return (
                       <button
@@ -195,7 +229,7 @@ export function ProductQuickViewModal({
               <div className="text-2xl font-bold text-[#2D3510]">
                 {formatCLP(product.price * quantity)}
               </div>
-              {product.promoEligible2x10k && (
+              {product.promoEligible2x10k && purchasable && (
                 <div className="text-[11px] text-[#3D3A13] flex items-center gap-1">
                   <Flame className="w-3 h-3 text-[#E29242]" />
                   Aplica promo 2 × $10.000
@@ -203,36 +237,57 @@ export function ProductQuickViewModal({
               )}
             </div>
 
-            <div className="flex items-center gap-2.5">
-              <div className="inline-flex items-center rounded-full border border-[#2D3510]/20 bg-white">
+            {isComingSoon ? (
+              <a
+                href={`https://wa.me/${BRAND_CONFIG.whatsappNumber}?text=${encodeURIComponent(
+                  `¡Hola Paumonté! Quisiera reservar o recibir aviso cuando esté disponible: ${product.name} ✨`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-[#3182A1] text-white px-5 py-3 text-sm font-medium hover:bg-[#276B85]"
+              >
+                <Bell className="w-4 h-4" />
+                Avisarme por WhatsApp
+              </a>
+            ) : (
+              <div className="flex items-center gap-2.5">
+                {purchasable && (
+                  <div className="inline-flex items-center rounded-full border border-[#2D3510]/20 bg-white">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      className="px-3 py-2 text-sm font-semibold text-[#2D3510] cursor-pointer"
+                    >
+                      -
+                    </button>
+                    <span className="px-2 text-sm font-bold text-[#2D3510]">
+                      {quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
+                      className="px-3 py-2 text-sm font-semibold text-[#2D3510] cursor-pointer"
+                    >
+                      +
+                    </button>
+                  </div>
+                )}
+
                 <button
                   type="button"
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="px-3 py-2 text-sm font-semibold text-[#2D3510] cursor-pointer"
+                  disabled={!purchasable}
+                  onClick={handleAdd}
+                  className={`inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-medium ${
+                    purchasable
+                      ? "bg-[#2D3510] text-[#FCFCE4] hover:bg-[#3D3A13] cursor-pointer"
+                      : "bg-[#E5DFD3] text-[#7A6E61] cursor-not-allowed"
+                  }`}
                 >
-                  -
-                </button>
-                <span className="px-2 text-sm font-bold text-[#2D3510]">
-                  {quantity}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => q + 1)}
-                  className="px-3 py-2 text-sm font-semibold text-[#2D3510] cursor-pointer"
-                >
-                  +
+                  <ShoppingBag className="w-4 h-4 text-[#E1BFA6]" />
+                  {purchasable ? "Agregar al carrito" : "Agotado"}
                 </button>
               </div>
-
-              <button
-                type="button"
-                onClick={handleAdd}
-                className="inline-flex items-center gap-2 rounded-full bg-[#2D3510] text-[#FCFCE4] px-5 py-3 text-sm font-medium hover:bg-[#3D3A13] cursor-pointer"
-              >
-                <ShoppingBag className="w-4 h-4 text-[#E1BFA6]" />
-                Agregar al carrito
-              </button>
-            </div>
+            )}
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import {
-  FRAGRANCES,
-  PRODUCTS,
-  WARMER_FINISHES,
+  DEFAULT_CATALOG_STATE,
+  isProductPurchasable,
+  type CatalogState,
   type Product,
 } from "@/data/catalog";
 
@@ -46,8 +46,14 @@ export interface CalculatedOrder {
   mpItems: MercadoPagoLineItem[];
 }
 
-export function calculateOrder(rawLines: RawCartLine[]): CalculatedOrder {
+export function calculateOrder(
+  rawLines: RawCartLine[],
+  catalog: Pick<CatalogState, "products" | "fragrances" | "finishes"> = DEFAULT_CATALOG_STATE,
+  options: { enforceStock?: boolean } = {}
+): CalculatedOrder {
+  const { products, fragrances, finishes } = catalog;
   const validatedMap = new Map<string, ValidatedOrderItem>();
+  const productTotalQty = new Map<string, number>();
 
   for (const raw of rawLines) {
     if (!raw || typeof raw.productId !== "string") continue;
@@ -55,21 +61,44 @@ export function calculateOrder(rawLines: RawCartLine[]): CalculatedOrder {
     if (!Number.isFinite(qty) || qty <= 0) continue;
     const boundedQty = Math.min(qty, 50);
 
-    const product = PRODUCTS.find((p) => p.id === raw.productId);
+    const product = products.find((p) => p.id === raw.productId);
     if (!product) {
-      throw new Error(`Producto no válido: ${raw.productId}`);
+      throw new Error(`Producto no encontrado en el catálogo: ${raw.productId}`);
     }
 
+    if (options.enforceStock && !isProductPurchasable(product)) {
+      const reason =
+        product.status === "proximamente"
+          ? "aún está marcado como Próximamente"
+          : "se encuentra Agotado";
+      throw new Error(`"${product.name}" ${reason}.`);
+    }
+
+    const nextProductQty = (productTotalQty.get(product.id) ?? 0) + boundedQty;
+    if (
+      options.enforceStock &&
+      product.stock !== null &&
+      nextProductQty > product.stock
+    ) {
+      throw new Error(
+        `Solo quedan ${product.stock} unidades disponibles de "${product.name}".`
+      );
+    }
+    productTotalQty.set(product.id, nextProductQty);
+
+    const activeFragrances = fragrances.filter((f) => f.available !== false);
+    const activeFinishes = finishes.filter((w) => w.available !== false);
+
     const resolvedScent = raw.scentId
-      ? FRAGRANCES.find((f) => f.id === raw.scentId)
+      ? fragrances.find((f) => f.id === raw.scentId)
       : product.requiresScentSelection
-        ? FRAGRANCES[0]
+        ? activeFragrances[0] || fragrances[0]
         : undefined;
 
     const resolvedFinish = raw.finishId
-      ? WARMER_FINISHES.find((w) => w.id === raw.finishId)
+      ? finishes.find((w) => w.id === raw.finishId)
       : product.requiresFinishSelection
-        ? WARMER_FINISHES[0]
+        ? activeFinishes[0] || finishes[0]
         : undefined;
 
     const cartKey = `${product.id}::${resolvedScent?.id ?? "none"}::${
@@ -140,7 +169,6 @@ export function calculateOrder(rawLines: RawCartLine[]): CalculatedOrder {
   const promoPairsCount = Math.floor(eligiblePouchCount / 2);
   let promoDiscount = 0;
 
-  // Group paired pouches into $10.000 CLP line items so Mercado Pago receives exact positive CLP amounts
   for (let p = 0; p < promoPairsCount; p++) {
     const first = eligibleUnits[p * 2];
     const second = eligibleUnits[p * 2 + 1];
@@ -161,7 +189,6 @@ export function calculateOrder(rawLines: RawCartLine[]): CalculatedOrder {
     });
   }
 
-  // Remaining unpaired pouch (if odd quantity)
   if (eligiblePouchCount % 2 === 1) {
     const leftover = eligibleUnits[eligiblePouchCount - 1];
     mpItems.push({

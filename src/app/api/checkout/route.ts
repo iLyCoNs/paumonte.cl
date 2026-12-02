@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { calculateOrder, type RawCartLine } from "@/lib/pricing";
+import { getCatalogState } from "@/lib/catalogStore";
 
 interface CheckoutRequestBody {
   items?: RawCartLine[];
@@ -53,7 +54,8 @@ export async function POST(req: NextRequest) {
 
   let order;
   try {
-    order = calculateOrder(body.items);
+    const liveCatalog = await getCatalogState();
+    order = calculateOrder(body.items, liveCatalog, { enforceStock: true });
   } catch (err) {
     return NextResponse.json(
       {

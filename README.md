@@ -1,22 +1,25 @@
 # Paumonté — Tienda Web Oficial (Perfumería para el Hogar)
 
-Tienda e-commerce diseñada en **Next.js (App Router + TypeScript + Tailwind CSS)** lista para **Vercel** con carrito persistente, checkout online vía **Mercado Pago (Checkout Pro)** y pedidos por **WhatsApp**.
+Tienda e-commerce diseñada en **Next.js (App Router + TypeScript + Tailwind CSS)** lista para **Vercel** con **Panel de Administración (`/admin`)**, carrito persistente, checkout online vía **Mercado Pago (Checkout Pro)** y pedidos por **WhatsApp**.
 
-## Características principales
-- **Catálogo interactivo (`src/data/catalog.ts`)** con filtros por categoría, familia olfativa (*Gourmand*, *Floral*, *Fresco Cítrico*, *Amaderado*) y búsqueda.
-- **Motor de precios seguro (`src/lib/pricing.ts`):** Calcula subtotales y aplica automáticamente la promo **2 × $10.000 CLP** tanto en el navegador como en el servidor al crear pagos.
-- **Checkout Pro con Mercado Pago (`src/app/api/checkout/route.ts` + `src/app/api/mercadopago/webhook/route.ts`):**
-  - Valida productos, cantidades y promociones en el backend sin confiar en precios del cliente.
-  - Redirige a Checkout Pro (`CLP`) y vuelve a `/pago/exito`, `/pago/pendiente` o `/pago/fallo`.
-- **Checkout alternativo por WhatsApp (`CartDrawer.tsx`):** Permite coordinar transferencia o efectivo directo con `+56 9 6246 1811`.
+## Panel de Administración (`/admin`)
+- Acceso discreto mediante el botón de **candado** en la barra superior (escritorio), en el menú móvil (*Portal Administración*) o al pie de página (*Acceso Administración*).
+- Permite a la dueña:
+  - Agregar nuevos productos con carga y compresión automática de fotos desde su celular o PC, vista previa en vivo de la tarjeta, precio actual/anterior, categorías y familias olfativas.
+  - Controlar **stock por unidades** o modo bajo pedido, y cambiar con 1 clic entre **Disponible**, **Últimas unidades**, **Agotado**, **Próximamente** o **Oculto / Borrador**.
+  - Gestionar y agregar **aromas** (con selector de color de cera y notas) y acabados de quemadores.
+  - Los estados `Agotado` / `Próximamente` y límites de stock también se validan en el backend antes de cobrar por Mercado Pago.
 
-## Cómo activar Mercado Pago en Vercel
-1. Entra a [Mercado Pago Developers](https://www.mercadopago.cl/developers/panel/app) con la cuenta de Paumonté y crea una aplicación (**Checkout Pro**).
-2. Copia tu **Access Token** (`TEST-...` para pruebas o `APP_USR-...` para cobros reales).
-3. En **Vercel → Project Settings → Environment Variables**, agrega:
-   - `MERCADOPAGO_ACCESS_TOKEN`: tu token privado
-   - `NEXT_PUBLIC_SITE_URL`: tu URL final (ej. `https://paumonte.vercel.app`)
-4. Haz redeploy en Vercel.
+## Configuración recomendada en Vercel
+1. Conecta el repositorio `iLyCoNs/paumonte.cl` en Vercel.
+2. En **Settings → Environment Variables**, agrega:
+   - `ADMIN_PASSWORD`: clave secreta para `/admin` (por defecto inicial: `paumonte2026`)
+   - `ADMIN_SESSION_SECRET`: cadena aleatoria larga para firmar sesiones
+   - `MERCADOPAGO_ACCESS_TOKEN`: Access Token de Checkout Pro (`TEST-...` o `APP_USR-...`)
+   - `NEXT_PUBLIC_SITE_URL`: URL final en Vercel (ej. `https://paumonte.vercel.app`)
+3. Para que los productos y cambios de stock creados desde `/admin` queden guardados en la nube en Vercel:
+   - En Vercel ve a **Storage → Create Database → Upstash Redis** (plan gratuito) y conéctala al proyecto; eso añade automáticamente `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` (también compatible con `KV_REST_API_URL` / `KV_REST_API_TOKEN`).
+4. Haz **Redeploy**.
 
 ## Desarrollo local
 ```bash

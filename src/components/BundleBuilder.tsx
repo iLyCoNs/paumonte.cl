@@ -2,16 +2,31 @@
 
 import React, { useState } from "react";
 import { Check, ShoppingBag, Sparkles } from "lucide-react";
-import { FRAGRANCES, assetPath, formatCLP } from "@/data/catalog";
+import { assetPath, formatCLP, isProductPurchasable } from "@/data/catalog";
 import { useCart } from "@/context/CartContext";
+import { useCatalog } from "@/context/CatalogContext";
 
 export function BundleBuilder() {
   const { addDuoPromo } = useCart();
-  const [scent1, setScent1] = useState<string>(FRAGRANCES[0].id);
-  const [scent2, setScent2] = useState<string>(FRAGRANCES[1].id);
+  const { products, fragrances } = useCatalog();
+  const activeFragrances = fragrances.filter((f) => f.available !== false);
 
-  const frag1 = FRAGRANCES.find((f) => f.id === scent1) ?? FRAGRANCES[0];
-  const frag2 = FRAGRANCES.find((f) => f.id === scent2) ?? FRAGRANCES[1];
+  const [scent1, setScent1] = useState<string>(activeFragrances[0]?.id ?? "");
+  const [scent2, setScent2] = useState<string>(
+    activeFragrances[1]?.id ?? activeFragrances[0]?.id ?? ""
+  );
+
+  const frag1 =
+    activeFragrances.find((f) => f.id === scent1) ?? activeFragrances[0];
+  const frag2 =
+    activeFragrances.find((f) => f.id === scent2) ??
+    activeFragrances[1] ??
+    activeFragrances[0];
+
+  const pouchProduct = products.find((p) => p.id === "pouch-100g");
+  const canPurchaseDuo = pouchProduct ? isProductPurchasable(pouchProduct) : true;
+
+  if (!frag1 || !frag2) return null;
 
   return (
     <section id="duo-promo" className="bg-[#2D3510] text-[#FCFCE4] py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
@@ -44,8 +59,8 @@ export function BundleBuilder() {
                 </span>
               </div>
               <div className="space-y-1.5">
-                {FRAGRANCES.map((frag) => {
-                  const active = frag.id === scent1;
+                {activeFragrances.map((frag) => {
+                  const active = frag.id === frag1.id;
                   return (
                     <button
                       key={frag.id}
@@ -86,8 +101,8 @@ export function BundleBuilder() {
                 </span>
               </div>
               <div className="space-y-1.5">
-                {FRAGRANCES.map((frag) => {
-                  const active = frag.id === scent2;
+                {activeFragrances.map((frag) => {
+                  const active = frag.id === frag2.id;
                   return (
                     <button
                       key={frag.id}
@@ -124,7 +139,7 @@ export function BundleBuilder() {
           <div className="rounded-3xl bg-[#FAF6EF] text-[#2D3510] p-6 sm:p-8 shadow-2xl border border-[#E1BFA6]/40">
             <div className="flex items-center gap-4 pb-5 border-b border-[#2D3510]/10">
               <img
-                src={assetPath("/images/pouch-wax-melts.jpg")}
+                src={assetPath(pouchProduct?.image || "/images/pouch-wax-melts.jpg")}
                 alt="Dúo de Pouches 100g Paumonté"
                 className="w-20 h-20 rounded-2xl object-cover shrink-0 bg-[#F2E6CD]"
               />
@@ -184,11 +199,18 @@ export function BundleBuilder() {
 
             <button
               type="button"
+              disabled={!canPurchaseDuo}
               onClick={() => addDuoPromo(frag1.id, frag2.id)}
-              className="mt-6 w-full rounded-full bg-[#2D3510] text-[#FCFCE4] py-3.5 px-6 text-sm font-medium flex items-center justify-center gap-2 hover:bg-[#3D3A13] transition-all shadow-md cursor-pointer active:scale-[0.99]"
+              className={`mt-6 w-full rounded-full py-3.5 px-6 text-sm font-medium flex items-center justify-center gap-2 transition-all shadow-md ${
+                canPurchaseDuo
+                  ? "bg-[#2D3510] text-[#FCFCE4] hover:bg-[#3D3A13] cursor-pointer active:scale-[0.99]"
+                  : "bg-[#D9D0C1] text-[#6E6254] cursor-not-allowed"
+              }`}
             >
               <ShoppingBag className="w-4 h-4 text-[#E1BFA6]" />
-              Agregar Dúo 2 × $10.000 al carrito
+              {canPurchaseDuo
+                ? "Agregar Dúo 2 × $10.000 al carrito"
+                : "Pouches 100 g agotados temporalmente"}
             </button>
           </div>
         </div>

@@ -12,7 +12,11 @@ import "@fontsource/plus-jakarta-sans/600.css";
 import "@fontsource/plus-jakarta-sans/700.css";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
+import { CatalogProvider } from "@/context/CatalogContext";
 import { assetPath } from "@/data/catalog";
+import { getCatalogState } from "@/lib/catalogStore";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -40,15 +44,25 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const rawCatalog = await getCatalogState();
+  const publicCatalog = {
+    ...rawCatalog,
+    products: rawCatalog.products.filter((p) => p.status !== "oculto"),
+    fragrances: rawCatalog.fragrances.filter((f) => f.available !== false),
+    finishes: rawCatalog.finishes.filter((w) => w.available !== false),
+  };
+
   return (
     <html lang="es">
       <body className="antialiased min-h-screen flex flex-col">
-        <CartProvider>{children}</CartProvider>
+        <CatalogProvider initialCatalog={publicCatalog}>
+          <CartProvider>{children}</CartProvider>
+        </CatalogProvider>
       </body>
     </html>
   );

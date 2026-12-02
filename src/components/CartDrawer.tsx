@@ -18,12 +18,14 @@ import {
   X,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { BRAND_CONFIG, PRODUCTS, formatCLP } from "@/data/catalog";
+import { BRAND_CONFIG, assetPath, formatCLP } from "@/data/catalog";
+import { useCatalog } from "@/context/CatalogContext";
 
 type DeliveryOption = "retiro" | "puerto-montt" | "regiones";
 type PaymentOption = "transferencia" | "efectivo";
 
 export function CartDrawer() {
+  const { products } = useCatalog();
   const {
     items,
     isOpen,
@@ -167,7 +169,7 @@ export function CartDrawer() {
     }
   };
 
-  const pouchProduct = PRODUCTS.find((p) => p.id === "pouch-100g");
+  const pouchProduct = products.find((p) => p.id === "pouch-100g");
 
   return (
     <div
@@ -279,7 +281,7 @@ export function CartDrawer() {
                     className="flex gap-3.5 bg-white p-3 rounded-2xl border border-[#2D3510]/10 shadow-2xs"
                   >
                     <img
-                      src={item.image}
+                      src={assetPath(item.image)}
                       alt={item.name}
                       className="w-20 h-20 rounded-xl object-cover shrink-0 bg-[#F2E6CD]"
                     />

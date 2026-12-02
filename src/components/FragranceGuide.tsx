@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import { Plus, Sparkles } from "lucide-react";
-import { FRAGRANCES, PRODUCTS, type ScentFamily, formatCLP } from "@/data/catalog";
+import { type ScentFamily, formatCLP, isProductPurchasable } from "@/data/catalog";
 import { useCart } from "@/context/CartContext";
+import { useCatalog } from "@/context/CatalogContext";
 
 const FAMILY_FILTERS: Array<"Todos" | ScentFamily> = [
   "Todos",
@@ -15,13 +16,17 @@ const FAMILY_FILTERS: Array<"Todos" | ScentFamily> = [
 
 export function FragranceGuide() {
   const { addItem } = useCart();
+  const { products, fragrances } = useCatalog();
   const [family, setFamily] = useState<"Todos" | ScentFamily>("Todos");
 
-  const pouchProduct = PRODUCTS.find((p) => p.id === "pouch-100g") ?? PRODUCTS[0];
+  const activeFragrances = fragrances.filter((f) => f.available !== false);
+  const pouchProduct = products.find((p) => p.id === "pouch-100g") ?? products[0];
+  const canBuyPouch = pouchProduct ? isProductPurchasable(pouchProduct) : false;
+
   const visibleFragrances =
     family === "Todos"
-      ? FRAGRANCES
-      : FRAGRANCES.filter((f) => f.family === family);
+      ? activeFragrances
+      : activeFragrances.filter((f) => f.family === family);
 
   return (
     <section id="aromas" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
@@ -119,16 +124,25 @@ export function FragranceGuide() {
                 ))}
               </div>
 
-              <button
-                type="button"
-                onClick={() =>
-                  addItem({ product: pouchProduct, quantity: 1, scentId: frag.id })
-                }
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#F2E6CD] hover:bg-[#2D3510] text-[#2D3510] hover:text-[#FCFCE4] px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Pouch {formatCLP(pouchProduct.price)}
-              </button>
+              {pouchProduct && (
+                <button
+                  type="button"
+                  disabled={!canBuyPouch}
+                  onClick={() =>
+                    addItem({ product: pouchProduct, quantity: 1, scentId: frag.id })
+                  }
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    canBuyPouch
+                      ? "bg-[#F2E6CD] hover:bg-[#2D3510] text-[#2D3510] hover:text-[#FCFCE4] cursor-pointer"
+                      : "bg-[#EAE4D8] text-[#8D7D6E] cursor-not-allowed"
+                  }`}
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  {canBuyPouch
+                    ? `Pouch ${formatCLP(pouchProduct.price)}`
+                    : "Agotado"}
+                </button>
+              )}
             </div>
           </div>
         ))}
