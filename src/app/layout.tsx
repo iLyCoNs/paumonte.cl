@@ -13,18 +13,16 @@ import "@fontsource/plus-jakarta-sans/700.css";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { CatalogProvider } from "@/context/CatalogContext";
-import { assetPath } from "@/data/catalog";
 import { getCatalogState } from "@/lib/catalogStore";
+import { CANONICAL_ORIGIN } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://paumonte.vercel.app"
-  ),
-  title: "Paumonté | Wax Melts & Perfumería Artesanal para el Hogar — Puerto Montt",
+  metadataBase: new URL(CANONICAL_ORIGIN),
+  title: "Paumonté | Wax Melts Artesanales y Perfumería para el Hogar — Chile",
   description:
-    "Wax melts 100% cera vegetal hechos a mano en Alerce, Puerto Montt. Descubre Discovery Sets, Kits de Inicio con quemador cerámico y nuestra promo 2 × $10.000 CLP.",
+    "Wax melts 100% cera vegetal hechos a mano en Alerce, Puerto Montt. Descubre Discovery Sets, Kits de Inicio con quemador cerámico y promo 2 × $10.000 CLP.",
   keywords: [
     "wax melts chile",
     "wax melts puerto montt",
@@ -34,13 +32,38 @@ export const metadata: Metadata = {
     "quemador ceramico",
     "discovery set aromas",
   ],
+  alternates: {
+    canonical: CANONICAL_ORIGIN,
+    types: {
+      "text/plain": [
+        {
+          title: "Guía del catálogo para asistentes IA (llms.txt)",
+          url: `${CANONICAL_ORIGIN}/llms.txt`,
+        },
+      ],
+    },
+  },
   openGraph: {
-    title: "Paumonté | Perfumería Artesanal para el Hogar",
+    title: "Paumonté | Wax Melts Artesanales y Perfumería para el Hogar",
     description:
-      "Flores que inspiran · Hojas que renuevan · Aromas que acompañan. Arma tu pack 2 × $10.000 y pide directo por WhatsApp.",
+      "Flores que inspiran · Hojas que renuevan · Aromas que acompañan. Wax melts 100% cera vegetal, kits con quemador y pack 2 × $10.000 CLP.",
     locale: "es_CL",
+    siteName: "Paumonté",
     type: "website",
-    images: [assetPath("/images/hero-ritual.jpg")],
+    url: CANONICAL_ORIGIN,
+    images: [
+      {
+        url: `${CANONICAL_ORIGIN}/images/hero-ritual.jpg`,
+        alt: "Paumonté — Quemador cerámico turquesa y cajas regalo de wax melts artesanales",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Paumonté | Wax Melts Artesanales y Perfumería para el Hogar",
+    description:
+      "Wax melts 100% cera vegetal hechos a mano en Puerto Montt. Arma tu pack 2 × $10.000 CLP y paga online con Mercado Pago o WhatsApp.",
+    images: [`${CANONICAL_ORIGIN}/images/hero-ritual.jpg`],
   },
 };
 
@@ -58,7 +81,7 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang="es">
+    <html lang="es-CL">
       <body className="antialiased min-h-screen flex flex-col">
         <CatalogProvider initialCatalog={publicCatalog}>
           <CartProvider>{children}</CartProvider>

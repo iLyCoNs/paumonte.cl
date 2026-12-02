@@ -14,7 +14,7 @@ export function BrandMark({
   tone = "dark",
 }: BrandMarkProps) {
   const dimensions = {
-    sm: "h-10 w-10",
+    sm: "h-9 w-9 sm:h-10 sm:w-10",
     md: "h-12 w-12",
     lg: "h-20 w-20",
   }[size];
@@ -24,7 +24,7 @@ export function BrandMark({
 
   if (variant === "wordmark") {
     return (
-      <div className={`inline-flex items-center gap-3 ${className}`}>
+      <div className={`inline-flex items-center gap-2 sm:gap-3 min-w-0 ${className}`}>
         <div
           className={`${dimensions} shrink-0 rounded-full bg-[#2D3510] border border-[#E1BFA6]/45 flex flex-col items-center justify-center shadow-sm p-1.5`}
           aria-hidden="true"
@@ -58,14 +58,14 @@ export function BrandMark({
             />
           </svg>
         </div>
-        <div className="flex flex-col leading-none">
+        <div className="flex flex-col leading-none min-w-0">
           <span
-            className={`font-serif text-xl sm:text-2xl tracking-[0.18em] font-semibold ${titleColor}`}
+            className={`font-serif text-[17px] sm:text-2xl tracking-[0.12em] sm:tracking-[0.18em] font-semibold truncate ${titleColor}`}
           >
             PAUMONTÉ
           </span>
           <span
-            className={`text-[9px] sm:text-[10px] tracking-[0.26em] uppercase mt-1 font-medium ${subtitleColor}`}
+            className={`text-[7.5px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.26em] uppercase mt-0.5 sm:mt-1 font-medium whitespace-nowrap ${subtitleColor}`}
           >
             Perfumería para el hogar
           </span>

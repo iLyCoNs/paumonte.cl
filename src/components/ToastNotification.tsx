@@ -5,9 +5,9 @@ import { CheckCircle2, ShoppingBag } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 
 export function ToastNotification() {
-  const { toastMessage, openCart } = useCart();
+  const { toastMessage, openCart, isOpen } = useCart();
 
-  if (!toastMessage) return null;
+  if (!toastMessage || isOpen) return null;
 
   return (
     <div className="fixed bottom-5 right-5 z-50 max-w-sm animate-in fade-in slide-in-from-bottom-3">

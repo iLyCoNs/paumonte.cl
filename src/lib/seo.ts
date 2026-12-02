@@ -1,0 +1,226 @@
+import {
+  BRAND_CONFIG,
+  isProductPurchasable,
+  type CatalogState,
+  type Product,
+  type ProductCategory,
+} from "@/data/catalog";
+import { STORE_FAQS } from "@/data/faq";
+
+export const CANONICAL_ORIGIN = "https://www.paumonte.cl";
+
+export interface CategorySeoConfig {
+  category: ProductCategory;
+  slug: string;
+  title: string;
+  h1: string;
+  metaDescription: string;
+  intro: string;
+}
+
+export const CATEGORY_SEO: CategorySeoConfig[] = [
+  {
+    category: "Wax Melts",
+    slug: "wax-melts",
+    title: "Wax Melts de Cera Vegetal 100 g en Chile | Paumonté",
+    h1: "Wax Melts Artesanales de Cera 100% Vegetal",
+    metaDescription:
+      "Compra wax melts artesanales 100% cera vegetal en pouches de 100 g desde $5.990 CLP o aprovecha la promo 2 × $10.000. Envíos desde Puerto Montt a todo Chile.",
+    intro:
+      "Piezas aromáticas moldeadas a mano en Alerce, Puerto Montt, sin parafina ni hollín. Elige entre familias Gourmand, Floral, Fresco Cítrico y Amaderado, y combina dos pouches de 100 g por $10.000 CLP automáticamente en tu carrito.",
+  },
+  {
+    category: "Discovery Sets",
+    slug: "discovery-sets",
+    title: "Discovery Sets y Cajas Regalo de Wax Melts | Paumonté",
+    h1: "Discovery Sets y Cajas Regalo Aromáticas",
+    metaDescription:
+      "Prueba 4 u 8 aromas de wax melts Paumonté en cajas kraft con cinta satinada desde $3.490 CLP. Regalos aromáticos listos para entregar en Puerto Montt y envíos a regiones.",
+    intro:
+      "Cajas de degustación en papel kraft con ventana y lazo satinado pensadas para descubrir tu firma olfativa favorita o hacer un regalo artesanal listo para entregar.",
+  },
+  {
+    category: "Kits & Quemadores",
+    slug: "kits-y-quemadores",
+    title: "Kits de Inicio y Quemadores Cerámicos para Wax Melts | Paumonté",
+    h1: "Kits de Inicio y Quemadores Cerámicos",
+    metaDescription:
+      "Empieza tu ritual aromático con el Kit de Inicio Completo ($9.990 CLP) o quemadores cerámicos esmaltados desde $5.490 CLP en Turquesa, Crema y Mostaza.",
+    intro:
+      "Quemadores de cerámica esmaltada diseñados para fundir suavemente la cera vegetal sin quemar las esencias, disponibles solos o en kit completo con pouch de 100 g y velitas tealight.",
+  },
+  {
+    category: "Edición Limitada",
+    slug: "edicion-limitada",
+    title: "Wax Melts Edición Limitada de Temporada | Paumonté",
+    h1: "Edición Limitada de Temporada",
+    metaDescription:
+      "Lotes pequeños de wax melts estacionales hechos a mano en Puerto Montt: Manzana Canela & Cookies y Pino, Naranja Dulce & Canela. Califican en promo 2 × $10.000 CLP.",
+    intro:
+      "Blends aromáticos de tiraje acotado inspirados en el invierno y celebraciones del sur de Chile. Disponibles hasta agotar lote y combinables en la promo 2 × $10.000 CLP.",
+  },
+];
+
+export function getCategoryBySlug(slug: string): CategorySeoConfig | undefined {
+  return CATEGORY_SEO.find((c) => c.slug === slug);
+}
+
+export function getCategoryByName(
+  category: ProductCategory
+): CategorySeoConfig | undefined {
+  return CATEGORY_SEO.find((c) => c.category === category);
+}
+
+export function absoluteUrl(path = "/"): string {
+  const clean = path.startsWith("/") ? path : `/${path}`;
+  return clean === "/" ? CANONICAL_ORIGIN : `${CANONICAL_ORIGIN}${clean}`;
+}
+
+export function absoluteAssetUrl(imagePath: string): string {
+  if (
+    imagePath.startsWith("https://") ||
+    imagePath.startsWith("http://") ||
+    imagePath.startsWith("data:")
+  ) {
+    return imagePath;
+  }
+  const clean = imagePath.startsWith("/") ? imagePath : `/${imagePath}`;
+  return `${CANONICAL_ORIGIN}${clean}`;
+}
+
+export function getSchemaAvailability(product: Product): string {
+  if (product.status === "proximamente") {
+    return "https://schema.org/PreOrder";
+  }
+  if (!isProductPurchasable(product)) {
+    return "https://schema.org/OutOfStock";
+  }
+  if (product.status === "ultimas_unidades") {
+    return "https://schema.org/LimitedAvailability";
+  }
+  return "https://schema.org/InStock";
+}
+
+export function buildOrganizationSchema() {
+  return {
+    "@type": "Store",
+    "@id": `${CANONICAL_ORIGIN}/#organization`,
+    name: BRAND_CONFIG.name,
+    alternateName: "Paumonté Perfumería para el Hogar",
+    url: CANONICAL_ORIGIN,
+    logo: {
+      "@type": "ImageObject",
+      url: `${CANONICAL_ORIGIN}/images/hero-ritual.jpg`,
+    },
+    image: `${CANONICAL_ORIGIN}/images/hero-ritual.jpg`,
+    description:
+      "Perfumería artesanal para el hogar en Alerce, Puerto Montt, Chile. Wax melts 100% cera vegetal, Discovery Sets, kits de inicio y quemadores cerámicos.",
+    telephone: "+56962461811",
+    priceRange: "$3.490 - $9.990 CLP",
+    currenciesAccepted: "CLP",
+    paymentAccepted: "Mercado Pago, Tarjeta de Débito, Tarjeta de Crédito, Transferencia Bancaria, Efectivo",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Av. Presidente Ibáñez #432 (Punto de retiro Salón de Belleza Nicole)",
+      addressLocality: "Puerto Montt",
+      addressRegion: "Los Lagos",
+      addressCountry: "CL",
+    },
+    areaServed: {
+      "@type": "Country",
+      name: "Chile",
+    },
+    sameAs: [BRAND_CONFIG.instagramUrl],
+  };
+}
+
+export function buildFaqSchema() {
+  return {
+    "@type": "FAQPage",
+    "@id": `${CANONICAL_ORIGIN}/#faq`,
+    mainEntity: STORE_FAQS.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+}
+
+export function buildProductSchemaNode(product: Product) {
+  const categoryInfo = getCategoryByName(product.category);
+  const productUrl = absoluteUrl(`/producto/${product.slug}`);
+  const imgUrl = product.image.startsWith("data:")
+    ? `${CANONICAL_ORIGIN}/images/pouch-wax-melts.jpg`
+    : absoluteAssetUrl(product.image);
+
+  return {
+    "@type": "Product",
+    "@id": `${productUrl}#product`,
+    name: product.name,
+    sku: product.id.toUpperCase(),
+    description: product.description || product.subtitle,
+    category: categoryInfo?.category || product.category,
+    url: productUrl,
+    image: [imgUrl],
+    brand: {
+      "@type": "Brand",
+      name: BRAND_CONFIG.name,
+    },
+    material: "Cera 100% vegetal" ,
+    offers: {
+      "@type": "Offer",
+      url: productUrl,
+      priceCurrency: "CLP",
+      price: product.price,
+      availability: getSchemaAvailability(product),
+      itemCondition: "https://schema.org/NewCondition",
+      seller: {
+        "@id": `${CANONICAL_ORIGIN}/#organization`,
+      },
+    },
+  };
+}
+
+export function buildHomeGraphSchema(catalog: CatalogState) {
+  const visibleProducts = catalog.products.filter((p) => p.status !== "oculto");
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildOrganizationSchema(),
+      {
+        "@type": "WebSite",
+        "@id": `${CANONICAL_ORIGIN}/#website`,
+        url: CANONICAL_ORIGIN,
+        name: "Paumonté | Perfumería Artesanal para el Hogar",
+        inLanguage: "es-CL",
+        publisher: {
+          "@id": `${CANONICAL_ORIGIN}/#organization`,
+        },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${CANONICAL_ORIGIN}/?q={search_term_string}#catalogo`,
+          },
+          "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${CANONICAL_ORIGIN}/#catalog`,
+        name: "Catálogo de Wax Melts y Kits Paumonté",
+        numberOfItems: visibleProducts.length,
+        itemListElement: visibleProducts.map((product, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          url: absoluteUrl(`/producto/${product.slug}`),
+          item: buildProductSchemaNode(product),
+        })),
+      },
+      buildFaqSchema(),
+    ],
+  };
+}

@@ -2,13 +2,14 @@ import React from "react";
 import Link from "next/link";
 import { Lock, MapPin, MessageCircle } from "lucide-react";
 import { BRAND_CONFIG } from "@/data/catalog";
+import { CATEGORY_SEO } from "@/lib/seo";
 import { BrandMark } from "./BrandMark";
 import { InstagramIcon } from "./InstagramIcon";
 
 export function Footer() {
   return (
     <footer className="bg-[#2D3510] text-[#FCFCE4] mt-auto border-t border-[#E1BFA6]/20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 grid grid-cols-1 md:grid-cols-3 gap-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
         <div className="space-y-4">
           <BrandMark variant="wordmark" tone="light" size="md" />
           <p className="text-xs sm:text-sm text-[#FCFCE4]/75 leading-relaxed max-w-xs">
@@ -22,28 +23,54 @@ export function Footer() {
 
         <div className="space-y-3">
           <h3 className="text-xs uppercase tracking-[0.2em] text-[#E1BFA6] font-semibold">
-            Navegación
+            Categorías
+          </h3>
+          <ul className="space-y-2 text-sm text-[#FCFCE4]/85">
+            {CATEGORY_SEO.map((cat) => (
+              <li key={cat.slug}>
+                <Link
+                  href={`/categoria/${cat.slug}`}
+                  className="hover:text-[#E1BFA6] transition-colors"
+                >
+                  {cat.category}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="space-y-3">
+          <h3 className="text-xs uppercase tracking-[0.2em] text-[#E1BFA6] font-semibold">
+            Tienda y Guía
           </h3>
           <ul className="space-y-2 text-sm text-[#FCFCE4]/85">
             <li>
-              <a href="#catalogo" className="hover:text-[#E1BFA6] transition-colors">
+              <Link href="/#catalogo" className="hover:text-[#E1BFA6] transition-colors">
                 Catálogo Completo
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#duo-promo" className="hover:text-[#E1BFA6] transition-colors">
+              <Link href="/#duo-promo" className="hover:text-[#E1BFA6] transition-colors">
                 Armar Pack 2 × $10.000
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#aromas" className="hover:text-[#E1BFA6] transition-colors">
+              <Link href="/#aromas" className="hover:text-[#E1BFA6] transition-colors">
                 Guía de Aromas
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#como-usar" className="hover:text-[#E1BFA6] transition-colors">
+              <Link href="/#como-usar" className="hover:text-[#E1BFA6] transition-colors">
                 Cómo usar Wax Melts
-              </a>
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/#preguntas-frecuentes"
+                className="hover:text-[#E1BFA6] transition-colors"
+              >
+                Preguntas Frecuentes
+              </Link>
             </li>
           </ul>
         </div>
@@ -84,6 +111,13 @@ export function Footer() {
           © {new Date().getFullYear()} Paumonté · Perfumería artesanal para el hogar · Alerce,
           Puerto Montt
         </span>
+        <span className="hidden sm:inline opacity-40">·</span>
+        <a
+          href="/llms.txt"
+          className="hover:text-[#E1BFA6] transition-colors"
+        >
+          llms.txt
+        </a>
         <span className="hidden sm:inline opacity-40">·</span>
         <Link
           href="/admin"

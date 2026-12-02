@@ -1,0 +1,62 @@
+import { NextResponse } from "next/server";
+import { CANONICAL_ORIGIN } from "@/lib/seo";
+
+const CRAWLERS = [
+  "Googlebot",
+  "Googlebot-Image",
+  "Google-Extended",
+  "OAI-SearchBot",
+  "GPTBot",
+  "ChatGPT-User",
+  "PerplexityBot",
+  "ClaudeBot",
+  "Claude-Web",
+  "Applebot",
+  "Applebot-Extended",
+  "Bingbot",
+  "*",
+];
+
+const DISALLOWED_PATHS = [
+  "/admin",
+  "/pago/",
+  "/api/",
+  "/*?payment_id=",
+  "/*?collection_id=",
+  "/*?external_reference=",
+  "/*?status=",
+  "/*?preference_id=",
+];
+
+export async function GET() {
+  const blocks = CRAWLERS.map((ua) =>
+    [
+      `User-agent: ${ua}`,
+      "Allow: /",
+      "Allow: /_next/static/",
+      "Allow: /images/",
+      "Allow: /llms.txt",
+      "Allow: /llms-full.txt",
+      ...DISALLOWED_PATHS.map((p) => `Disallow: ${p}`),
+      "",
+    ].join("\n")
+  );
+
+  const body = [
+    "# Paumonté — Directivas de rastreo para buscadores y motores de IA",
+    `# Guía GEO / LLM: ${CANONICAL_ORIGIN}/llms.txt`,
+    `# Catálogo extendido IA: ${CANONICAL_ORIGIN}/llms-full.txt`,
+    "",
+    ...blocks,
+    `Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`,
+    "",
+  ].join("\n");
+
+  return new NextResponse(body, {
+    status: 200,
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "public, max-age=3600, s-maxage=3600",
+    },
+  });
+}

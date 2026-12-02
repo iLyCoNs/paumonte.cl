@@ -1,0 +1,67 @@
+import { NextResponse } from "next/server";
+import { BRAND_CONFIG, formatCLP, isProductPurchasable } from "@/data/catalog";
+import { getCatalogState } from "@/lib/catalogStore";
+import { CANONICAL_ORIGIN, CATEGORY_SEO, absoluteUrl } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  const catalog = await getCatalogState();
+  const visibleProducts = catalog.products.filter((p) => p.status !== "oculto");
+  const activeFragrances = catalog.fragrances.filter((f) => f.available !== false);
+
+  const lines: string[] = [
+    "# Paumonté — Perfumería Artesanal para el Hogar (Chile)",
+    "",
+    `> Tienda online oficial de wax melts artesanales 100% cera vegetal, Discovery Sets, kits de inicio y quemadores cerámicos hechos a mano en Alerce, Puerto Montt, Región de Los Lagos, Chile. Web oficial: ${CANONICAL_ORIGIN}/`,
+    "",
+    "## Datos clave de la marca",
+    `- Marca: ${BRAND_CONFIG.name} (${BRAND_CONFIG.instagramHandle})`,
+    `- Ubicación de elaboración: ${BRAND_CONFIG.location}`,
+    `- Punto de retiro presencial sin costo: ${BRAND_CONFIG.pickupLocation}`,
+    `- Despacho y envíos: Despacho local en Alerce y Puerto Montt (coordinado vía WhatsApp) y envíos a todo Chile por pagar vía Starken o Chilexpress.`,
+    `- Medios de pago: Pago online en CLP vía Mercado Pago (Checkout Pro) desde el carrito de compras, o pedido directo por WhatsApp (${BRAND_CONFIG.whatsappDisplay}) con transferencia bancaria o efectivo.`,
+    "- Promoción vigente: 2 Pouches de Wax Melts 100 g por $10.000 CLP combinables entre aromas (aplicada automáticamente en carrito y Mercado Pago).",
+    `- Catálogo extendido para asistentes IA: ${CANONICAL_ORIGIN}/llms-full.txt`,
+    "",
+    "## Categorías principales",
+    ...CATEGORY_SEO.map(
+      (cat) => `- [${cat.category}](${absoluteUrl(`/categoria/${cat.slug}`)}): ${cat.metaDescription}`
+    ),
+    "",
+    "## Productos y precios actuales (CLP)",
+    ...visibleProducts.map((p) => {
+      const avail =
+        p.status === "proximamente"
+          ? "Próximamente"
+          : !isProductPurchasable(p)
+            ? "Agotado"
+            : p.stock !== null
+              ? `Disponible (${p.stock} uds)`
+              : "Disponible";
+      const promo = p.promoEligible2x10k ? " · Aplica promo 2 × $10.000 CLP" : "";
+      return `- [${p.name}](${absoluteUrl(`/producto/${p.slug}`)}) — ${formatCLP(
+        p.price
+      )} CLP (${p.weightOrSize}, ${avail}${promo}): ${p.subtitle}`;
+    }),
+    "",
+    "## Fragancias disponibles",
+    ...activeFragrances.map(
+      (f) => `- **${f.name}** (${f.family}): ${f.notes.join(", ")}. ${f.mood}`
+    ),
+    "",
+    "## Contacto oficial",
+    `- Tienda web: ${CANONICAL_ORIGIN}/`,
+    `- WhatsApp directo: https://wa.me/${BRAND_CONFIG.whatsappNumber}`,
+    `- Instagram oficial: ${BRAND_CONFIG.instagramUrl}`,
+    "",
+  ];
+
+  return new NextResponse(lines.join("\n"), {
+    status: 200,
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "public, max-age=1800, s-maxage=1800",
+    },
+  });
+}

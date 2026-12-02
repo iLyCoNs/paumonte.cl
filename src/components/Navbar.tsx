@@ -9,11 +9,11 @@ import { InstagramIcon } from "./InstagramIcon";
 import { useCart } from "@/context/CartContext";
 
 const NAV_LINKS = [
-  { href: "#catalogo", label: "Catálogo" },
-  { href: "#duo-promo", label: "Promo 2×$10.000" },
-  { href: "#aromas", label: "Aromas" },
-  { href: "#como-usar", label: "Cómo Usar" },
-  { href: "#ubicacion", label: "Puerto Montt" },
+  { href: "/#catalogo", label: "Catálogo" },
+  { href: "/#duo-promo", label: "Promo 2×$10.000" },
+  { href: "/#aromas", label: "Aromas" },
+  { href: "/#como-usar", label: "Cómo Usar" },
+  { href: "/#ubicacion", label: "Puerto Montt" },
 ];
 
 export function Navbar() {
@@ -36,33 +36,33 @@ export function Navbar() {
 
       {/* Main Nav */}
       <div className="bg-[#FAF6EF]/92 backdrop-blur-md border-b border-[#2D3510]/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4">
-          <a href="#inicio" className="focus:outline-none" aria-label="Ir al inicio de Paumonté">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2 sm:gap-4">
+          <Link href="/" className="focus:outline-none min-w-0 shrink" aria-label="Ir al inicio de Paumonté">
             <BrandMark variant="wordmark" tone="dark" size="sm" />
-          </a>
+          </Link>
 
           <nav className="hidden md:flex items-center gap-7" aria-label="Navegación principal">
             {NAV_LINKS.map((link) => (
-              <a
+              <Link
                 key={link.href}
                 href={link.href}
                 className="text-sm font-medium text-[#3D251E]/85 hover:text-[#2D3510] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1.5px] after:bg-[#2D3510] hover:after:w-full after:transition-all"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={openCart}
               aria-label={`Abrir carrito (${totalItems} productos)`}
-              className="relative inline-flex items-center gap-2.5 rounded-full bg-[#2D3510] text-[#FCFCE4] px-4 py-2.5 text-sm font-medium shadow-sm hover:bg-[#3D3A13] transition-all cursor-pointer active:scale-[0.98]"
+              className="relative inline-flex items-center gap-1.5 sm:gap-2.5 rounded-full bg-[#2D3510] text-[#FCFCE4] px-3 sm:px-4 py-2 sm:py-2.5 text-sm font-medium shadow-sm hover:bg-[#3D3A13] transition-all cursor-pointer active:scale-[0.98]"
             >
               <ShoppingBag className="w-4 h-4 text-[#E1BFA6]" />
               <span className="hidden sm:inline">Carrito</span>
-              <span className="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#E1BFA6] text-[#2D3510] text-xs font-bold">
+              <span className="inline-flex items-center justify-center min-w-[20px] sm:min-w-[22px] h-[20px] sm:h-[22px] px-1.5 rounded-full bg-[#E1BFA6] text-[#2D3510] text-xs font-bold">
                 {totalItems}
               </span>
             </button>
@@ -74,7 +74,7 @@ export function Navbar() {
               rel="noopener noreferrer"
               title={`Instagram ${BRAND_CONFIG.instagramHandle}`}
               aria-label={`Visitar Instagram ${BRAND_CONFIG.instagramHandle}`}
-              className="group relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F2E6CD] border border-[#2D3510]/15 text-[#2D3510] hover:border-transparent hover:text-white hover:scale-105 hover:shadow-md transition-all duration-300 overflow-hidden"
+              className="group relative inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#F2E6CD] border border-[#2D3510]/15 text-[#2D3510] hover:border-transparent hover:text-white hover:scale-105 hover:shadow-md transition-all duration-300 overflow-hidden"
             >
               <span
                 aria-hidden="true"
@@ -116,14 +116,14 @@ export function Navbar() {
             aria-label="Navegación móvil"
           >
             {NAV_LINKS.map((link) => (
-              <a
+              <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
                 className="block px-3 py-2.5 rounded-xl text-sm font-medium text-[#2D3510] hover:bg-[#2D3510]/5"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
             <div className="pt-2 mt-2 border-t border-[#2D3510]/10">
               <Link

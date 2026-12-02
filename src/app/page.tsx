@@ -1,19 +1,69 @@
 import React from "react";
+import type { Metadata } from "next";
 import { ArrowDownRight, Flame, Gift, Leaf, MapPin, Sparkles } from "lucide-react";
 import { BRAND_CONFIG, assetPath } from "@/data/catalog";
+import { getCatalogState } from "@/lib/catalogStore";
+import { CANONICAL_ORIGIN, buildHomeGraphSchema } from "@/lib/seo";
 import { Navbar } from "@/components/Navbar";
 import { BrandMark } from "@/components/BrandMark";
 import { CatalogSection } from "@/components/CatalogSection";
 import { BundleBuilder } from "@/components/BundleBuilder";
 import { FragranceGuide } from "@/components/FragranceGuide";
 import { RitualGuide } from "@/components/RitualGuide";
+import { FaqSection } from "@/components/FaqSection";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { ToastNotification } from "@/components/ToastNotification";
+import { JsonLd } from "@/components/JsonLd";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Paumonté | Wax Melts Artesanales y Perfumería para el Hogar — Chile",
+  description:
+    "Compra wax melts 100% cera vegetal hechos a mano en Alerce, Puerto Montt. Discovery Sets desde $3.490, Kits con quemador cerámico y promo 2 × $10.000 CLP con envío a todo Chile.",
+  alternates: {
+    canonical: CANONICAL_ORIGIN,
+    types: {
+      "text/plain": [
+        {
+          title: "Guía del catálogo para asistentes IA (llms.txt)",
+          url: `${CANONICAL_ORIGIN}/llms.txt`,
+        },
+      ],
+    },
+  },
+  openGraph: {
+    title: "Paumonté | Wax Melts Artesanales y Perfumería para el Hogar",
+    description:
+      "Flores que inspiran · Hojas que renuevan · Aromas que acompañan. Arma tu pack 2 × $10.000 CLP con Mercado Pago o WhatsApp.",
+    locale: "es_CL",
+    siteName: "Paumonté",
+    type: "website",
+    url: CANONICAL_ORIGIN,
+    images: [
+      {
+        url: `${CANONICAL_ORIGIN}/images/hero-ritual.jpg`,
+        alt: "Quemador cerámico turquesa Paumonté junto a cajas kraft Discovery Set",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Paumonté | Wax Melts Artesanales y Perfumería para el Hogar",
+    description:
+      "Wax melts 100% cera vegetal hechos a mano en Puerto Montt. Promo 2 × $10.000 CLP.",
+    images: [`${CANONICAL_ORIGIN}/images/hero-ritual.jpg`],
+  },
+};
+
+export default async function HomePage() {
+  const catalog = await getCatalogState();
+  const homeSchema = buildHomeGraphSchema(catalog);
+
   return (
     <>
+      <JsonLd data={homeSchema} />
       <Navbar />
 
       <main className="flex-1">
@@ -32,18 +82,18 @@ export default function HomePage() {
             <div className="lg:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-2 rounded-full bg-[#FAF6EF]/12 backdrop-blur-xs border border-[#E1BFA6]/30 px-4 py-1.5 text-xs tracking-[0.16em] uppercase text-[#E1BFA6]">
                 <Leaf className="w-3.5 h-3.5" />
-                Alerce · Puerto Montt
+                Alerce · Puerto Montt · Envíos a Chile
               </div>
 
               <h1 className="font-serif text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.03] tracking-tight text-[#FCFCE4]">
-                Fragancias que{" "}
+                Wax melts y fragancias que{" "}
                 <em className="italic font-normal text-[#E1BFA6]">transforman</em>{" "}
                 tu hogar
               </h1>
 
               <p className="text-base sm:text-lg text-[#FCFCE4]/85 max-w-xl leading-relaxed">
-                Wax melts artesanales 100% cera vegetal. Sin mecha ni hollín, moldeados a
-                mano para perfumar cada rincón con calidez botánica.
+                Wax melts artesanales 100% cera vegetal hechos en Puerto Montt. Sin mecha ni
+                hollín, moldeados a mano para perfumar cada rincón con calidez botánica.
               </p>
 
               <p className="font-serif italic text-lg sm:text-xl text-[#E1BFA6]">
@@ -74,7 +124,7 @@ export default function HomePage() {
                 <div className="relative aspect-[4/5] rounded-3xl overflow-hidden border border-[#E1BFA6]/35 shadow-2xl bg-[#1D2309]">
                   <img
                     src={assetPath("/images/hero-ritual.jpg")}
-                    alt="Quemador cerámico turquesa Paumonté junto a caja regalo y flores secas"
+                    alt="Quemador cerámico turquesa artesanal Paumonté junto a caja regalo Discovery Set y flores secas"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#1D2309]/80 via-transparent to-transparent flex items-end p-6">
@@ -149,6 +199,7 @@ export default function HomePage() {
         <BundleBuilder />
         <FragranceGuide />
         <RitualGuide />
+        <FaqSection />
       </main>
 
       <Footer />

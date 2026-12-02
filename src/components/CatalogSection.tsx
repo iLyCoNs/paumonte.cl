@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
-import { Search, SlidersHorizontal } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight, Search, SlidersHorizontal } from "lucide-react";
 import {
   type Product,
   type ProductCategory,
   type ScentFamily,
 } from "@/data/catalog";
+import { CATEGORY_SEO } from "@/lib/seo";
 import { useCatalog } from "@/context/CatalogContext";
 import { ProductCard } from "./ProductCard";
 import { ProductQuickViewModal } from "./ProductQuickViewModal";
@@ -35,6 +37,15 @@ export function CatalogSection() {
     useState<"Todas" | ScentFamily>("Todas");
   const [searchQuery, setSearchQuery] = useState("");
   const [inspectProduct, setInspectProduct] = useState<Product | null>(null);
+
+  useEffect(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get("q");
+      if (q) setSearchQuery(q);
+    } catch {
+      // Ignore query param read issues
+    }
+  }, []);
 
   const visibleProducts = useMemo(
     () => products.filter((p) => p.status !== "oculto"),
@@ -93,7 +104,7 @@ export function CatalogSection() {
       </div>
 
       {/* Category & Scent Family Filters */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-8 border-b border-[#2D3510]/10 mb-8">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#2D3510]/10 mb-6">
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Categorías">
           {CATEGORIES.map((cat) => {
             const active = selectedCategory === cat;
@@ -139,6 +150,21 @@ export function CatalogSection() {
             );
           })}
         </div>
+      </div>
+
+      {/* Crawl-friendly Category Landing Links */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#7A5E48] mb-8">
+        <span className="font-medium">Explorar por categoría:</span>
+        {CATEGORY_SEO.map((cat) => (
+          <Link
+            key={cat.slug}
+            href={`/categoria/${cat.slug}`}
+            className="inline-flex items-center gap-0.5 text-[#2D3510] hover:underline underline-offset-4 font-medium"
+          >
+            {cat.category}
+            <ArrowUpRight className="w-3 h-3 opacity-70" />
+          </Link>
+        ))}
       </div>
 
       {/* Grid */}

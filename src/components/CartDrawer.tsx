@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   AlertCircle,
   Check,
@@ -197,7 +198,7 @@ export function CartDrawer() {
               <p className="text-[11px] text-[#E1BFA6] mt-1">
                 {totalItems === 0
                   ? "Aún no has agregado productos"
-                  : `${totalItems} ${totalItems === 1 ? "producto" : "productos"} seleccionados`}
+                  : `${totalItems} ${totalItems === 1 ? "producto seleccionado" : "productos seleccionados"}`}
               </p>
             </div>
           </div>
@@ -263,13 +264,13 @@ export function CartDrawer() {
                 Descubre nuestros Discovery Sets para probar 4 u 8 aromas, o arma tu dúo de Wax
                 Melts 100 g por $10.000.
               </p>
-              <a
-                href="#catalogo"
+              <Link
+                href="/#catalogo"
                 onClick={closeCart}
                 className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#2D3510] text-[#FCFCE4] px-6 py-3 text-sm font-medium hover:bg-[#3D3A13] transition-colors"
               >
                 Ver catálogo completo
-              </a>
+              </Link>
             </div>
           ) : (
             <>

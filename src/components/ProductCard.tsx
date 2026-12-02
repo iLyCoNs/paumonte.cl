@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   Bell,
   Check,
@@ -90,15 +91,21 @@ export function ProductCard({ product, onInspect }: ProductCardProps) {
     >
       {/* Product Photo */}
       <div className="relative aspect-square overflow-hidden bg-[#F3ECE0]">
-        <img
-          src={assetPath(product.image)}
-          alt={product.imageAlt || product.name}
-          className={`w-full h-full object-cover transition-transform duration-500 ${
-            isSoldOut
-              ? "grayscale-[45%] brightness-90"
-              : "group-hover:scale-[1.04]"
-          }`}
-        />
+        <Link
+          href={`/producto/${product.slug}`}
+          aria-label={`Ver ficha de ${product.name}`}
+          className="block w-full h-full"
+        >
+          <img
+            src={assetPath(product.image)}
+            alt={product.imageAlt || `${product.name} — ${product.category} Paumonté`}
+            className={`w-full h-full object-cover transition-transform duration-500 ${
+              isSoldOut
+                ? "grayscale-[45%] brightness-90"
+                : "group-hover:scale-[1.04]"
+            }`}
+          />
+        </Link>
 
         {/* Top badges */}
         <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 pointer-events-none">
@@ -160,13 +167,12 @@ export function ProductCard({ product, onInspect }: ProductCardProps) {
         </div>
 
         <h3 className="font-serif text-2xl text-[#2D3510] font-semibold mt-1.5 leading-snug">
-          <button
-            type="button"
-            onClick={() => onInspect(product)}
-            className="text-left hover:underline decoration-[#E1BFA6] underline-offset-4 cursor-pointer"
+          <Link
+            href={`/producto/${product.slug}`}
+            className="text-left hover:underline decoration-[#E1BFA6] underline-offset-4"
           >
             {product.name}
-          </button>
+          </Link>
         </h3>
         <p className="text-xs text-[#5E5247] mt-1">{product.subtitle}</p>
 

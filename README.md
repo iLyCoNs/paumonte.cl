@@ -16,7 +16,7 @@ Tienda e-commerce diseñada en **Next.js (App Router + TypeScript + Tailwind CSS
    - `ADMIN_PASSWORD`: clave secreta para `/admin` (por defecto inicial: `paumonte2026`)
    - `ADMIN_SESSION_SECRET`: cadena aleatoria larga para firmar sesiones
    - `MERCADOPAGO_ACCESS_TOKEN`: Access Token de Checkout Pro (`TEST-...` o `APP_USR-...`)
-   - `NEXT_PUBLIC_SITE_URL`: URL final en Vercel (ej. `https://paumonte.vercel.app`)
+   - `NEXT_PUBLIC_SITE_URL`: URL canónica final (ej. `https://www.paumonte.cl`)
 3. Para que los productos y cambios de stock creados desde `/admin` queden guardados en la nube en Vercel:
    - En Vercel ve a **Storage → Create Database → Upstash Redis** (plan gratuito) y conéctala al proyecto; eso añade automáticamente `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` (también compatible con `KV_REST_API_URL` / `KV_REST_API_TOKEN`).
 4. Haz **Redeploy**.
