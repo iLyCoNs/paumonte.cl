@@ -1,0 +1,198 @@
+"use client";
+
+import React, { useState } from "react";
+import { Check, ShoppingBag, Sparkles } from "lucide-react";
+import { FRAGRANCES, assetPath, formatCLP } from "@/data/catalog";
+import { useCart } from "@/context/CartContext";
+
+export function BundleBuilder() {
+  const { addDuoPromo } = useCart();
+  const [scent1, setScent1] = useState<string>(FRAGRANCES[0].id);
+  const [scent2, setScent2] = useState<string>(FRAGRANCES[1].id);
+
+  const frag1 = FRAGRANCES.find((f) => f.id === scent1) ?? FRAGRANCES[0];
+  const frag2 = FRAGRANCES.find((f) => f.id === scent2) ?? FRAGRANCES[1];
+
+  return (
+    <section id="duo-promo" className="bg-[#2D3510] text-[#FCFCE4] py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        {/* Left Selection Column */}
+        <div className="lg:col-span-7 space-y-6">
+          <div>
+            <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.22em] text-[#E1BFA6] font-semibold">
+              <Sparkles className="w-3.5 h-3.5" />
+              Promoción Especial Paumonté
+            </span>
+            <h2 className="font-serif text-4xl sm:text-5xl font-semibold mt-2 leading-tight">
+              Arma tu dúo <em className="italic font-normal text-[#E1BFA6]">2 × $10.000</em>
+            </h2>
+            <p className="text-[#FCFCE4]/80 text-sm sm:text-base mt-2.5 max-w-xl">
+              Elige dos Pouches de 100 g (iguales o distintos) y llévalos por $10.000 CLP.
+              Ideal para alternar aromas entre día y noche o regalar.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {/* Slot 1 */}
+            <div className="rounded-2xl bg-[#3D3A13]/70 border border-[#E1BFA6]/25 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs uppercase tracking-widest text-[#E1BFA6] font-semibold">
+                  1er Aroma (100 g)
+                </span>
+                <span className="text-xs text-[#FCFCE4]/85 font-medium truncate max-w-[140px]">
+                  {frag1.name}
+                </span>
+              </div>
+              <div className="space-y-1.5">
+                {FRAGRANCES.map((frag) => {
+                  const active = frag.id === scent1;
+                  return (
+                    <button
+                      key={frag.id}
+                      type="button"
+                      onClick={() => setScent1(frag.id)}
+                      className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs transition-all cursor-pointer ${
+                        active
+                          ? "bg-[#FCFCE4] text-[#2D3510] font-semibold shadow-xs"
+                          : "bg-black/15 text-[#FCFCE4]/90 hover:bg-black/25"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 truncate">
+                        <span
+                          className="w-3 h-3 rounded-full shrink-0 border border-black/20"
+                          style={{ backgroundColor: frag.waxColor }}
+                        />
+                        <span className="truncate">{frag.name}</span>
+                      </span>
+                      {active ? (
+                        <Check className="w-3.5 h-3.5 shrink-0" />
+                      ) : (
+                        <span className="text-[10px] opacity-70 shrink-0">{frag.family}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Slot 2 */}
+            <div className="rounded-2xl bg-[#3D3A13]/70 border border-[#E1BFA6]/25 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs uppercase tracking-widest text-[#E1BFA6] font-semibold">
+                  2do Aroma (100 g)
+                </span>
+                <span className="text-xs text-[#FCFCE4]/85 font-medium truncate max-w-[140px]">
+                  {frag2.name}
+                </span>
+              </div>
+              <div className="space-y-1.5">
+                {FRAGRANCES.map((frag) => {
+                  const active = frag.id === scent2;
+                  return (
+                    <button
+                      key={frag.id}
+                      type="button"
+                      onClick={() => setScent2(frag.id)}
+                      className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs transition-all cursor-pointer ${
+                        active
+                          ? "bg-[#FCFCE4] text-[#2D3510] font-semibold shadow-xs"
+                          : "bg-black/15 text-[#FCFCE4]/90 hover:bg-black/25"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 truncate">
+                        <span
+                          className="w-3 h-3 rounded-full shrink-0 border border-black/20"
+                          style={{ backgroundColor: frag.waxColor }}
+                        />
+                        <span className="truncate">{frag.name}</span>
+                      </span>
+                      {active ? (
+                        <Check className="w-3.5 h-3.5 shrink-0" />
+                      ) : (
+                        <span className="text-[10px] opacity-70 shrink-0">{frag.family}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Summary Card */}
+        <div className="lg:col-span-5">
+          <div className="rounded-3xl bg-[#FAF6EF] text-[#2D3510] p-6 sm:p-8 shadow-2xl border border-[#E1BFA6]/40">
+            <div className="flex items-center gap-4 pb-5 border-b border-[#2D3510]/10">
+              <img
+                src={assetPath("/images/pouch-wax-melts.jpg")}
+                alt="Dúo de Pouches 100g Paumonté"
+                className="w-20 h-20 rounded-2xl object-cover shrink-0 bg-[#F2E6CD]"
+              />
+              <div>
+                <span className="text-[11px] uppercase tracking-[0.16em] text-[#7A5E48] font-semibold">
+                  Pack Personalizado · 200 g totales
+                </span>
+                <h3 className="font-serif text-2xl font-semibold mt-0.5">
+                  Tu Dúo Aromático
+                </h3>
+                <p className="text-xs text-[#5E5247] mt-0.5">
+                  24 a 32 piezas de cera 100% vegetal
+                </p>
+              </div>
+            </div>
+
+            <div className="py-5 space-y-3 text-sm">
+              <div className="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-[#2D3510]/10">
+                <span className="flex items-center gap-2 font-medium">
+                  <span
+                    className="w-3 h-3 rounded-full border border-black/15"
+                    style={{ backgroundColor: frag1.waxColor }}
+                  />
+                  1× Pouch 100 g · {frag1.name}
+                </span>
+                <span className="text-xs text-[#7A5E48]">{frag1.family}</span>
+              </div>
+
+              <div className="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-[#2D3510]/10">
+                <span className="flex items-center gap-2 font-medium">
+                  <span
+                    className="w-3 h-3 rounded-full border border-black/15"
+                    style={{ backgroundColor: frag2.waxColor }}
+                  />
+                  1× Pouch 100 g · {frag2.name}
+                </span>
+                <span className="text-xs text-[#7A5E48]">{frag2.family}</span>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-[#2D3510]/10 space-y-2">
+              <div className="flex justify-between text-xs text-[#7A5E48]">
+                <span>Valor regular (2 × $7.990)</span>
+                <span className="line-through">{formatCLP(15980)}</span>
+              </div>
+              <div className="flex justify-between text-xs text-[#7A5E48]">
+                <span>Valor individual lanzamiento</span>
+                <span className="line-through">{formatCLP(11980)}</span>
+              </div>
+              <div className="flex items-baseline justify-between pt-1">
+                <span className="font-semibold text-sm">Total Pack Dúo</span>
+                <span className="text-3xl font-bold text-[#2D3510]">
+                  {formatCLP(10000)}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => addDuoPromo(frag1.id, frag2.id)}
+              className="mt-6 w-full rounded-full bg-[#2D3510] text-[#FCFCE4] py-3.5 px-6 text-sm font-medium flex items-center justify-center gap-2 hover:bg-[#3D3A13] transition-all shadow-md cursor-pointer active:scale-[0.99]"
+            >
+              <ShoppingBag className="w-4 h-4 text-[#E1BFA6]" />
+              Agregar Dúo 2 × $10.000 al carrito
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

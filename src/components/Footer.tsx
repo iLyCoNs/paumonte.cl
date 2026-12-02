@@ -1,0 +1,86 @@
+import React from "react";
+import { MapPin, MessageCircle } from "lucide-react";
+import { BRAND_CONFIG } from "@/data/catalog";
+import { BrandMark } from "./BrandMark";
+import { InstagramIcon } from "./InstagramIcon";
+
+export function Footer() {
+  return (
+    <footer className="bg-[#2D3510] text-[#FCFCE4] mt-auto border-t border-[#E1BFA6]/20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 grid grid-cols-1 md:grid-cols-3 gap-10">
+        <div className="space-y-4">
+          <BrandMark variant="wordmark" tone="light" size="md" />
+          <p className="text-xs sm:text-sm text-[#FCFCE4]/75 leading-relaxed max-w-xs">
+            Perfumería artesanal para el hogar. Wax melts 100% cera vegetal hechos con
+            dedicación en el sur de Chile.
+          </p>
+          <p className="text-xs italic text-[#E1BFA6] font-serif text-base">
+            {BRAND_CONFIG.pillars.join(" · ")}
+          </p>
+        </div>
+
+        <div className="space-y-3">
+          <h3 className="text-xs uppercase tracking-[0.2em] text-[#E1BFA6] font-semibold">
+            Navegación
+          </h3>
+          <ul className="space-y-2 text-sm text-[#FCFCE4]/85">
+            <li>
+              <a href="#catalogo" className="hover:text-[#E1BFA6] transition-colors">
+                Catálogo Completo
+              </a>
+            </li>
+            <li>
+              <a href="#duo-promo" className="hover:text-[#E1BFA6] transition-colors">
+                Armar Pack 2 × $10.000
+              </a>
+            </li>
+            <li>
+              <a href="#aromas" className="hover:text-[#E1BFA6] transition-colors">
+                Guía de Aromas
+              </a>
+            </li>
+            <li>
+              <a href="#como-usar" className="hover:text-[#E1BFA6] transition-colors">
+                Cómo usar Wax Melts
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div className="space-y-3">
+          <h3 className="text-xs uppercase tracking-[0.2em] text-[#E1BFA6] font-semibold">
+            Contacto y Retiro
+          </h3>
+          <div className="space-y-2.5 text-sm text-[#FCFCE4]/85">
+            <div className="flex items-start gap-2">
+              <MapPin className="w-4 h-4 text-[#E1BFA6] shrink-0 mt-0.5" />
+              <span>{BRAND_CONFIG.pickupLocation}</span>
+            </div>
+            <a
+              href={`https://wa.me/${BRAND_CONFIG.whatsappNumber}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 hover:text-[#E1BFA6] transition-colors"
+            >
+              <MessageCircle className="w-4 h-4 text-[#E1BFA6] shrink-0" />
+              <span>WhatsApp {BRAND_CONFIG.whatsappDisplay}</span>
+            </a>
+            <a
+              href={BRAND_CONFIG.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 hover:text-[#E1BFA6] transition-colors"
+            >
+              <InstagramIcon className="w-4 h-4 text-[#E1BFA6] shrink-0" />
+              <span>{BRAND_CONFIG.instagramHandle}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-[#E1BFA6]/15 px-4 py-5 text-center text-[11px] text-[#FCFCE4]/60">
+        © {new Date().getFullYear()} Paumonté · Perfumería artesanal para el hogar · Alerce, Puerto Montt
+      </div>
+    </footer>
+  );
+}

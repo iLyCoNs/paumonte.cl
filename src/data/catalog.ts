@@ -1,0 +1,301 @@
+export const BASE_PATH =
+  process.env.NEXT_PUBLIC_BASE_PATH ??
+  (process.env.NODE_ENV === "production" ? "/paumonte.cl" : "");
+
+export function assetPath(path: string): string {
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  return `${BASE_PATH}${normalized}`;
+}
+
+export type ScentFamily = "Gourmand" | "Floral" | "Fresco Cítrico" | "Amaderado";
+
+export interface Fragrance {
+  id: string;
+  name: string;
+  family: ScentFamily;
+  notes: string[];
+  mood: string;
+  waxColor: string;
+  intensity: number; // 1 to 5
+  limitedEdition?: boolean;
+}
+
+export type ProductCategory =
+  | "Wax Melts"
+  | "Discovery Sets"
+  | "Kits & Quemadores"
+  | "Edición Limitada";
+
+export interface Product {
+  id: string;
+  slug: string;
+  name: string;
+  subtitle: string;
+  category: ProductCategory;
+  families: ScentFamily[];
+  price: number;
+  compareAtPrice?: number;
+  badge?: string;
+  weightOrSize: string;
+  description: string;
+  highlights: string[];
+  image: string;
+  imageAlt: string;
+  requiresScentSelection?: boolean;
+  requiresFinishSelection?: boolean;
+  promoEligible2x10k?: boolean;
+  featured?: boolean;
+  isReferential?: boolean;
+}
+
+export interface WarmerFinish {
+  id: string;
+  name: string;
+  hex: string;
+  note: string;
+}
+
+export const BRAND_CONFIG = {
+  name: "Paumonté",
+  tagline: "Perfumería artesanal para el hogar",
+  location: "Alerce, Puerto Montt · Región de Los Lagos, Chile",
+  pickupLocation: "Salón de Belleza Nicole — Av. Presidente Ibáñez #432, Puerto Montt",
+  whatsappNumber: "56962461811",
+  whatsappDisplay: "+56 9 6246 1811",
+  instagramHandle: "@paumonte.cl",
+  instagramUrl: "https://www.instagram.com/paumonte.cl/",
+  pillars: [
+    "Flores que inspiran",
+    "Hojas que renuevan",
+    "Aromas que acompañan",
+  ],
+};
+
+export const WARMER_FINISHES: WarmerFinish[] = [
+  {
+    id: "turquesa-ceramico",
+    name: "Turquesa Glaseado",
+    hex: "#3182A1",
+    note: "Cerámica esmaltada azul petróleo protagonista de Paumonté",
+  },
+  {
+    id: "crema-ceramico",
+    name: "Crema Cerámico",
+    hex: "#EFEAE0",
+    note: "Acabado cerámico luminoso ideal para espacios cálidos y minimalistas",
+  },
+  {
+    id: "mostaza-ambar",
+    name: "Mostaza / Ámbar Glaseado",
+    hex: "#A77C20",
+    note: "Esmalte ocre cálido de estilo artesanal y acogedor",
+  },
+];
+
+export const FRAGRANCES: Fragrance[] = [
+  {
+    id: "mandarina-cake",
+    name: "Mandarina Cake",
+    family: "Gourmand",
+    notes: ["Mandarina dulce", "Bizcocho tibio", "Vainilla suave"],
+    mood: "Luminoso, cítrico-dulce y alegre para tardes en casa",
+    waxColor: "#E59647",
+    intensity: 4,
+  },
+  {
+    id: "vainilla-rosa-bulgara",
+    name: "Vainilla & Rosa Búlgara",
+    family: "Floral",
+    notes: ["Rosa búlgara", "Vainilla cremosa", "Almizcle limpio"],
+    mood: "Envolvente, delicado y romántico con estética botánica",
+    waxColor: "#E1725D",
+    intensity: 4,
+  },
+  {
+    id: "cafe-caramelo",
+    name: "Café Caramelo",
+    family: "Gourmand",
+    notes: ["Espresso tostado", "Caramelo dorado", "Crema tibia"],
+    mood: "Intenso y reconfortante como cafetería artesanal en día lluvioso",
+    waxColor: "#6B442E",
+    intensity: 5,
+  },
+  {
+    id: "ambre-sandal",
+    name: "Ambre Sandal",
+    family: "Amaderado",
+    notes: ["Ámbar dorado", "Sándalo cremoso", "Maderas nobles"],
+    mood: "Sofisticado, sereno y cálido para rituales nocturnos",
+    waxColor: "#D6B78D",
+    intensity: 4,
+  },
+  {
+    id: "manzana-canela-cookies",
+    name: "Manzana Canela & Cookies",
+    family: "Gourmand",
+    notes: ["Manzana horneada", "Canela molida", "Galleta artesanal"],
+    mood: "Hogareño y festivo; aroma a repostería recién salida del horno",
+    waxColor: "#C16F23",
+    intensity: 5,
+    limitedEdition: true,
+  },
+  {
+    id: "pino-naranja-canela",
+    name: "Pino, Naranja Dulce & Canela",
+    family: "Fresco Cítrico",
+    notes: ["Pino del sur", "Naranja dulce", "Especias cálidas"],
+    mood: "Bosque húmedo del sur equilibrado con cítricos especiados",
+    waxColor: "#485C34",
+    intensity: 4,
+    limitedEdition: true,
+  },
+];
+
+export const PRODUCTS: Product[] = [
+  {
+    id: "pouch-100g",
+    slug: "wax-melts-pouch-100g",
+    name: "Wax Melts Pouch 100 g",
+    subtitle: "100% cera vegetal · Moldeados a mano",
+    category: "Wax Melts",
+    families: ["Gourmand", "Floral", "Fresco Cítrico", "Amaderado"],
+    price: 5990,
+    compareAtPrice: 7990,
+    badge: "Promo 2 × $10.000",
+    weightOrSize: "100 g (12–16 piezas aprox.)",
+    description:
+      "Nuestra presentación estrella en bolsa kraft doypack sellada con cinta satinada. Figuras botánicas y artesanales de cera de soya sin llama directa ni hollín.",
+    highlights: [
+      "100% cera vegetal ecológica de larga duración",
+      "Aroma intenso desde los primeros minutos",
+      "Combina 2 pouches por $10.000 CLP automáticamente en tu carrito",
+    ],
+    image: assetPath("/images/pouch-wax-melts.jpg"),
+    imageAlt: "Pouch kraft 100g de wax melts artesanales Paumonté con cinta satinada",
+    requiresScentSelection: true,
+    promoEligible2x10k: true,
+    featured: true,
+  },
+  {
+    id: "discovery-set-4",
+    slug: "discovery-set-4-aromas",
+    name: "Discovery Set · 4 Aromas",
+    subtitle: "Explora nuestras 4 familias olfativas",
+    category: "Discovery Sets",
+    families: ["Gourmand", "Floral", "Fresco Cítrico", "Amaderado"],
+    price: 3490,
+    compareAtPrice: 4990,
+    badge: "Favorito para regalar",
+    weightOrSize: "4 sobrecitos de ~20 g c/u",
+    description:
+      "Caja kraft con ventana y lazo satinado pensada para descubrir cuál es tu firma aromática antes de elegir tu pouch grande.",
+    highlights: [
+      "Incluye muestras de Gourmand, Floral, Fresco Cítrico y Amaderado",
+      "Empaque listo para regalar con cinta satinada crema",
+      "Más de 30 horas combinadas de aromatización",
+    ],
+    image: assetPath("/images/discovery-set-4.jpg"),
+    imageAlt: "Caja regalo Discovery Set de 4 aromas en papel kraft con cinta crema",
+    featured: true,
+  },
+  {
+    id: "discovery-set-8",
+    slug: "discovery-set-8-aromas",
+    name: "Discovery Set Deluxe · 8 Aromas",
+    subtitle: "Experiencia completa de la colección Paumonté",
+    category: "Discovery Sets",
+    families: ["Gourmand", "Floral", "Fresco Cítrico", "Amaderado"],
+    price: 6490,
+    compareAtPrice: 8990,
+    badge: "Colección Completa",
+    weightOrSize: "8 sobrecitos de ~20 g c/u",
+    description:
+      "Nuestra caja de degustación extendida con ocho mini formatos surtidos incluyendo aromas clásicos y ediciones de temporada.",
+    highlights: [
+      "Recorre todas las notas de la marca en una sola caja",
+      "Ideal para regalos corporativos, cumpleaños y anfitrionas",
+      "Incluye guía impresa de notas olfativas",
+    ],
+    image: assetPath("/images/discovery-set-8.jpg"),
+    imageAlt: "Caja Discovery Set Deluxe de 8 aromas surtidos en papel kraft",
+    featured: true,
+    isReferential: true,
+  },
+  {
+    id: "kit-inicio",
+    slug: "kit-de-inicio-completo",
+    name: "Kit de Inicio Completo",
+    subtitle: "Quemador cerámico + Pouch 100 g + 2 velitas tealight",
+    category: "Kits & Quemadores",
+    families: ["Gourmand", "Floral", "Fresco Cítrico", "Amaderado"],
+    price: 9990,
+    compareAtPrice: 12990,
+    badge: "Más Vendido",
+    weightOrSize: "Set completo listo para usar",
+    description:
+      "Todo lo que necesitas para empezar tu ritual aromático hoy mismo: elige el acabado de tu quemador cerámico y tu fragancia favorita.",
+    highlights: [
+      "Quemador cerámico artesanal a elección",
+      "Pouch de 100 g de cera vegetal con aroma a elección",
+      "Incluye 2 velitas tealight sin aroma de regalo",
+    ],
+    image: assetPath("/images/kit-inicio.jpg"),
+    imageAlt: "Kit de inicio Paumonté con quemador cerámico, pouch kraft y velitas tealight",
+    requiresScentSelection: true,
+    requiresFinishSelection: true,
+    featured: true,
+  },
+  {
+    id: "quemador-ceramico",
+    slug: "quemador-ceramico-artesanal",
+    name: "Quemador Cerámico Artesanal",
+    subtitle: "Diseño esmaltado con difusor de calor uniforme",
+    category: "Kits & Quemadores",
+    families: ["Amaderado", "Floral"],
+    price: 5490,
+    compareAtPrice: 6990,
+    badge: "3 Acabados",
+    weightOrSize: "10,5 cm alto · Incluye 2 tealights",
+    description:
+      "Quemador de cerámica esmaltada pensado para fundir suavemente tus wax melts sin quemar los aceites aromáticos.",
+    highlights: [
+      "Disponible en Crema Estrellas, Turquesa Glaseado y Espresso",
+      "Plato superior amplio de fácil limpieza en frío",
+      "Compatible con todo formato de wax melts",
+    ],
+    image: assetPath("/images/quemadores-ceramicos.jpg"),
+    imageAlt: "Quemadores cerámicos Paumonté en acabado turquesa y espresso oscuro",
+    requiresFinishSelection: true,
+  },
+  {
+    id: "pouch-navidad-edicion",
+    slug: "wax-melts-edicion-limitada",
+    name: "Wax Melts · Edición Limitada",
+    subtitle: "Fragancias estacionales de invierno y festivas",
+    category: "Edición Limitada",
+    families: ["Gourmand", "Fresco Cítrico"],
+    price: 5990,
+    compareAtPrice: 7990,
+    badge: "Stock Limitado",
+    weightOrSize: "100 g · Moldes temáticos",
+    description:
+      "Lote pequeño hecho a mano con nuestros blends especiales de temporada: Manzana Canela & Cookies o Pino, Naranja Dulce & Canela.",
+    highlights: [
+      "Cera vegetal con pigmentos minerales suaves",
+      "También califica en la promo 2 × $10.000 CLP",
+      "Presentación con lazo satinado crema",
+    ],
+    image: assetPath("/images/edicion-limitada.jpg"),
+    imageAlt: "Pouch Edición Limitada de wax melts artesanales Paumonté",
+    requiresScentSelection: true,
+    promoEligible2x10k: true,
+  },
+];
+
+export function formatCLP(value: number): string {
+  return new Intl.NumberFormat("es-CL", {
+    style: "currency",
+    currency: "CLP",
+    maximumFractionDigits: 0,
+  }).format(value);
+}

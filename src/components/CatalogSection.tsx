@@ -1,0 +1,175 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import { Search, SlidersHorizontal } from "lucide-react";
+import {
+  PRODUCTS,
+  type Product,
+  type ProductCategory,
+  type ScentFamily,
+} from "@/data/catalog";
+import { ProductCard } from "./ProductCard";
+import { ProductQuickViewModal } from "./ProductQuickViewModal";
+
+const CATEGORIES: Array<"Todos" | ProductCategory> = [
+  "Todos",
+  "Wax Melts",
+  "Discovery Sets",
+  "Kits & Quemadores",
+  "Edición Limitada",
+];
+
+const FAMILIES: Array<"Todas" | ScentFamily> = [
+  "Todas",
+  "Gourmand",
+  "Floral",
+  "Fresco Cítrico",
+  "Amaderado",
+];
+
+export function CatalogSection() {
+  const [selectedCategory, setSelectedCategory] =
+    useState<"Todos" | ProductCategory>("Todos");
+  const [selectedFamily, setSelectedFamily] =
+    useState<"Todas" | ScentFamily>("Todas");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [inspectProduct, setInspectProduct] = useState<Product | null>(null);
+
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return PRODUCTS.filter((product) => {
+      if (selectedCategory !== "Todos" && product.category !== selectedCategory) {
+        return false;
+      }
+      if (
+        selectedFamily !== "Todas" &&
+        !product.families.includes(selectedFamily)
+      ) {
+        return false;
+      }
+      if (q) {
+        const hay = `${product.name} ${product.subtitle} ${product.description} ${product.category}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [selectedCategory, selectedFamily, searchQuery]);
+
+  return (
+    <section id="catalogo" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div>
+          <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#7A5E48]">
+            Colección Artesanal
+          </span>
+          <h2 className="font-serif text-4xl sm:text-5xl text-[#2D3510] font-semibold mt-2">
+            Catálogo Paumonté
+          </h2>
+          <p className="text-[#5E5247] mt-2 max-w-2xl text-sm sm:text-base">
+            Elige tus formatos favoritos en cera 100% vegetal. Combina cualquier par de{" "}
+            <strong className="text-[#2D3510]">Pouches 100 g</strong> y obtén el valor
+            promocional <strong className="text-[#2D3510]">2 × $10.000</strong> en tu carrito.
+          </p>
+        </div>
+
+        {/* Search Input */}
+        <div className="relative w-full lg:w-72">
+          <Search className="w-4 h-4 text-[#7A5E48] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Buscar kit, discovery set..."
+            aria-label="Buscar productos"
+            className="w-full rounded-full border border-[#2D3510]/15 bg-white pl-10 pr-4 py-2.5 text-sm text-[#2D3510] placeholder:text-[#9D8E80] focus:outline-none focus:border-[#2D3510]"
+          />
+        </div>
+      </div>
+
+      {/* Category & Scent Family Filters */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-8 border-b border-[#2D3510]/10 mb-8">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Categorías">
+          {CATEGORIES.map((cat) => {
+            const active = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer ${
+                  active
+                    ? "bg-[#2D3510] text-[#FCFCE4] shadow-xs"
+                    : "bg-white text-[#3D251E] border border-[#2D3510]/12 hover:border-[#2D3510]/35"
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center flex-wrap gap-1.5">
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-[#7A5E48] mr-1">
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            Familia:
+          </span>
+          {FAMILIES.map((fam) => {
+            const active = selectedFamily === fam;
+            return (
+              <button
+                key={fam}
+                type="button"
+                onClick={() => setSelectedFamily(fam)}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                  active
+                    ? "bg-[#E1BFA6] text-[#2D3510] font-semibold"
+                    : "bg-[#F2E6CD]/60 text-[#5E5247] hover:bg-[#F2E6CD]"
+                }`}
+              >
+                {fam}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Grid */}
+      {filteredProducts.length === 0 ? (
+        <div className="text-center py-16 bg-white rounded-3xl border border-[#2D3510]/10">
+          <p className="font-serif text-2xl text-[#2D3510]">
+            No encontramos productos con esos filtros
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCategory("Todos");
+              setSelectedFamily("Todas");
+              setSearchQuery("");
+            }}
+            className="mt-4 rounded-full bg-[#2D3510] text-[#FCFCE4] px-5 py-2.5 text-xs font-medium cursor-pointer"
+          >
+            Mostrar todo el catálogo
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+          {filteredProducts.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              onInspect={(p) => setInspectProduct(p)}
+            />
+          ))}
+        </div>
+      )}
+
+      <ProductQuickViewModal
+        key={inspectProduct?.id ?? "closed"}
+        product={inspectProduct}
+        onClose={() => setInspectProduct(null)}
+      />
+    </section>
+  );
+}
