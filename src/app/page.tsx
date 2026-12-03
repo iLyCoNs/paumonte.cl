@@ -14,6 +14,7 @@ import { CatalogSection } from "@/components/CatalogSection";
 import { BundleBuilder } from "@/components/BundleBuilder";
 import { FragranceGuide } from "@/components/FragranceGuide";
 import { RitualGuide } from "@/components/RitualGuide";
+import { GuidesShowcase } from "@/components/GuidesShowcase";
 import { FaqSection } from "@/components/FaqSection";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
@@ -290,6 +291,9 @@ export default async function HomePage() {
 
         {/* Ritual Guide + Puerto Montt Location */}
         <RitualGuide />
+
+        {/* Featured Chilean SEO & Purchase Guides */}
+        <GuidesShowcase />
 
         {/* Buyer FAQ synchronized 1-to-1 with FAQPage JSON-LD */}
         <FaqSection />

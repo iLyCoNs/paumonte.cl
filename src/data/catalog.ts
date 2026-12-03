@@ -121,6 +121,7 @@ export interface SiteConfig {
   pickupHours: string;
   localDispatchNote: string;
   regionShippingNote: string;
+  googleReviewUrl?: string;
 }
 
 export interface CatalogState {
@@ -469,6 +470,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     "Puerto Montt y Alerce · Coordinamos horario exacto de entrega",
   regionShippingNote:
     "Todo Chile · Despacho vía Starken / Chilexpress desde Puerto Montt",
+  googleReviewUrl: "",
 };
 
 export const DEFAULT_CATALOG_STATE: CatalogState = {

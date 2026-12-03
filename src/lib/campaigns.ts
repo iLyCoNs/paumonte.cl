@@ -44,6 +44,7 @@ export interface CampaignPreset {
     | "pickupHours"
     | "localDispatchNote"
     | "regionShippingNote"
+    | "googleReviewUrl"
     | "countdownEndsAt"
     | "heroVideoEnabled"
     | "heroVideoUrl"
@@ -804,6 +805,15 @@ function cleanMediaUrl(value: unknown, fallback: string): string {
   return fallback;
 }
 
+function cleanHttpsUrl(value: unknown, fallback = ""): string {
+  const rawUrl = cleanAllowEmpty(value, fallback, 300);
+  if (!rawUrl) return "";
+  if (rawUrl.startsWith("https://")) {
+    return rawUrl;
+  }
+  return fallback;
+}
+
 export function sanitizeSiteConfig(
   raw: Partial<SiteConfig> | null | undefined,
   fallback: SiteConfig = DEFAULT_SITE_CONFIG
@@ -954,6 +964,10 @@ export function sanitizeSiteConfig(
       raw.regionShippingNote,
       base.regionShippingNote,
       160
+    ),
+    googleReviewUrl: cleanHttpsUrl(
+      raw.googleReviewUrl,
+      base.googleReviewUrl || ""
     ),
   };
 }

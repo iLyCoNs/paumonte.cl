@@ -18,11 +18,13 @@ import {
   RefreshCw,
   Search,
   ShoppingBag,
+  Sparkles,
+  Star,
   Trash2,
   TrendingUp,
   User,
 } from "lucide-react";
-import { formatCLP } from "@/data/catalog";
+import { BRAND_CONFIG, formatCLP } from "@/data/catalog";
 import { useCatalog } from "@/context/CatalogContext";
 import {
   ORDER_FULFILLMENT_META,
@@ -80,7 +82,7 @@ export function OrdersPanel({
   onShowToast,
   onOrderStockChanged,
 }: OrdersPanelProps) {
-  const { products, fragrances, finishes } = useCatalog();
+  const { products, fragrances, finishes, siteConfig } = useCatalog();
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [materials, setMaterials] = useState<WorkshopMaterial[]>([]);
   const [loading, setLoading] = useState(true);
@@ -1114,17 +1116,56 @@ export function OrdersPanel({
                           </div>
                         )}
                         {waDigits.length >= 8 && (
-                          <a
-                            href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
-                              `¡Hola ${order.customer.name}! Te escribimos desde Paumonté sobre tu pedido ${order.externalReference} ✨`
-                            )}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#2D3510] text-[#FCFCE4] px-3 py-1.5 text-[11px] font-medium hover:bg-[#3D3A13]"
-                          >
-                            <MessageCircle className="w-3 h-3 text-[#E1BFA6]" />
-                            Escribir por WhatsApp
-                          </a>
+                          <div className="pt-2 flex flex-wrap gap-1.5">
+                            <a
+                              href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
+                                `¡Hola ${order.customer.name}! Te escribimos desde Paumonté sobre tu pedido ${order.externalReference} ✨`
+                              )}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-full bg-[#2D3510] text-[#FCFCE4] px-3 py-1.5 text-[11px] font-medium hover:bg-[#3D3A13]"
+                            >
+                              <MessageCircle className="w-3 h-3 text-[#E1BFA6]" />
+                              WhatsApp
+                            </a>
+
+                            {isDelivered && (
+                              <>
+                                <a
+                                  href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
+                                    siteConfig.googleReviewUrl
+                                      ? `¡Hola ${order.customer.name}! Esperamos que estés disfrutando tus aromas Paumonté (pedido ${order.externalReference}) 🌿✨ ¿Nos ayudarías muchísimo dejando tu reseña con estrellas aquí? ${siteConfig.googleReviewUrl} ¡Muchas gracias por apoyar este emprendimiento del sur!`
+                                      : `¡Hola ${order.customer.name}! Esperamos que estés disfrutando tus aromas Paumonté (pedido ${order.externalReference}) 🌿✨ ¿Qué aroma te gustó más? Si quieres etiquetarnos o contarnos qué tal te pareció en ${BRAND_CONFIG.instagramHandle}, ¡nos ayudas un montón!`
+                                  )}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title={
+                                    siteConfig.googleReviewUrl
+                                      ? "Enviar enlace directo de reseña Google Maps"
+                                      : "Configura tu link de Google Maps en Portada y Precios para incluirlo aquí"
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-full bg-[#F2E6CD] border border-[#9E7B42]/40 text-[#2D3510] px-3 py-1.5 text-[11px] font-semibold hover:bg-[#E1BFA6]"
+                                >
+                                  <Star className="w-3 h-3 text-[#C16F23]" />
+                                  Pedir Reseña
+                                </a>
+
+                                <a
+                                  href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
+                                    `¡Hola ${order.customer.name}! Aquí Paumonté ✨ Queríamos contarte que ya tenemos stock renovado y sigue activa nuestra promo 2 Pouches 100 g × ${formatCLP(
+                                      siteConfig.duoPromoPrice
+                                    )} para renovar tus aromas: https://www.paumonte.cl/#duo-promo 🌿`
+                                  )}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded-full bg-[#485C34]/15 border border-[#485C34]/35 text-[#1F350B] px-3 py-1.5 text-[11px] font-semibold hover:bg-[#485C34]/25"
+                                >
+                                  <Sparkles className="w-3 h-3 text-[#485C34]" />
+                                  Recompra 2×{formatCLP(siteConfig.duoPromoPrice)}
+                                </a>
+                              </>
+                            )}
+                          </div>
                         )}
                       </div>
 

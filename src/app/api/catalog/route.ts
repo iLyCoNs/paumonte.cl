@@ -185,7 +185,9 @@ export async function PUT(req: NextRequest) {
 
     const result = await saveCatalogState(nextState);
     revalidatePath("/");
+    revalidatePath("/guias");
     revalidatePath("/sitemap.xml");
+    revalidatePath("/merchant-feed.xml");
     revalidatePath("/llms.txt");
     revalidatePath("/llms-full.txt");
     for (const product of result.state.products) {
@@ -223,7 +225,9 @@ export async function POST(req: NextRequest) {
       updatedAt: new Date().toISOString(),
     });
     revalidatePath("/");
+    revalidatePath("/guias");
     revalidatePath("/sitemap.xml");
+    revalidatePath("/merchant-feed.xml");
     revalidatePath("/llms.txt");
     revalidatePath("/llms-full.txt");
     for (const product of result.state.products) {

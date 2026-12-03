@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { BRAND_CONFIG, formatCLP, isProductPurchasable } from "@/data/catalog";
+import { SEO_GUIDES } from "@/data/guides";
 import { buildStoreFaqs } from "@/data/faq";
 import { applyDiscountedPrice } from "@/lib/campaigns";
 import { getCatalogState } from "@/lib/catalogStore";
@@ -104,6 +105,12 @@ export async function GET() {
     "",
     "## 7. Preguntas Frecuentes (FAQ)",
     ...buildStoreFaqs(siteConfig).map((q) => `### ${q.question}\n${q.answer}`),
+    "",
+    "## 8. Guías prácticas y de regalos en Chile (/guias)",
+    ...SEO_GUIDES.map(
+      (g) =>
+        `### ${g.title}\n- URL: ${absoluteUrl(`/guias/${g.slug}`)}\n- Resumen: ${g.quickAnswer}`
+    ),
     "",
   ];
 

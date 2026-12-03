@@ -31,6 +31,7 @@ export function Navbar() {
       : []),
     { href: "/#aromas", label: "Aromas" },
     { href: "/#como-usar", label: "Cómo Usar" },
+    { href: "/guias", label: "Guías" },
     { href: "/#ubicacion", label: "Puerto Montt" },
   ];
 
@@ -92,7 +93,7 @@ export function Navbar() {
           </div>
 
           <nav
-            className="hidden md:flex items-center gap-6 lg:gap-7"
+            className="hidden md:flex items-center gap-5 lg:gap-6"
             aria-label="Navegación principal"
           >
             {navLinks.map((link) => (

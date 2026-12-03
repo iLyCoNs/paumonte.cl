@@ -984,6 +984,29 @@ export function CampaignEditorPanel({
               className="w-full rounded-xl border border-[#2D3510]/15 bg-[#FAF6EF] px-3 py-2 text-sm text-[#2D3510]"
             />
           </div>
+
+          <div className="sm:col-span-2 pt-2 border-t border-[#2D3510]/10">
+            <label className="block text-xs font-medium text-[#5E5247] mb-1">
+              Link directo de Reseñas Google Maps (Area de Servicio Alerce / Puerto Montt)
+            </label>
+            <input
+              type="url"
+              value={draft.googleReviewUrl || ""}
+              onChange={(e) =>
+                setDraft((prev) => ({
+                  ...prev,
+                  googleReviewUrl: e.target.value,
+                }))
+              }
+              placeholder="https://g.page/r/tu-codigo/review"
+              className="w-full rounded-xl border border-[#2D3510]/15 bg-[#FAF6EF] px-3 py-2 text-sm text-[#2D3510]"
+            />
+            <p className="text-[11px] text-[#6F6255] mt-1">
+              Al pegarlo aquí y publicar, el botón <strong>Pedir Reseña</strong>{" "}
+              en <em>Pedidos → Entregados</em> enviará este enlace directo por
+              WhatsApp para sumar estrellas en Google.
+            </p>
+          </div>
         </div>
       </section>
     </form>

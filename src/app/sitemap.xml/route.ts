@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
+import { SEO_GUIDES } from "@/data/guides";
 import { getCatalogState } from "@/lib/catalogStore";
 import { CANONICAL_ORIGIN, CATEGORY_SEO, absoluteUrl } from "@/lib/seo";
 
@@ -122,6 +123,43 @@ export async function GET() {
       changefreq: "weekly",
       priority: "0.9",
       images: productImages,
+    });
+  }
+
+  // 4. Guides index and SEO/GEO editorial pages
+  const guidesIndexImgs: SitemapImageEntry[] = [];
+  const heroLoc = resolveVerifiedPublicImage("/images/hero-ritual.jpg");
+  if (heroLoc) {
+    guidesIndexImgs.push({
+      loc: heroLoc,
+      title: "Guías de Wax Melts, Regalos y Aromas en Chile | Paumonté",
+      caption: "Guías prácticas sobre wax melts 100% cera vegetal y regalos en Chile",
+    });
+  }
+  entries.push({
+    loc: absoluteUrl("/guias"),
+    lastmod,
+    changefreq: "weekly",
+    priority: "0.85",
+    images: guidesIndexImgs,
+  });
+
+  for (const guide of SEO_GUIDES) {
+    const guideImgs: SitemapImageEntry[] = [];
+    const coverLoc = resolveVerifiedPublicImage(guide.coverImage);
+    if (coverLoc) {
+      guideImgs.push({
+        loc: coverLoc,
+        title: guide.metaTitle,
+        caption: guide.coverImageAlt,
+      });
+    }
+    entries.push({
+      loc: absoluteUrl(`/guias/${guide.slug}`),
+      lastmod: guide.updatedAt || lastmod,
+      changefreq: "weekly",
+      priority: "0.8",
+      images: guideImgs,
     });
   }
 

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { BRAND_CONFIG, formatCLP, isProductPurchasable } from "@/data/catalog";
+import { SEO_GUIDES } from "@/data/guides";
 import { applyDiscountedPrice } from "@/lib/campaigns";
 import { getCatalogState } from "@/lib/catalogStore";
 import { CANONICAL_ORIGIN, CATEGORY_SEO, absoluteUrl } from "@/lib/seo";
@@ -71,8 +72,15 @@ export async function GET() {
       (f) => `- **${f.name}** (${f.family}): ${f.notes.join(", ")}. ${f.mood}`
     ),
     "",
-    "## Contacto oficial",
+    "## Guías de compra, uso y regalos en Chile",
+    `- [Índice de Guías Paumonté](${absoluteUrl("/guias")}): guías sobre wax melts, uso de quemadores y regalos en Chile.`,
+    ...SEO_GUIDES.map(
+      (g) => `- [${g.title}](${absoluteUrl(`/guias/${g.slug}`)}): ${g.quickAnswer}`
+    ),
+    "",
+    "## Feeds y Contacto oficial",
     `- Tienda web: ${CANONICAL_ORIGIN}/`,
+    `- Feed catálogo XML (Google Merchant): ${CANONICAL_ORIGIN}/merchant-feed.xml`,
     `- WhatsApp directo: https://wa.me/${BRAND_CONFIG.whatsappNumber}`,
     `- Instagram oficial: ${BRAND_CONFIG.instagramUrl}`,
     "",

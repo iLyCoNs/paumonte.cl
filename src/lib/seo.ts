@@ -107,6 +107,11 @@ export function getSchemaAvailability(product: Product): string {
 export function buildOrganizationSchema(
   siteConfig: SiteConfig = DEFAULT_SITE_CONFIG
 ) {
+  const sameAs = [
+    BRAND_CONFIG.instagramUrl,
+    ...(siteConfig.googleReviewUrl ? [siteConfig.googleReviewUrl] : []),
+  ];
+
   return {
     "@type": "Store",
     "@id": `${CANONICAL_ORIGIN}/#organization`,
@@ -119,7 +124,7 @@ export function buildOrganizationSchema(
     },
     image: `${CANONICAL_ORIGIN}/images/hero-ritual.jpg`,
     description:
-      "Perfumería artesanal para el hogar en Alerce, Puerto Montt, Chile. Wax melts 100% cera vegetal, Discovery Sets, kits de inicio y quemadores cerámicos.",
+      "Perfumería artesanal para el hogar elaborada en Alerce, Puerto Montt, Chile. Wax melts 100% cera vegetal, Discovery Sets, kits de inicio y quemadores cerámicos con retiro coordinado en Puerto Montt y envíos a todo Chile.",
     telephone: "+56962461811",
     priceRange: "$3.490 - $9.990 CLP",
     currenciesAccepted: "CLP",
@@ -127,16 +132,20 @@ export function buildOrganizationSchema(
       "Mercado Pago, Tarjeta de Débito, Tarjeta de Crédito, Transferencia Bancaria, Efectivo",
     address: {
       "@type": "PostalAddress",
-      streetAddress: siteConfig.pickupLocation || BRAND_CONFIG.pickupLocation,
+      streetAddress: "Alerce",
       addressLocality: "Puerto Montt",
       addressRegion: "Los Lagos",
       addressCountry: "CL",
     },
-    areaServed: {
-      "@type": "Country",
-      name: "Chile",
-    },
-    sameAs: [BRAND_CONFIG.instagramUrl],
+    areaServed: [
+      { "@type": "City", name: "Puerto Montt" },
+      { "@type": "Place", name: "Alerce" },
+      { "@type": "City", name: "Puerto Varas" },
+      { "@type": "City", name: "Llanquihue" },
+      { "@type": "AdministrativeArea", name: "Región de Los Lagos" },
+      { "@type": "Country", name: "Chile" },
+    ],
+    sameAs,
   };
 }
 
