@@ -33,6 +33,7 @@ import { SeasonalEffects } from "@/components/SeasonalEffects";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { ToastNotification } from "@/components/ToastNotification";
+import { AromaFinderCalculator } from "@/components/AromaFinderCalculator";
 import { JsonLd } from "@/components/JsonLd";
 
 export const dynamic = "force-dynamic";
@@ -331,6 +332,11 @@ export default async function GuideDetailPage({
               </section>
             ))}
           </article>
+
+          {(guide.slug === "cuanto-dura-un-wax-melt" ||
+            guide.slug === "guia-familias-olfativas-hogar") && (
+            <AromaFinderCalculator showGuideLink={false} />
+          )}
 
           {/* Live Recommended Products */}
           {recommendedProducts.length > 0 && (

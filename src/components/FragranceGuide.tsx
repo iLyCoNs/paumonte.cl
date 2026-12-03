@@ -5,6 +5,7 @@ import { Plus, Sparkles } from "lucide-react";
 import { type ScentFamily, formatCLP, isProductPurchasable } from "@/data/catalog";
 import { useCart } from "@/context/CartContext";
 import { useCatalog } from "@/context/CatalogContext";
+import { AromaFinderCalculator } from "./AromaFinderCalculator";
 
 const FAMILY_FILTERS: Array<"Todos" | ScentFamily> = [
   "Todos",
@@ -147,6 +148,8 @@ export function FragranceGuide() {
           </div>
         ))}
       </div>
+
+      <AromaFinderCalculator />
     </section>
   );
 }

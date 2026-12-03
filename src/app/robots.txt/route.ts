@@ -33,10 +33,12 @@ export async function GET() {
     [
       `User-agent: ${ua}`,
       "Allow: /",
+      "Allow: /guias",
       "Allow: /_next/static/",
       "Allow: /images/",
       "Allow: /llms.txt",
       "Allow: /llms-full.txt",
+      "Allow: /merchant-feed.xml",
       ...DISALLOWED_PATHS.map((p) => `Disallow: ${p}`),
       "",
     ].join("\n")
@@ -46,6 +48,7 @@ export async function GET() {
     "# Paumonté — Directivas de rastreo para buscadores y motores de IA",
     `# Guía GEO / LLM: ${CANONICAL_ORIGIN}/llms.txt`,
     `# Catálogo extendido IA: ${CANONICAL_ORIGIN}/llms-full.txt`,
+    `# Feed XML Google Merchant: ${CANONICAL_ORIGIN}/merchant-feed.xml`,
     "",
     ...blocks,
     `Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`,

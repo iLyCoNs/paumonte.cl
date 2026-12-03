@@ -5,9 +5,11 @@ import {
   CalendarClock,
   Check,
   Film,
+  Globe,
   Loader2,
   MapPin,
   Megaphone,
+  Radio,
   Save,
   Sparkles,
   Tag,
@@ -53,6 +55,8 @@ export function CampaignEditorPanel({
   const [priceDrafts, setPriceDrafts] = useState<
     Record<string, { price: string; compareAtPrice: string }>
   >({});
+  const [indexNowLoading, setIndexNowLoading] = useState(false);
+  const [indexNowFeedback, setIndexNowFeedback] = useState<string | null>(null);
 
   useEffect(() => {
     setDraft(siteConfig || DEFAULT_SITE_CONFIG);
@@ -131,6 +135,25 @@ export function CampaignEditorPanel({
       updatedProducts,
       "Portada, campañas y todos los precios actualizados en la tienda"
     );
+  };
+
+  const handleTriggerIndexNow = async () => {
+    setIndexNowLoading(true);
+    setIndexNowFeedback(null);
+    try {
+      const res = await fetch("/api/seo/indexnow", { method: "POST" });
+      const data = (await res.json()) as { message?: string };
+      setIndexNowFeedback(
+        data.message ||
+          (res.ok
+            ? "URLs enviadas a IndexNow."
+            : "No se pudo notificar a IndexNow.")
+      );
+    } catch {
+      setIndexNowFeedback("Error de red al notificar IndexNow.");
+    } finally {
+      setIndexNowLoading(false);
+    }
   };
 
   const presetList = Object.values(CAMPAIGN_PRESETS);
@@ -1007,6 +1030,88 @@ export function CampaignEditorPanel({
               WhatsApp para sumar estrellas en Google.
             </p>
           </div>
+        </div>
+      </section>
+
+      {/* 6. SEO, Shopping Feed & IndexNow Radar */}
+      <section className="bg-white rounded-3xl border border-[#2D3510]/12 p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 className="font-serif text-xl font-semibold text-[#2D3510] flex items-center gap-2">
+              <Globe className="w-5 h-5 text-[#9E7B42]" />
+              Radar SEO, Google Shopping e IndexNow (Buscadores e IA)
+            </h3>
+            <p className="text-xs text-[#5E5247] mt-0.5">
+              Rutas vivas conectadas a Google, Bing, ChatGPT Search y Merchant Center.
+              Al guardar cambios arriba, IndexNow se notifica automáticamente.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleTriggerIndexNow}
+            disabled={indexNowLoading}
+            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full bg-[#2D3510] hover:bg-[#3D3A13] text-[#FCFCE4] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
+          >
+            {indexNowLoading ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                Notificando...
+              </>
+            ) : (
+              <>
+                <Radio className="w-3.5 h-3.5 text-[#E1BFA6]" />
+                Notificar ahora a IndexNow
+              </>
+            )}
+          </button>
+        </div>
+
+        {indexNowFeedback && (
+          <div className="rounded-xl bg-[#485C34]/12 border border-[#485C34]/25 px-3.5 py-2 text-xs font-medium text-[#1F350B]">
+            {indexNowFeedback}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+          {[
+            {
+              label: "Sitemap XML (Google & Bing)",
+              url: "https://www.paumonte.cl/sitemap.xml",
+            },
+            {
+              label: "Feed Productos (Google Merchant)",
+              url: "https://www.paumonte.cl/merchant-feed.xml",
+            },
+            {
+              label: "Guías SEO & Conversión",
+              url: "https://www.paumonte.cl/guias",
+            },
+            {
+              label: "Resumen IAs (llms.txt)",
+              url: "https://www.paumonte.cl/llms.txt",
+            },
+            {
+              label: "Catálogo Completo IAs",
+              url: "https://www.paumonte.cl/llms-full.txt",
+            },
+            {
+              label: "Verificación IndexNow",
+              url: "https://www.paumonte.cl/paumonte2026indexnow8a4c9e1b.txt",
+            },
+          ].map((endpoint) => (
+            <div
+              key={endpoint.url}
+              className="rounded-xl bg-[#FAF6EF] border border-[#2D3510]/10 p-3 space-y-1"
+            >
+              <div className="font-semibold text-[#2D3510]">
+                {endpoint.label}
+              </div>
+              <div className="font-mono text-[11px] text-[#5E5247] break-all">
+                {endpoint.url}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
     </form>

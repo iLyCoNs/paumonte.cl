@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { sanitizeSiteConfig } from "@/lib/campaigns";
 import { getCatalogState, saveCatalogState } from "@/lib/catalogStore";
+import { collectAllPublicUrls, submitIndexNowUrls } from "@/lib/indexnow";
 import {
   DEFAULT_CATALOG_STATE,
   DEFAULT_SITE_CONFIG,
@@ -193,6 +194,9 @@ export async function PUT(req: NextRequest) {
     for (const product of result.state.products) {
       revalidatePath(`/producto/${product.slug}`);
     }
+    await submitIndexNowUrls(collectAllPublicUrls(result.state)).catch(
+      () => undefined
+    );
     return NextResponse.json(result);
   } catch (err) {
     return NextResponse.json(
@@ -233,6 +237,9 @@ export async function POST(req: NextRequest) {
     for (const product of result.state.products) {
       revalidatePath(`/producto/${product.slug}`);
     }
+    await submitIndexNowUrls(collectAllPublicUrls(result.state)).catch(
+      () => undefined
+    );
     return NextResponse.json(result);
   }
 

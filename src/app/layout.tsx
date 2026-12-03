@@ -41,7 +41,17 @@ export const metadata: Metadata = {
           url: `${CANONICAL_ORIGIN}/llms.txt`,
         },
       ],
+      "application/rss+xml": [
+        {
+          title: "Feed de productos Paumonté (Google Merchant XML)",
+          url: `${CANONICAL_ORIGIN}/merchant-feed.xml`,
+        },
+      ],
     },
+  },
+  other: {
+    "geo.region": "CL-LL",
+    "geo.placename": "Alerce, Puerto Montt",
   },
   openGraph: {
     title: "Paumonté | Wax Melts Artesanales y Perfumería para el Hogar",
