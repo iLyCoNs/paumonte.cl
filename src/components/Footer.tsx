@@ -8,6 +8,7 @@ import { CATEGORY_SEO } from "@/lib/seo";
 import { useCatalog } from "@/context/CatalogContext";
 import { BrandMark } from "./BrandMark";
 import { InstagramIcon } from "./InstagramIcon";
+import { PaymentMethodsStrip } from "./PaymentMethodsStrip";
 
 export function Footer() {
   const { siteConfig } = useCatalog();
@@ -109,6 +110,12 @@ export function Footer() {
               <span>{BRAND_CONFIG.instagramHandle}</span>
             </a>
           </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+        <div className="rounded-2xl bg-white/6 border border-[#E1BFA6]/15 px-4 sm:px-5 py-3.5">
+          <PaymentMethodsStrip variant="dark" />
         </div>
       </div>
 

@@ -17,6 +17,7 @@ import { RitualGuide } from "@/components/RitualGuide";
 import { FaqSection } from "@/components/FaqSection";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
+import { PaymentMethodsStrip } from "@/components/PaymentMethodsStrip";
 import { ToastNotification } from "@/components/ToastNotification";
 import { JsonLd } from "@/components/JsonLd";
 
@@ -276,6 +277,9 @@ export default async function HomePage() {
 
         {/* Full Interactive Catalog */}
         <CatalogSection />
+
+        {/* Trusted Payment Methods Strip */}
+        <PaymentMethodsStrip variant="banner" />
 
         {/* Dynamic Duo Promo Section */}
         <BundleBuilder />

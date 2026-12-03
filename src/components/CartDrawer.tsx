@@ -23,6 +23,7 @@ import { useCart } from "@/context/CartContext";
 import { BRAND_CONFIG, assetPath, formatCLP } from "@/data/catalog";
 import { useCatalog } from "@/context/CatalogContext";
 import { SCHEDULE_OPTIONS } from "@/lib/orderTypes";
+import { PaymentMethodsStrip } from "./PaymentMethodsStrip";
 
 type DeliveryOption = "retiro" | "puerto-montt" | "regiones";
 type PaymentOption = "transferencia" | "efectivo";
@@ -807,10 +808,12 @@ export function CartDrawer() {
               ) : (
                 <>
                   <CreditCard className="w-4 h-4" />
-                  Pagar online con Mercado Pago
+                  Pagar online (Visa, Mastercard, Débito)
                 </>
               )}
             </button>
+
+            <PaymentMethodsStrip variant="compact" className="py-1" />
 
             <button
               type="button"

@@ -31,6 +31,7 @@ import { formatProductBadge, formatProductHighlight } from "@/lib/campaigns";
 import { useCart } from "@/context/CartContext";
 import { useCatalog } from "@/context/CatalogContext";
 import { CategoryPageClient } from "./CategoryPageClient";
+import { PaymentMethodsStrip } from "./PaymentMethodsStrip";
 
 interface ProductDetailClientProps {
   product: Product;
@@ -377,7 +378,7 @@ export function ProductDetailClient({
                 ) : (
                   <>
                     <ShoppingBag className="w-4 h-4 text-[#E1BFA6]" />
-                    Agregar al carrito ({formatCLP(product.price * quantity)})
+                    Agregar al carrito ({formatCLP(effectivePrice * quantity)})
                   </>
                 )}
               </button>
@@ -449,12 +450,13 @@ export function ProductDetailClient({
           <div className="space-y-4 text-sm text-[#3D251E]">
             <div className="flex items-start gap-3">
               <CreditCard className="w-5 h-5 text-[#2D3510] shrink-0 mt-0.5" />
-              <div>
+              <div className="space-y-2">
                 <div className="font-semibold text-[#2D3510]">Pago online seguro</div>
                 <p className="text-xs text-[#5E5247] mt-0.5">
-                  Paga con Mercado Pago (tarjetas de débito, crédito y Redcompra en CLP) o
+                  Paga con Mercado Pago (Visa, Mastercard, Amex, Débito y CuentaRUT en CLP) o
                   coordina transferencia/efectivo por WhatsApp ({BRAND_CONFIG.whatsappDisplay}).
                 </p>
+                <PaymentMethodsStrip variant="compact" align="start" className="pt-1" />
               </div>
             </div>
 
