@@ -31,6 +31,7 @@ import {
   getExactCampaignEndIso,
   toChileDatetimeLocalValue,
 } from "@/lib/campaigns";
+import { HeroAppearanceStudio } from "./HeroAppearanceStudio";
 
 interface CampaignEditorPanelProps {
   siteConfig: SiteConfig;
@@ -646,6 +647,9 @@ export function CampaignEditorPanel({
             />
           </div>
         </div>
+
+        {/* Dynamic Portada Studio: Photo Carousel / Removal / Layout / Colors / Visibility */}
+        <HeroAppearanceStudio draft={draft} setDraft={setDraft} />
 
         {/* Video de Fondo de Portada */}
         <div className="pt-4 border-t border-[#2D3510]/10 space-y-3">

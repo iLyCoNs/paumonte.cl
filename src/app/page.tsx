@@ -1,13 +1,14 @@
 import React from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ArrowDownRight, Flame, Gift, Leaf, MapPin, Sparkles } from "lucide-react";
-import { DEFAULT_SITE_CONFIG, assetPath, formatCLP } from "@/data/catalog";
-import { getCampaignPreset } from "@/lib/campaigns";
+import { DEFAULT_SITE_CONFIG, formatCLP } from "@/data/catalog";
+import { resolveHeroVisuals } from "@/lib/campaigns";
 import { getCatalogState } from "@/lib/catalogStore";
 import { CANONICAL_ORIGIN, buildHomeGraphSchema } from "@/lib/seo";
 import { Navbar } from "@/components/Navbar";
-import { BrandMark } from "@/components/BrandMark";
 import { HeroVideoBackground } from "@/components/HeroVideoBackground";
+import { HeroShowcaseFrame } from "@/components/HeroShowcaseFrame";
 import { SeasonalEffects } from "@/components/SeasonalEffects";
 import { CountdownBadge } from "@/components/CountdownBadge";
 import { CatalogSection } from "@/components/CatalogSection";
@@ -66,9 +67,21 @@ export const metadata: Metadata = {
 export default async function HomePage() {
   const catalog = await getCatalogState();
   const siteConfig = catalog.siteConfig ?? DEFAULT_SITE_CONFIG;
-  const preset = getCampaignPreset(siteConfig.activeCampaignId);
-  const visuals = preset.visuals;
+  const visuals = resolveHeroVisuals(siteConfig);
   const homeSchema = buildHomeGraphSchema(catalog);
+
+  const isHiddenPhoto = siteConfig.heroShowcaseMode === "hidden";
+  const isCentered = siteConfig.heroTextAlign === "center";
+  const isMediaFirst = siteConfig.heroLayoutOrder === "media_first" && !isHiddenPhoto;
+  const paddingClass =
+    siteConfig.heroPaddingY === "compact"
+      ? "py-10 sm:py-12 lg:py-14"
+      : siteConfig.heroPaddingY === "spacious"
+        ? "py-20 sm:py-28 lg:py-32"
+        : "py-14 sm:py-20 lg:py-24";
+
+  const primaryHref = siteConfig.heroPrimaryBtnTarget || "#catalogo";
+  const primaryIsRoute = primaryHref.startsWith("/");
 
   return (
     <>
@@ -96,33 +109,60 @@ export default async function HomePage() {
             isDarkHero={visuals.isDarkHero}
           />
 
+          {siteConfig.heroBgBlurGlow !== false && (
+            <div
+              className="absolute -top-32 -right-32 z-[1] w-[520px] h-[520px] rounded-full bg-[#E1BFA6]/12 blur-3xl pointer-events-none"
+              aria-hidden="true"
+            />
+          )}
+
           <div
-            className="absolute -top-32 -right-32 z-[1] w-[520px] h-[520px] rounded-full bg-[#E1BFA6]/12 blur-3xl pointer-events-none"
-            aria-hidden="true"
-          />
-
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <div className="flex flex-wrap items-center gap-2.5">
+            className={`relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${paddingClass} ${
+              isHiddenPhoto
+                ? "flex flex-col"
+                : "grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"
+            }`}
+          >
+            <div
+              className={`space-y-6 ${
+                isHiddenPhoto
+                  ? isCentered
+                    ? "max-w-3xl mx-auto text-center items-center flex flex-col"
+                    : "max-w-3xl"
+                  : isMediaFirst
+                    ? `lg:col-span-7 lg:order-2 ${isCentered ? "text-center flex flex-col items-center" : ""}`
+                    : `lg:col-span-7 ${isCentered ? "text-center flex flex-col items-center" : ""}`
+              }`}
+            >
+              {(siteConfig.heroEyebrowVisible !== false ||
+                siteConfig.globalDiscountPercent > 0) && (
                 <div
-                  style={{
-                    backgroundColor: visuals.heroEyebrowBgCss,
-                    color: visuals.heroEyebrowTextHex,
-                    borderColor: visuals.heroEyebrowBorderHex,
-                  }}
-                  className="inline-flex items-center gap-2 rounded-full backdrop-blur-xs border px-4 py-1.5 text-xs tracking-[0.16em] uppercase"
+                  className={`flex flex-wrap items-center gap-2.5 ${
+                    isCentered ? "justify-center" : ""
+                  }`}
                 >
-                  <Leaf className="w-3.5 h-3.5 shrink-0" />
-                  {siteConfig.heroEyebrow}
-                </div>
+                  {siteConfig.heroEyebrowVisible !== false && (
+                    <div
+                      style={{
+                        backgroundColor: visuals.heroEyebrowBgCss,
+                        color: visuals.heroEyebrowTextHex,
+                        borderColor: visuals.heroEyebrowBorderHex,
+                      }}
+                      className="inline-flex items-center gap-2 rounded-full backdrop-blur-xs border px-4 py-1.5 text-xs tracking-[0.16em] uppercase"
+                    >
+                      <Leaf className="w-3.5 h-3.5 shrink-0" />
+                      {siteConfig.heroEyebrow}
+                    </div>
+                  )}
 
-                {siteConfig.globalDiscountPercent > 0 && (
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#E1725D] text-white px-3.5 py-1.5 text-xs font-bold tracking-wide shadow-sm">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    -{siteConfig.globalDiscountPercent}% DCTO EN TIENDA
-                  </div>
-                )}
-              </div>
+                  {siteConfig.globalDiscountPercent > 0 && (
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-[#E1725D] text-white px-3.5 py-1.5 text-xs font-bold tracking-wide shadow-sm">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      -{siteConfig.globalDiscountPercent}% DCTO EN TIENDA
+                    </div>
+                  )}
+                </div>
+              )}
 
               {siteConfig.countdownEnabled && siteConfig.countdownEndsAt && (
                 <CountdownBadge
@@ -149,91 +189,107 @@ export default async function HomePage() {
 
               <p
                 style={{ color: visuals.heroSubtitleHex }}
-                className="text-base sm:text-lg max-w-xl leading-relaxed"
+                className={`text-base sm:text-lg leading-relaxed ${
+                  isCentered ? "max-w-2xl mx-auto" : "max-w-xl"
+                }`}
               >
                 {siteConfig.heroSubtitle}
               </p>
 
-              <p
-                style={{ color: visuals.heroTrustHex }}
-                className="font-serif italic text-lg sm:text-xl"
-              >
-                {siteConfig.heroPillars.filter(Boolean).join(" · ")}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                <a
-                  href="#catalogo"
-                  style={{
-                    backgroundColor: visuals.heroPrimaryBtnBgHex,
-                    color: visuals.heroPrimaryBtnTextHex,
-                  }}
-                  className="inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold transition-opacity hover:opacity-90 shadow-lg"
+              {siteConfig.heroPillarsVisible !== false && (
+                <p
+                  style={{ color: visuals.heroTrustHex }}
+                  className="font-serif italic text-lg sm:text-xl"
                 >
-                  {siteConfig.heroPrimaryCta}
-                  <ArrowDownRight className="w-4 h-4" />
-                </a>
+                  {siteConfig.heroPillars.filter(Boolean).join(" · ")}
+                </p>
+              )}
 
-                {siteConfig.duoPromoEnabled && siteConfig.heroSecondaryCta && (
-                  <a
-                    href="#duo-promo"
+              <div
+                className={`flex flex-wrap items-center gap-3.5 pt-2 ${
+                  isCentered ? "justify-center" : ""
+                }`}
+              >
+                {primaryIsRoute ? (
+                  <Link
+                    href={primaryHref}
                     style={{
-                      backgroundColor: visuals.heroSecondaryBtnBgCss,
-                      borderColor: visuals.heroSecondaryBtnBorderHex,
-                      color: visuals.heroSecondaryBtnTextHex,
+                      backgroundColor: visuals.heroPrimaryBtnBgHex,
+                      color: visuals.heroPrimaryBtnTextHex,
                     }}
-                    className="inline-flex items-center gap-2 rounded-full backdrop-blur-xs border px-6 py-3.5 text-sm font-medium transition-opacity hover:opacity-85"
+                    className="inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold transition-opacity hover:opacity-90 shadow-lg"
                   >
-                    <Sparkles className="w-4 h-4 text-[#E29242]" />
-                    {siteConfig.heroSecondaryCta.includes("$")
-                      ? siteConfig.heroSecondaryCta
-                      : `${siteConfig.heroSecondaryCta} (${formatCLP(
-                          siteConfig.duoPromoPrice
-                        )})`}
+                    {siteConfig.heroPrimaryCta}
+                    <ArrowDownRight className="w-4 h-4" />
+                  </Link>
+                ) : (
+                  <a
+                    href={primaryHref}
+                    style={{
+                      backgroundColor: visuals.heroPrimaryBtnBgHex,
+                      color: visuals.heroPrimaryBtnTextHex,
+                    }}
+                    className="inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold transition-opacity hover:opacity-90 shadow-lg"
+                  >
+                    {siteConfig.heroPrimaryCta}
+                    <ArrowDownRight className="w-4 h-4" />
                   </a>
                 )}
+
+                {siteConfig.heroSecondaryBtnVisible !== false &&
+                  siteConfig.duoPromoEnabled &&
+                  siteConfig.heroSecondaryCta && (
+                    <a
+                      href="#duo-promo"
+                      style={{
+                        backgroundColor: visuals.heroSecondaryBtnBgCss,
+                        borderColor: visuals.heroSecondaryBtnBorderHex,
+                        color: visuals.heroSecondaryBtnTextHex,
+                      }}
+                      className="inline-flex items-center gap-2 rounded-full backdrop-blur-xs border px-6 py-3.5 text-sm font-medium transition-opacity hover:opacity-85"
+                    >
+                      <Sparkles className="w-4 h-4 text-[#E29242]" />
+                      {siteConfig.heroSecondaryCta.includes("$")
+                        ? siteConfig.heroSecondaryCta
+                        : `${siteConfig.heroSecondaryCta} (${formatCLP(
+                            siteConfig.duoPromoPrice
+                          )})`}
+                    </a>
+                  )}
               </div>
             </div>
 
-            {/* Editorial Portrait Showcase Frame */}
-            <div className="lg:col-span-5 flex justify-center lg:justify-end">
-              <div className="relative w-full max-w-md">
-                <div
-                  style={{ borderColor: visuals.heroShowcaseBorderHex }}
-                  className="relative aspect-[4/5] rounded-3xl overflow-hidden border shadow-2xl bg-[#1D2309]"
-                >
-                  <img
-                    src={assetPath("/images/hero-ritual.jpg")}
-                    alt="Quemador cerámico turquesa artesanal Paumonté junto a caja regalo Discovery Set y flores secas"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#1D2309]/85 via-transparent to-transparent flex items-end p-6">
-                    <div className="space-y-1">
-                      {siteConfig.heroShowcaseBadge && (
-                        <div className="text-[11px] uppercase tracking-[0.2em] text-[#E1BFA6] font-semibold">
-                          {siteConfig.heroShowcaseBadge}
-                        </div>
-                      )}
-                      <p className="font-serif text-2xl text-[#FCFCE4]">
-                        {siteConfig.heroShowcaseTitle}
-                      </p>
-                      <p className="text-xs text-[#FCFCE4]/85">
-                        {siteConfig.heroShowcaseSubtitle}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="hidden sm:block absolute -top-5 -left-5 shadow-xl rounded-full">
-                  <BrandMark variant="seal" size="lg" />
-                </div>
+            {/* Editable / Rotating Editorial Showcase Frame */}
+            {!isHiddenPhoto && (
+              <div
+                className={`lg:col-span-5 flex justify-center ${
+                  isMediaFirst
+                    ? "lg:order-1 lg:justify-start"
+                    : "lg:justify-end"
+                }`}
+              >
+                <HeroShowcaseFrame
+                  mode={siteConfig.heroShowcaseMode}
+                  images={siteConfig.heroShowcaseImages}
+                  intervalSec={siteConfig.heroShowcaseIntervalSec}
+                  transition={siteConfig.heroShowcaseTransition}
+                  aspect={siteConfig.heroShowcaseAspect}
+                  shape={siteConfig.heroShowcaseShape}
+                  showOverlay={siteConfig.heroShowcaseShowOverlay !== false}
+                  showSeal={siteConfig.heroShowSeal !== false}
+                  borderColor={visuals.heroShowcaseBorderHex}
+                  badge={siteConfig.heroShowcaseBadge}
+                  title={siteConfig.heroShowcaseTitle}
+                  subtitle={siteConfig.heroShowcaseSubtitle}
+                />
               </div>
-            </div>
+            )}
           </div>
         </section>
 
-        {/* Brand Pillars Strip */}
-        <section className="bg-[#F2E6CD]/65 border-b border-[#2D3510]/10">
+        {/* Brand Pillars Strip (Configurable from /admin) */}
+        {siteConfig.heroShowPillarsStrip !== false && (
+          <section className="bg-[#F2E6CD]/65 border-b border-[#2D3510]/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-2 lg:grid-cols-4 gap-5">
             {[
               {
@@ -275,7 +331,8 @@ export default async function HomePage() {
               );
             })}
           </div>
-        </section>
+          </section>
+        )}
 
         {/* Full Interactive Catalog */}
         <CatalogSection />

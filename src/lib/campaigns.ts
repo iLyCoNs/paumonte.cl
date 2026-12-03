@@ -1,6 +1,13 @@
 import {
   CampaignPresetId,
   DEFAULT_SITE_CONFIG,
+  HeroLayoutOrder,
+  HeroPaddingSize,
+  HeroShowcaseAspect,
+  HeroShowcaseMode,
+  HeroShowcaseShape,
+  HeroShowcaseTransition,
+  HeroTextAlign,
   SeasonalEffect,
   SiteConfig,
   formatCLP,
@@ -46,6 +53,24 @@ export interface CampaignPreset {
     | "regionShippingNote"
     | "googleReviewUrl"
     | "countdownEndsAt"
+    | "heroEyebrowVisible"
+    | "heroPrimaryBtnTarget"
+    | "heroSecondaryBtnVisible"
+    | "heroPillarsVisible"
+    | "heroShowPillarsStrip"
+    | "heroShowcaseMode"
+    | "heroShowcaseImages"
+    | "heroShowcaseIntervalSec"
+    | "heroShowcaseTransition"
+    | "heroShowcaseAspect"
+    | "heroShowcaseShape"
+    | "heroShowcaseShowOverlay"
+    | "heroShowSeal"
+    | "heroTextAlign"
+    | "heroLayoutOrder"
+    | "heroPaddingY"
+    | "heroBgOverrideHex"
+    | "heroBgBlurGlow"
     | "heroVideoEnabled"
     | "heroVideoUrl"
     | "heroMobileVideoUrl"
@@ -814,6 +839,102 @@ function cleanHttpsUrl(value: unknown, fallback = ""): string {
   return fallback;
 }
 
+function cleanHexColor(value: unknown, fallback = ""): string {
+  if (typeof value !== "string") return fallback;
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(trimmed)) {
+    return trimmed.toUpperCase();
+  }
+  return fallback;
+}
+
+function cleanActionTarget(value: unknown, fallback = "#catalogo"): string {
+  if (typeof value !== "string") return fallback;
+  const trimmed = value.trim().slice(0, 140);
+  if (!trimmed) return fallback;
+  if (trimmed.startsWith("#") || trimmed.startsWith("/")) {
+    return trimmed;
+  }
+  return fallback;
+}
+
+function cleanShowcaseImageList(
+  value: unknown,
+  fallback: string[] = ["/images/hero-ritual.jpg"]
+): string[] {
+  if (!Array.isArray(value)) return [...fallback];
+  const out: string[] = [];
+  for (const item of value.slice(0, 8)) {
+    if (typeof item !== "string") continue;
+    const trimmed = item.trim();
+    if (!trimmed) continue;
+    if (trimmed.startsWith("data:image/") && trimmed.length <= 450_000) {
+      out.push(trimmed);
+    } else if (
+      (trimmed.startsWith("https://") || trimmed.startsWith("/")) &&
+      trimmed.length <= 500
+    ) {
+      out.push(trimmed);
+    }
+  }
+  return out;
+}
+
+export function isDarkHexColor(hex: string): boolean {
+  const clean = hex.replace("#", "").trim();
+  const full =
+    clean.length === 3
+      ? `${clean[0]}${clean[0]}${clean[1]}${clean[1]}${clean[2]}${clean[2]}`
+      : clean;
+  if (full.length !== 6) return true;
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return true;
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance < 0.56;
+}
+
+export function resolveHeroVisuals(
+  siteConfig: Pick<SiteConfig, "activeCampaignId" | "heroBgOverrideHex">
+): CampaignThemeVisuals {
+  const base = getCampaignPreset(siteConfig.activeCampaignId).visuals;
+  const overrideHex = cleanHexColor(siteConfig.heroBgOverrideHex, "");
+  if (!overrideHex) return base;
+
+  const isDark = isDarkHexColor(overrideHex);
+  return {
+    ...base,
+    heroBgHex: overrideHex,
+    heroBgCss: overrideHex,
+    isDarkHero: isDark,
+    heroEyebrowBgCss: isDark
+      ? "rgba(252, 252, 228, 0.12)"
+      : "rgba(45, 53, 16, 0.08)",
+    heroEyebrowTextHex: isDark ? "#E1BFA6" : "#2D3510",
+    heroEyebrowBorderHex: isDark
+      ? "rgba(225, 191, 166, 0.34)"
+      : "rgba(45, 53, 16, 0.25)",
+    heroTitleHex: isDark ? "#FCFCE4" : "#2D3510",
+    heroHighlightHex: isDark ? "#E1BFA6" : "#7A1D18",
+    heroSubtitleHex: isDark ? "rgba(252, 252, 228, 0.86)" : "#5E5247",
+    heroPrimaryBtnBgHex: isDark ? "#FCFCE4" : "#2D3510",
+    heroPrimaryBtnTextHex: isDark ? "#2D3510" : "#FCFCE4",
+    heroSecondaryBtnBgCss: isDark
+      ? "rgba(255, 255, 255, 0.1)"
+      : "rgba(45, 53, 16, 0.06)",
+    heroSecondaryBtnBorderHex: isDark
+      ? "rgba(225, 191, 166, 0.45)"
+      : "rgba(45, 53, 16, 0.32)",
+    heroSecondaryBtnTextHex: isDark ? "#FCFCE4" : "#2D3510",
+    heroTrustHex: isDark ? "#E1BFA6" : "#5E5247",
+    heroShowcaseBorderHex: isDark
+      ? "rgba(225, 191, 166, 0.35)"
+      : "rgba(45, 53, 16, 0.2)",
+  };
+}
+
 export function sanitizeSiteConfig(
   raw: Partial<SiteConfig> | null | undefined,
   fallback: SiteConfig = DEFAULT_SITE_CONFIG
@@ -899,6 +1020,10 @@ export function sanitizeSiteConfig(
       48
     ),
     heroEyebrow: cleanText(raw.heroEyebrow, base.heroEyebrow, 100),
+    heroEyebrowVisible:
+      raw.heroEyebrowVisible === undefined
+        ? base.heroEyebrowVisible ?? true
+        : Boolean(raw.heroEyebrowVisible),
     heroTitle: cleanText(raw.heroTitle, base.heroTitle, 90),
     heroTitleHighlight: cleanAllowEmpty(
       raw.heroTitleHighlight,
@@ -907,27 +1032,99 @@ export function sanitizeSiteConfig(
     ),
     heroSubtitle: cleanText(raw.heroSubtitle, base.heroSubtitle, 320),
     heroPrimaryCta: cleanText(raw.heroPrimaryCta, base.heroPrimaryCta, 48),
+    heroPrimaryBtnTarget: cleanActionTarget(
+      raw.heroPrimaryBtnTarget,
+      base.heroPrimaryBtnTarget || "#catalogo"
+    ),
     heroSecondaryCta: cleanAllowEmpty(
       raw.heroSecondaryCta,
       base.heroSecondaryCta,
       48
     ),
+    heroSecondaryBtnVisible:
+      raw.heroSecondaryBtnVisible === undefined
+        ? base.heroSecondaryBtnVisible ?? true
+        : Boolean(raw.heroSecondaryBtnVisible),
     heroPillars,
+    heroPillarsVisible:
+      raw.heroPillarsVisible === undefined
+        ? base.heroPillarsVisible ?? true
+        : Boolean(raw.heroPillarsVisible),
+    heroShowPillarsStrip:
+      raw.heroShowPillarsStrip === undefined
+        ? base.heroShowPillarsStrip ?? true
+        : Boolean(raw.heroShowPillarsStrip),
     heroShowcaseBadge: cleanAllowEmpty(
       raw.heroShowcaseBadge,
       base.heroShowcaseBadge,
       48
     ),
-    heroShowcaseTitle: cleanText(
+    heroShowcaseTitle: cleanAllowEmpty(
       raw.heroShowcaseTitle,
       base.heroShowcaseTitle,
       100
     ),
-    heroShowcaseSubtitle: cleanText(
+    heroShowcaseSubtitle: cleanAllowEmpty(
       raw.heroShowcaseSubtitle,
       base.heroShowcaseSubtitle,
       120
     ),
+    heroShowcaseMode: (["single", "carousel", "hidden"].includes(
+      String(raw.heroShowcaseMode)
+    )
+      ? raw.heroShowcaseMode
+      : base.heroShowcaseMode || "single") as HeroShowcaseMode,
+    heroShowcaseImages: cleanShowcaseImageList(
+      raw.heroShowcaseImages,
+      base.heroShowcaseImages || ["/images/hero-ritual.jpg"]
+    ),
+    heroShowcaseIntervalSec: Number.isFinite(Number(raw.heroShowcaseIntervalSec))
+      ? Math.min(15, Math.max(2, Math.round(Number(raw.heroShowcaseIntervalSec))))
+      : base.heroShowcaseIntervalSec || 4,
+    heroShowcaseTransition: (["fade", "slide"].includes(
+      String(raw.heroShowcaseTransition)
+    )
+      ? raw.heroShowcaseTransition
+      : base.heroShowcaseTransition || "fade") as HeroShowcaseTransition,
+    heroShowcaseAspect: (["portrait", "square", "landscape"].includes(
+      String(raw.heroShowcaseAspect)
+    )
+      ? raw.heroShowcaseAspect
+      : base.heroShowcaseAspect || "portrait") as HeroShowcaseAspect,
+    heroShowcaseShape: (["rounded", "arch", "sharp"].includes(
+      String(raw.heroShowcaseShape)
+    )
+      ? raw.heroShowcaseShape
+      : base.heroShowcaseShape || "rounded") as HeroShowcaseShape,
+    heroShowcaseShowOverlay:
+      raw.heroShowcaseShowOverlay === undefined
+        ? base.heroShowcaseShowOverlay ?? true
+        : Boolean(raw.heroShowcaseShowOverlay),
+    heroShowSeal:
+      raw.heroShowSeal === undefined
+        ? base.heroShowSeal ?? true
+        : Boolean(raw.heroShowSeal),
+    heroTextAlign: (["left", "center"].includes(String(raw.heroTextAlign))
+      ? raw.heroTextAlign
+      : base.heroTextAlign || "left") as HeroTextAlign,
+    heroLayoutOrder: (["text_first", "media_first"].includes(
+      String(raw.heroLayoutOrder)
+    )
+      ? raw.heroLayoutOrder
+      : base.heroLayoutOrder || "text_first") as HeroLayoutOrder,
+    heroPaddingY: (["compact", "normal", "spacious"].includes(
+      String(raw.heroPaddingY)
+    )
+      ? raw.heroPaddingY
+      : base.heroPaddingY || "normal") as HeroPaddingSize,
+    heroBgOverrideHex: cleanHexColor(
+      raw.heroBgOverrideHex,
+      base.heroBgOverrideHex || ""
+    ),
+    heroBgBlurGlow:
+      raw.heroBgBlurGlow === undefined
+        ? base.heroBgBlurGlow ?? true
+        : Boolean(raw.heroBgBlurGlow),
     heroVideoEnabled:
       raw.heroVideoEnabled === undefined
         ? base.heroVideoEnabled

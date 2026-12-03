@@ -87,6 +87,14 @@ export type SeasonalEffect =
   | "petals"
   | "autumn";
 
+export type HeroShowcaseMode = "single" | "carousel" | "hidden";
+export type HeroShowcaseTransition = "fade" | "slide";
+export type HeroShowcaseAspect = "portrait" | "square" | "landscape";
+export type HeroShowcaseShape = "rounded" | "arch" | "sharp";
+export type HeroTextAlign = "left" | "center";
+export type HeroLayoutOrder = "text_first" | "media_first";
+export type HeroPaddingSize = "compact" | "normal" | "spacious";
+
 export interface SiteConfig {
   activeCampaignId: CampaignPresetId;
   seasonalEffect: SeasonalEffect;
@@ -96,15 +104,33 @@ export interface SiteConfig {
   announcementHighlight: string;
   headerBadgeText: string;
   heroEyebrow: string;
+  heroEyebrowVisible?: boolean;
   heroTitle: string;
   heroTitleHighlight: string;
   heroSubtitle: string;
   heroPrimaryCta: string;
+  heroPrimaryBtnTarget?: string;
   heroSecondaryCta: string;
+  heroSecondaryBtnVisible?: boolean;
   heroPillars: [string, string, string];
+  heroPillarsVisible?: boolean;
+  heroShowPillarsStrip?: boolean;
   heroShowcaseBadge: string;
   heroShowcaseTitle: string;
   heroShowcaseSubtitle: string;
+  heroShowcaseMode?: HeroShowcaseMode;
+  heroShowcaseImages?: string[];
+  heroShowcaseIntervalSec?: number;
+  heroShowcaseTransition?: HeroShowcaseTransition;
+  heroShowcaseAspect?: HeroShowcaseAspect;
+  heroShowcaseShape?: HeroShowcaseShape;
+  heroShowcaseShowOverlay?: boolean;
+  heroShowSeal?: boolean;
+  heroTextAlign?: HeroTextAlign;
+  heroLayoutOrder?: HeroLayoutOrder;
+  heroPaddingY?: HeroPaddingSize;
+  heroBgOverrideHex?: string;
+  heroBgBlurGlow?: boolean;
   heroVideoEnabled: boolean;
   heroVideoUrl: string;
   heroMobileVideoUrl: string;
@@ -435,20 +461,38 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   announcementHighlight: "Promo 2 Pouches 100 g × $10.000 CLP",
   headerBadgeText: "Perfumería artesanal",
   heroEyebrow: "Alerce · Puerto Montt · Envíos a todo Chile",
+  heroEyebrowVisible: true,
   heroTitle: "Cera vegetal artesanal que",
   heroTitleHighlight: "transforma tu hogar",
   heroSubtitle:
     "Wax melts hechos a mano en el sur de Chile con 100% cera de soya ecológica. Elige tus aromas favoritos o arma tu dúo en promoción con envío a todo Chile o retiro en Puerto Montt.",
   heroPrimaryCta: "Explorar catálogo",
+  heroPrimaryBtnTarget: "#catalogo",
   heroSecondaryCta: "Armar Duo Promo",
+  heroSecondaryBtnVisible: true,
   heroPillars: [
     "Flores que inspiran",
     "Hojas que renuevan",
     "Aromas que acompañan",
   ],
+  heroPillarsVisible: true,
+  heroShowPillarsStrip: true,
   heroShowcaseBadge: "Ritual Botánico",
   heroShowcaseTitle: "Funde suavemente, perfuma por horas",
   heroShowcaseSubtitle: "Sin llama directa · Sin hollín · 100% cera vegetal",
+  heroShowcaseMode: "single",
+  heroShowcaseImages: ["/images/hero-ritual.jpg"],
+  heroShowcaseIntervalSec: 4,
+  heroShowcaseTransition: "fade",
+  heroShowcaseAspect: "portrait",
+  heroShowcaseShape: "rounded",
+  heroShowcaseShowOverlay: true,
+  heroShowSeal: true,
+  heroTextAlign: "left",
+  heroLayoutOrder: "text_first",
+  heroPaddingY: "normal",
+  heroBgOverrideHex: "",
+  heroBgBlurGlow: true,
   heroVideoEnabled: true,
   heroVideoUrl:
     "https://github.com/iLyCoNs/paumonte.cl/releases/download/videos/wax_navidad.mp4",
