@@ -1,7 +1,7 @@
 import type { CampaignPresetId } from "@/data/catalog";
 
 export type DeliveryMethod = "retiro" | "puerto-montt" | "regiones";
-export type PaymentChannel = "mercadopago" | "whatsapp";
+export type PaymentChannel = "mercadopago" | "whatsapp" | "presencial";
 export type PaymentStatus =
   | "pending"
   | "approved"
@@ -47,6 +47,7 @@ export interface OrderRecord {
   externalReference: string;
   createdAt: string;
   updatedAt: string;
+  deliveredAt?: string;
   paymentChannel: PaymentChannel;
   paymentStatus: PaymentStatus;
   fulfillmentStatus: FulfillmentStatus;
@@ -103,8 +104,8 @@ export const ORDER_FULFILLMENT_META: Record<
   },
   entregado: {
     label: "Entregado",
-    bg: "bg-[#485C34]/20",
-    text: "text-[#1E2B0A]",
+    bg: "bg-[#485C34]/25",
+    text: "text-[#162908]",
   },
   cancelado: {
     label: "Cancelado",
@@ -143,3 +144,39 @@ export const PAYMENT_STATUS_META: Record<
     text: "text-[#5E5247]",
   },
 };
+
+export function computeElapsedDuration(
+  startIso: string,
+  endIso?: string
+): {
+  days: number;
+  hours: number;
+  minutes: number;
+  label: string;
+  urgency: "fresh" | "warning" | "urgent";
+} {
+  const startMs = Date.parse(startIso);
+  const endMs = endIso ? Date.parse(endIso) : Date.now();
+  if (Number.isNaN(startMs) || Number.isNaN(endMs)) {
+    return { days: 0, hours: 0, minutes: 0, label: "—", urgency: "fresh" };
+  }
+  const diffMs = Math.max(0, endMs - startMs);
+  const totalMinutes = Math.floor(diffMs / 60000);
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  const minutes = totalMinutes % 60;
+
+  let label = "Recién recibido";
+  if (days > 0) {
+    label = `${days} ${days === 1 ? "día" : "días"} ${hours}h`;
+  } else if (hours > 0) {
+    label = `${hours}h ${minutes}m`;
+  } else if (minutes > 0) {
+    label = `${minutes} min`;
+  }
+
+  const urgency: "fresh" | "warning" | "urgent" =
+    days >= 3 ? "urgent" : days >= 1 ? "warning" : "fresh";
+
+  return { days, hours, minutes, label, urgency };
+}

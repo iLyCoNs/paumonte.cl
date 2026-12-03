@@ -461,23 +461,126 @@ export async function updateOrderByAdmin(params: {
     throw new Error("Pedido no encontrado.");
   }
 
-  let stockDeducted = Boolean(target.stockDeducted);
+  const now = new Date().toISOString();
   const nextPaymentStatus = params.paymentStatus ?? target.paymentStatus;
-  if (nextPaymentStatus === "approved" && !stockDeducted) {
+  const nextFulfillmentStatus =
+    params.fulfillmentStatus ?? target.fulfillmentStatus;
+
+  let stockDeducted = Boolean(target.stockDeducted);
+  if (
+    (nextPaymentStatus === "approved" || nextFulfillmentStatus === "entregado") &&
+    !stockDeducted
+  ) {
     stockDeducted = await deductStockForOrder(target);
   }
 
+  const deliveredAt =
+    nextFulfillmentStatus === "entregado"
+      ? target.deliveredAt || now
+      : params.fulfillmentStatus !== undefined
+        ? undefined
+        : target.deliveredAt;
+
   const updated: OrderRecord = {
     ...target,
-    updatedAt: new Date().toISOString(),
+    updatedAt: now,
     paymentStatus: nextPaymentStatus,
-    fulfillmentStatus: params.fulfillmentStatus ?? target.fulfillmentStatus,
+    fulfillmentStatus: nextFulfillmentStatus,
+    deliveredAt,
     mpPaidAt:
       nextPaymentStatus === "approved" && !target.mpPaidAt
-        ? new Date().toISOString()
+        ? now
         : target.mpPaidAt,
     stockDeducted,
   };
 
   return upsertOrder(updated);
+}
+
+export async function createManualOrderByAdmin(params: {
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  deliveryMethod?: DeliveryMethod;
+  address?: string;
+  commune?: string;
+  preferredSchedule?: string;
+  notes?: string;
+  paymentChannel: PaymentChannel;
+  markApproved: boolean;
+  markDelivered: boolean;
+  items: OrderLineItem[];
+  discount?: number;
+  totalOverride?: number;
+}): Promise<OrderRecord> {
+  const name = params.customerName.trim();
+  if (name.length < 2) {
+    throw new Error("Ingresa el nombre del comprador.");
+  }
+  if (!Array.isArray(params.items) || params.items.length === 0) {
+    throw new Error("Agrega al menos un producto a la venta.");
+  }
+
+  const catalog = await getCatalogState();
+  const subtotal = params.items.reduce((sum, i) => sum + i.lineTotal, 0);
+  const promoDiscount = Math.max(0, Math.round(Number(params.discount) || 0));
+  const total =
+    params.totalOverride !== undefined && params.totalOverride > 0
+      ? Math.round(params.totalOverride)
+      : Math.max(0, subtotal - promoDiscount);
+
+  const method: DeliveryMethod = params.deliveryMethod || "retiro";
+  const now = new Date().toISOString();
+  const ref = generateExternalReference();
+
+  const baseOrder: OrderRecord = {
+    id: ref,
+    externalReference: ref,
+    createdAt: now,
+    updatedAt: now,
+    deliveredAt: params.markDelivered ? now : undefined,
+    paymentChannel: params.paymentChannel,
+    paymentStatus: params.markApproved ? "approved" : "whatsapp_pending",
+    fulfillmentStatus: params.markDelivered ? "entregado" : "nuevo",
+    campaignId: catalog.siteConfig?.activeCampaignId,
+    customer: {
+      name,
+      phone: params.customerPhone.trim() || "Sin teléfono",
+      email: (params.customerEmail || "").trim(),
+    },
+    delivery: {
+      method,
+      label: getDeliveryLabel(method),
+      address:
+        method === "retiro"
+          ? catalog.siteConfig?.pickupLocation ||
+            DEFAULT_SITE_CONFIG.pickupLocation
+          : (params.address || "").trim() || "Coordinado directo",
+      commune:
+        method === "retiro"
+          ? "Puerto Montt (Punto de retiro)"
+          : (params.commune || "Puerto Montt").trim(),
+      preferredSchedule:
+        (params.preferredSchedule || "").trim() || SCHEDULE_OPTIONS[0],
+      notes: (params.notes || "").trim(),
+    },
+    items: params.items,
+    subtotal,
+    promoDiscount,
+    total,
+    mpPaidAt: params.markApproved ? now : undefined,
+    stockDeducted: false,
+  };
+
+  if (params.markApproved || params.markDelivered) {
+    baseOrder.stockDeducted = await deductStockForOrder(baseOrder, catalog);
+  }
+
+  return upsertOrder(baseOrder);
+}
+
+export async function deleteOrderByAdmin(id: string): Promise<void> {
+  const orders = await getOrders();
+  const next = orders.filter((o) => o.id !== id);
+  await saveOrdersList(next);
 }

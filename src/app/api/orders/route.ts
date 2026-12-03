@@ -1,23 +1,52 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { getCatalogState } from "@/lib/catalogStore";
 import { calculateOrder, type RawCartLine } from "@/lib/pricing";
 import {
   buildOrderLineItems,
+  createManualOrderByAdmin,
+  deleteOrderByAdmin,
   generateExternalReference,
   getOrders,
+  type DeliveryMethod,
+  type FulfillmentStatus,
+  type OrderLineItem,
   type OrderRecord,
+  type PaymentChannel,
+  type PaymentStatus,
+  type RawCustomerDeliveryInput,
   updateOrderByAdmin,
   upsertOrder,
   validateCustomerAndDeliveryInput,
-  type FulfillmentStatus,
-  type PaymentStatus,
-  type RawCustomerDeliveryInput,
 } from "@/lib/orderStore";
 
 interface WhatsAppOrderBody extends RawCustomerDeliveryInput {
   items?: RawCartLine[];
   whatsappPaymentPreference?: string;
+}
+
+interface ManualAdminOrderBody {
+  mode: "manual";
+  customerName?: string;
+  customerPhone?: string;
+  customerEmail?: string;
+  deliveryMethod?: DeliveryMethod;
+  address?: string;
+  commune?: string;
+  preferredSchedule?: string;
+  notes?: string;
+  paymentChannel?: PaymentChannel;
+  markApproved?: boolean;
+  markDelivered?: boolean;
+  items?: Array<{
+    productId: string;
+    quantity: number;
+    scentId?: string;
+    finishId?: string;
+  }>;
+  discount?: number;
+  totalOverride?: number;
 }
 
 export async function GET() {
@@ -29,14 +58,80 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  let body: WhatsAppOrderBody;
+  let body: WhatsAppOrderBody | ManualAdminOrderBody;
   try {
-    body = (await req.json()) as WhatsAppOrderBody;
+    body = (await req.json()) as WhatsAppOrderBody | ManualAdminOrderBody;
   } catch {
     return NextResponse.json({ error: "JSON inválido." }, { status: 400 });
   }
 
-  if (!Array.isArray(body.items) || body.items.length === 0) {
+  if ("mode" in body && body.mode === "manual") {
+    if (!(await isAdminAuthenticated())) {
+      return NextResponse.json({ error: "No autorizado." }, { status: 401 });
+    }
+    try {
+      const liveCatalog = await getCatalogState();
+      const rawItems = Array.isArray(body.items) ? body.items : [];
+      const orderLines: OrderLineItem[] = rawItems
+        .map((line) => {
+          const prod = liveCatalog.products.find(
+            (p) => p.id === line.productId
+          );
+          if (!prod) return null;
+          const qty = Math.max(1, Math.min(100, Math.floor(line.quantity || 1)));
+          const scent = line.scentId
+            ? liveCatalog.fragrances.find((f) => f.id === line.scentId)
+            : undefined;
+          const finish = line.finishId
+            ? liveCatalog.finishes.find((w) => w.id === line.finishId)
+            : undefined;
+          return {
+            productId: prod.id,
+            productName: prod.name,
+            quantity: qty,
+            baseUnitPrice: prod.price,
+            unitPrice: prod.price,
+            lineTotal: prod.price * qty,
+            scentName: scent?.name,
+            finishName: finish?.name,
+          } as OrderLineItem;
+        })
+        .filter((x): x is OrderLineItem => x !== null);
+
+      const saved = await createManualOrderByAdmin({
+        customerName: body.customerName || "",
+        customerPhone: body.customerPhone || "",
+        customerEmail: body.customerEmail,
+        deliveryMethod: body.deliveryMethod,
+        address: body.address,
+        commune: body.commune,
+        preferredSchedule: body.preferredSchedule,
+        notes: body.notes,
+        paymentChannel: body.paymentChannel || "presencial",
+        markApproved: body.markApproved !== false,
+        markDelivered: body.markDelivered !== false,
+        items: orderLines,
+        discount: body.discount,
+        totalOverride: body.totalOverride,
+      });
+
+      revalidatePath("/");
+      return NextResponse.json({ order: saved });
+    } catch (err) {
+      return NextResponse.json(
+        {
+          error:
+            err instanceof Error
+              ? err.message
+              : "No se pudo registrar la venta manual.",
+        },
+        { status: 400 }
+      );
+    }
+  }
+
+  const publicBody = body as WhatsAppOrderBody;
+  if (!Array.isArray(publicBody.items) || publicBody.items.length === 0) {
     return NextResponse.json(
       { error: "Tu carrito está vacío." },
       { status: 400 }
@@ -45,7 +140,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const liveCatalog = await getCatalogState();
-    const calculated = calculateOrder(body.items, liveCatalog, {
+    const calculated = calculateOrder(publicBody.items, liveCatalog, {
       enforceStock: true,
     });
     if (calculated.items.length === 0 || calculated.finalTotal <= 0) {
@@ -56,7 +151,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { customer, delivery } = validateCustomerAndDeliveryInput(
-      body,
+      publicBody,
       liveCatalog.siteConfig
     );
 
@@ -79,7 +174,7 @@ export async function POST(req: NextRequest) {
       promoDiscount: calculated.promoDiscount,
       total: calculated.finalTotal,
       whatsappPaymentPreference:
-        body.whatsappPaymentPreference === "efectivo"
+        publicBody.whatsappPaymentPreference === "efectivo"
           ? "Efectivo contra entrega"
           : "Transferencia bancaria",
       stockDeducted: false,
@@ -144,6 +239,9 @@ export async function PATCH(req: NextRequest) {
       fulfillmentStatus: body.fulfillmentStatus,
       paymentStatus: body.paymentStatus,
     });
+    if (updated.stockDeducted) {
+      revalidatePath("/");
+    }
     return NextResponse.json({ order: updated });
   } catch (err) {
     return NextResponse.json(
@@ -156,4 +254,16 @@ export async function PATCH(req: NextRequest) {
       { status: 400 }
     );
   }
+}
+
+export async function DELETE(req: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "No autorizado." }, { status: 401 });
+  }
+  const id = req.nextUrl.searchParams.get("id")?.trim();
+  if (!id) {
+    return NextResponse.json({ error: "ID requerido." }, { status: 400 });
+  }
+  await deleteOrderByAdmin(id);
+  return NextResponse.json({ deleted: true });
 }

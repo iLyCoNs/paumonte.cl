@@ -19,6 +19,7 @@ import {
   Plus,
   RotateCcw,
   Search,
+  ShoppingCart,
   Sparkles,
   Trash2,
 } from "lucide-react";
@@ -38,6 +39,7 @@ import { useCatalog } from "@/context/CatalogContext";
 import { BrandMark } from "@/components/BrandMark";
 import { ProductEditorModal } from "./ProductEditorModal";
 import { CampaignEditorPanel } from "./CampaignEditorPanel";
+import { InventoryMaterialsPanel } from "./InventoryMaterialsPanel";
 import { OrdersPanel } from "./OrdersPanel";
 import type { StorageMode } from "@/lib/catalogStore";
 
@@ -47,7 +49,7 @@ interface AdminDashboardProps {
   onLogout: () => void;
 }
 
-type AdminTab = "products" | "campaigns" | "orders" | "fragrances";
+type AdminTab = "products" | "orders" | "workshop" | "campaigns" | "fragrances";
 type StatusFilter = "todos" | ProductStatus;
 
 const FRAGRANCE_FAMILIES: ScentFamily[] = [
@@ -646,18 +648,6 @@ export function AdminDashboard({
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab("campaigns")}
-              className={`inline-flex items-center gap-2 rounded-full px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                activeTab === "campaigns"
-                  ? "bg-[#2D3510] text-[#FCFCE4] shadow-xs"
-                  : "bg-white text-[#3D251E] border border-[#2D3510]/12"
-              }`}
-            >
-              <Megaphone className="w-4 h-4 text-[#E1BFA6]" />
-              Portada, Ofertas y Precios
-            </button>
-            <button
-              type="button"
               onClick={() => setActiveTab("orders")}
               className={`inline-flex items-center gap-2 rounded-full px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                 activeTab === "orders"
@@ -666,7 +656,31 @@ export function AdminDashboard({
               }`}
             >
               <ClipboardList className="w-4 h-4 text-[#E1BFA6]" />
-              Pedidos y Ventas
+              Pedidos, Entregas y Contabilidad
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("workshop")}
+              className={`inline-flex items-center gap-2 rounded-full px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                activeTab === "workshop"
+                  ? "bg-[#2D3510] text-[#FCFCE4] shadow-xs"
+                  : "bg-white text-[#3D251E] border border-[#2D3510]/12"
+              }`}
+            >
+              <ShoppingCart className="w-4 h-4 text-[#E1BFA6]" />
+              Materiales y Compras
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("campaigns")}
+              className={`inline-flex items-center gap-2 rounded-full px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                activeTab === "campaigns"
+                  ? "bg-[#2D3510] text-[#FCFCE4] shadow-xs"
+                  : "bg-white text-[#3D251E] border border-[#2D3510]/12"
+              }`}
+            >
+              <Megaphone className="w-4 h-4 text-[#E1BFA6]" />
+              Portada y Precios
             </button>
             <button
               type="button"
@@ -1435,13 +1449,21 @@ export function AdminDashboard({
           />
         )}
 
-        {/* Tab 3: Orders & Sales Registry */}
+        {/* Tab 3: Orders, Delivered & Accounting Registry */}
         {activeTab === "orders" && (
           <OrdersPanel
             onShowToast={showToast}
             onOrderStockChanged={async () => {
               await refreshCatalog(true);
             }}
+          />
+        )}
+
+        {/* Tab 4: Workshop Materials, Shopping List & Stock Replenishment */}
+        {activeTab === "workshop" && (
+          <InventoryMaterialsPanel
+            onShowToast={showToast}
+            onReplenishProduct={handleQuickStockDelta}
           />
         )}
 
