@@ -5,6 +5,7 @@ import { assetPath } from "@/data/catalog";
 
 interface HeroVideoBackgroundProps {
   videoUrl?: string;
+  mobileVideoUrl?: string;
   enabled?: boolean;
   opacityPct?: number;
   tintHex: string;
@@ -34,6 +35,7 @@ function hexToRgb(hex: string): { r: number; g: number; b: number } {
 
 export function HeroVideoBackground({
   videoUrl,
+  mobileVideoUrl,
   enabled = true,
   opacityPct = 40,
   tintHex,
@@ -42,20 +44,42 @@ export function HeroVideoBackground({
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean | null>(null);
 
   useEffect(() => {
     try {
-      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-      setReducedMotion(mq.matches);
-      const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-      mq.addEventListener("change", onChange);
-      return () => mq.removeEventListener("change", onChange);
+      const motionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const mobileMq = window.matchMedia("(max-width: 767px)");
+      setReducedMotion(motionMq.matches);
+      setIsMobileViewport(mobileMq.matches);
+
+      const onMotionChange = (e: MediaQueryListEvent) =>
+        setReducedMotion(e.matches);
+      const onMobileChange = (e: MediaQueryListEvent) => {
+        setIsMobileViewport(e.matches);
+        setReady(false);
+      };
+
+      motionMq.addEventListener("change", onMotionChange);
+      mobileMq.addEventListener("change", onMobileChange);
+      return () => {
+        motionMq.removeEventListener("change", onMotionChange);
+        mobileMq.removeEventListener("change", onMobileChange);
+      };
     } catch {
+      setIsMobileViewport(false);
       return undefined;
     }
   }, []);
 
-  if (!enabled || !videoUrl || failed || reducedMotion) {
+  const activeVideoSrc =
+    isMobileViewport === null
+      ? undefined
+      : isMobileViewport && mobileVideoUrl
+        ? mobileVideoUrl
+        : videoUrl || mobileVideoUrl;
+
+  if (!enabled || (!videoUrl && !mobileVideoUrl) || failed || reducedMotion) {
     return null;
   }
 
@@ -74,25 +98,28 @@ export function HeroVideoBackground({
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
-      <video
-        src={videoUrl}
-        poster={assetPath("/images/hero-ritual.jpg")}
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="metadata"
-        onCanPlay={() => setReady(true)}
-        onError={() => setFailed(true)}
-        style={{
-          opacity: ready ? boundedOpacity : 0,
-        }}
-        className={`w-full h-full object-cover scale-[1.03] transition-opacity duration-1000 ${
-          isDarkHero
-            ? "contrast-[1.06] saturate-[0.88]"
-            : "brightness-[1.06] saturate-[0.82]"
-        }`}
-      />
+      {activeVideoSrc && (
+        <video
+          key={activeVideoSrc}
+          src={activeVideoSrc}
+          poster={assetPath("/images/hero-ritual.jpg")}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          onCanPlay={() => setReady(true)}
+          onError={() => setFailed(true)}
+          style={{
+            opacity: ready ? boundedOpacity : 0,
+          }}
+          className={`w-full h-full object-cover scale-[1.03] transition-opacity duration-1000 ${
+            isDarkHero
+              ? "contrast-[1.06] saturate-[0.88]"
+              : "brightness-[1.06] saturate-[0.82]"
+          }`}
+        />
+      )}
 
       {/* Translucent palette wash + edge blend */}
       <div

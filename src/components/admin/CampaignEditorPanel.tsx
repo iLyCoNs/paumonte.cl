@@ -618,19 +618,20 @@ export function CampaignEditorPanel({
                   ...prev,
                   heroVideoEnabled: true,
                   heroVideoUrl: DEFAULT_SITE_CONFIG.heroVideoUrl,
+                  heroMobileVideoUrl: DEFAULT_SITE_CONFIG.heroMobileVideoUrl,
                   heroVideoOpacity: DEFAULT_SITE_CONFIG.heroVideoOpacity,
                 }))
               }
               className="text-[11px] font-semibold text-[#7A5E48] hover:text-[#2D3510] underline underline-offset-2 cursor-pointer"
             >
-              Usar video oficial predeterminado
+              Usar videos oficiales predeterminados
             </button>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
-            <div className="lg:col-span-8">
+            <div className="lg:col-span-4">
               <label className="block text-xs font-medium text-[#5E5247] mb-1">
-                URL directa del video MP4
+                URL video Escritorio (MP4)
               </label>
               <input
                 type="url"
@@ -642,7 +643,26 @@ export function CampaignEditorPanel({
                     heroVideoUrl: e.target.value,
                   }))
                 }
-                placeholder="https://.../video.mp4"
+                placeholder="https://.../escritorio.mp4"
+                className="w-full rounded-xl border border-[#2D3510]/15 bg-[#FAF6EF] px-3 py-2 text-sm text-[#2D3510] disabled:opacity-50"
+              />
+            </div>
+
+            <div className="lg:col-span-4">
+              <label className="block text-xs font-medium text-[#5E5247] mb-1">
+                URL video Móvil / Vertical (MP4)
+              </label>
+              <input
+                type="url"
+                disabled={!draft.heroVideoEnabled}
+                value={draft.heroMobileVideoUrl}
+                onChange={(e) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    heroMobileVideoUrl: e.target.value,
+                  }))
+                }
+                placeholder="https://.../vertical.mp4"
                 className="w-full rounded-xl border border-[#2D3510]/15 bg-[#FAF6EF] px-3 py-2 text-sm text-[#2D3510] disabled:opacity-50"
               />
             </div>

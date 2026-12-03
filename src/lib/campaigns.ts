@@ -46,6 +46,7 @@ export interface CampaignPreset {
     | "countdownEndsAt"
     | "heroVideoEnabled"
     | "heroVideoUrl"
+    | "heroMobileVideoUrl"
     | "heroVideoOpacity"
   >;
   visuals: CampaignThemeVisuals;
@@ -598,6 +599,14 @@ function cleanAllowEmpty(value: unknown, fallback: string, maxLen = 260): string
   return value.trim().slice(0, maxLen);
 }
 
+function cleanMediaUrl(value: unknown, fallback: string): string {
+  const rawUrl = cleanAllowEmpty(value, fallback, 300);
+  if (rawUrl && (rawUrl.startsWith("https://") || rawUrl.startsWith("/"))) {
+    return rawUrl;
+  }
+  return fallback;
+}
+
 export function sanitizeSiteConfig(
   raw: Partial<SiteConfig> | null | undefined,
   fallback: SiteConfig = DEFAULT_SITE_CONFIG
@@ -649,16 +658,11 @@ export function sanitizeSiteConfig(
     ? Math.min(80, Math.max(10, parsedVideoOpacity))
     : base.heroVideoOpacity;
 
-  const rawVideoUrl = cleanAllowEmpty(
-    raw.heroVideoUrl,
-    base.heroVideoUrl,
-    300
+  const heroVideoUrl = cleanMediaUrl(raw.heroVideoUrl, base.heroVideoUrl);
+  const heroMobileVideoUrl = cleanMediaUrl(
+    raw.heroMobileVideoUrl,
+    base.heroMobileVideoUrl
   );
-  const heroVideoUrl =
-    rawVideoUrl &&
-    (rawVideoUrl.startsWith("https://") || rawVideoUrl.startsWith("/"))
-      ? rawVideoUrl
-      : base.heroVideoUrl;
 
   return {
     activeCampaignId,
@@ -722,6 +726,7 @@ export function sanitizeSiteConfig(
         ? base.heroVideoEnabled
         : Boolean(raw.heroVideoEnabled),
     heroVideoUrl,
+    heroMobileVideoUrl,
     heroVideoOpacity,
     countdownEnabled:
       raw.countdownEnabled === undefined

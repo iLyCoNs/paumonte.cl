@@ -88,6 +88,7 @@ export default async function HomePage() {
         >
           <HeroVideoBackground
             videoUrl={siteConfig.heroVideoUrl}
+            mobileVideoUrl={siteConfig.heroMobileVideoUrl}
             enabled={siteConfig.heroVideoEnabled}
             opacityPct={siteConfig.heroVideoOpacity}
             tintHex={visuals.heroBgHex}

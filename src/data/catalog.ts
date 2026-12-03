@@ -107,6 +107,7 @@ export interface SiteConfig {
   heroShowcaseSubtitle: string;
   heroVideoEnabled: boolean;
   heroVideoUrl: string;
+  heroMobileVideoUrl: string;
   heroVideoOpacity: number;
   countdownEnabled: boolean;
   countdownLabel: string;
@@ -450,6 +451,8 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   heroVideoEnabled: true,
   heroVideoUrl:
     "https://github.com/iLyCoNs/paumonte.cl/releases/download/videos/wax_navidad.mp4",
+  heroMobileVideoUrl:
+    "https://github.com/iLyCoNs/paumonte.cl/releases/download/videos/vertical_navida.mp4",
   heroVideoOpacity: 40,
   countdownEnabled: false,
   countdownLabel: "Oferta termina en",
