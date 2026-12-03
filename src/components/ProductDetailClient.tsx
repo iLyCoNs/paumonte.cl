@@ -453,7 +453,7 @@ export function ProductDetailClient({
               <div className="space-y-2">
                 <div className="font-semibold text-[#2D3510]">Pago online seguro</div>
                 <p className="text-xs text-[#5E5247] mt-0.5">
-                  Paga con Mercado Pago (Visa, Mastercard, Amex, Débito y CuentaRUT en CLP) o
+                  Paga con Mercado Pago (Visa, Mastercard, Débito y CuentaRUT en CLP) o
                   coordina transferencia/efectivo por WhatsApp ({BRAND_CONFIG.whatsappDisplay}).
                 </p>
                 <PaymentMethodsStrip variant="compact" align="start" className="pt-1" />

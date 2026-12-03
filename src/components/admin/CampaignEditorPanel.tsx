@@ -24,6 +24,10 @@ import {
   CAMPAIGN_PRESETS,
   SEASONAL_EFFECT_OPTIONS,
   applyDiscountedPrice,
+  formatChileDateTimeLabel,
+  fromChileDatetimeLocalValue,
+  getExactCampaignEndIso,
+  toChileDatetimeLocalValue,
 } from "@/lib/campaigns";
 
 interface CampaignEditorPanelProps {
@@ -35,23 +39,6 @@ interface CampaignEditorPanelProps {
     nextProducts?: Product[],
     successMsg?: string
   ) => Promise<void>;
-}
-
-function toDatetimeLocalValue(iso?: string): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
-    d.getHours()
-  )}:${pad(d.getMinutes())}`;
-}
-
-function fromDatetimeLocalValue(localStr: string): string {
-  if (!localStr) return "";
-  const d = new Date(localStr);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toISOString();
 }
 
 export function CampaignEditorPanel({
@@ -87,13 +74,10 @@ export function CampaignEditorPanel({
     publishImmediately: boolean
   ) => {
     const preset = CAMPAIGN_PRESETS[presetId];
-    let nextEndsAt = draft.countdownEndsAt;
-    if (preset.patch.countdownEnabled && preset.recommendedDaysDuration > 0) {
-      const target = new Date(
-        Date.now() + preset.recommendedDaysDuration * 86400 * 1000
-      );
-      nextEndsAt = target.toISOString();
-    }
+    const nextEndsAt =
+      presetId === "normal"
+        ? ""
+        : getExactCampaignEndIso(presetId, new Date());
 
     const nextConfig: SiteConfig = {
       ...draft,
@@ -106,7 +90,11 @@ export function CampaignEditorPanel({
       await onSave(
         nextConfig,
         undefined,
-        `Campaña "${preset.name}" activada en la portada`
+        nextEndsAt
+          ? `Campaña "${preset.name}" activada hasta el ${formatChileDateTimeLabel(
+              nextEndsAt
+            )} (hora Chile)`
+          : `Campaña "${preset.name}" activada en la portada`
       );
     }
   };
@@ -200,6 +188,10 @@ export function CampaignEditorPanel({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {presetList.map((preset) => {
             const isSelected = draft.activeCampaignId === preset.id;
+            const exactEndIso = getExactCampaignEndIso(preset.id);
+            const exactEndText = exactEndIso
+              ? formatChileDateTimeLabel(exactEndIso)
+              : "";
             return (
               <div
                 key={preset.id}
@@ -228,6 +220,11 @@ export function CampaignEditorPanel({
                   <p className="text-[11px] text-[#5E5247] leading-relaxed">
                     {preset.description}
                   </p>
+                  <div className="text-[10px] font-medium text-[#485C34] bg-[#485C34]/8 rounded-lg px-2 py-1 leading-snug">
+                    {exactEndText
+                      ? `Fin exacto: ${exactEndText} Chile`
+                      : preset.dateRuleLabel}
+                  </div>
                 </div>
 
                 <div className="flex gap-1.5 pt-1">
@@ -300,6 +297,12 @@ export function CampaignEditorPanel({
                   setDraft((prev) => ({
                     ...prev,
                     countdownEnabled: e.target.checked,
+                    countdownEndsAt:
+                      e.target.checked &&
+                      !prev.countdownEndsAt &&
+                      prev.activeCampaignId !== "normal"
+                        ? getExactCampaignEndIso(prev.activeCampaignId)
+                        : prev.countdownEndsAt,
                   }))
                 }
                 className="accent-[#2D3510] w-4 h-4"
@@ -309,39 +312,67 @@ export function CampaignEditorPanel({
             </label>
 
             {draft.countdownEnabled && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-[#5E5247] mb-1">
-                    Texto del contador
-                  </label>
-                  <input
-                    type="text"
-                    value={draft.countdownLabel}
-                    onChange={(e) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        countdownLabel: e.target.value,
-                      }))
-                    }
-                    placeholder="Ej. Oferta termina en"
-                    className="w-full rounded-xl border border-[#2D3510]/15 bg-[#FAF6EF] px-3 py-2 text-sm text-[#2D3510]"
-                  />
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-[#5E5247] mb-1">
+                      Texto del contador
+                    </label>
+                    <input
+                      type="text"
+                      value={draft.countdownLabel}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          countdownLabel: e.target.value,
+                        }))
+                      }
+                      placeholder="Ej. Oferta termina en"
+                      className="w-full rounded-xl border border-[#2D3510]/15 bg-[#FAF6EF] px-3 py-2 text-sm text-[#2D3510]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[#5E5247] mb-1">
+                      Fecha y hora de término (Chile)
+                    </label>
+                    <input
+                      type="datetime-local"
+                      value={toChileDatetimeLocalValue(draft.countdownEndsAt)}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          countdownEndsAt: fromChileDatetimeLocalValue(
+                            e.target.value
+                          ),
+                        }))
+                      }
+                      className="w-full rounded-xl border border-[#2D3510]/15 bg-[#FAF6EF] px-3 py-2 text-sm text-[#2D3510]"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#5E5247] mb-1">
-                    Fecha y hora de término
-                  </label>
-                  <input
-                    type="datetime-local"
-                    value={toDatetimeLocalValue(draft.countdownEndsAt)}
-                    onChange={(e) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        countdownEndsAt: fromDatetimeLocalValue(e.target.value),
-                      }))
-                    }
-                    className="w-full rounded-xl border border-[#2D3510]/15 bg-[#FAF6EF] px-3 py-2 text-sm text-[#2D3510]"
-                  />
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6F6255]">
+                  <span>
+                    Hora oficial de Chile. Al cumplirse esta fecha exacta, la
+                    campaña finaliza automáticamente y la tienda vuelve a Clásico
+                    Paumonté.
+                  </span>
+                  {draft.activeCampaignId !== "normal" && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          countdownEndsAt: getExactCampaignEndIso(
+                            prev.activeCampaignId,
+                            new Date()
+                          ),
+                        }))
+                      }
+                      className="shrink-0 font-semibold text-[#2D3510] underline hover:text-[#485C34] cursor-pointer"
+                    >
+                      Usar fecha exacta de campaña
+                    </button>
+                  )}
                 </div>
               </div>
             )}

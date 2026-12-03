@@ -54,19 +54,6 @@ function MastercardBadge() {
   );
 }
 
-function AmexBadge() {
-  return (
-    <span
-      title="American Express"
-      className="inline-flex items-center justify-center h-7 px-2.5 rounded-md bg-[#016FD0] border border-[#016FD0] shadow-2xs shrink-0"
-    >
-      <span className="text-[10px] font-extrabold tracking-wider text-white">
-        AMEX
-      </span>
-    </span>
-  );
-}
-
 function DebitBadge() {
   return (
     <span
@@ -158,7 +145,6 @@ export function PaymentMethodsStrip({
           <VisaBadge />
           <MastercardBadge />
           <DebitBadge />
-          <AmexBadge />
           <MercadoPagoBadge />
         </div>
       </div>
@@ -180,7 +166,6 @@ export function PaymentMethodsStrip({
           <VisaBadge />
           <MastercardBadge />
           <DebitBadge />
-          <AmexBadge />
           <MercadoPagoBadge />
           <TransferBadge />
         </div>
@@ -213,7 +198,6 @@ export function PaymentMethodsStrip({
           <VisaBadge />
           <MastercardBadge />
           <DebitBadge />
-          <AmexBadge />
           <MercadoPagoBadge />
           <TransferBadge />
           <CashBadge />

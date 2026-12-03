@@ -1,6 +1,12 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import {
   DEFAULT_CATALOG_STATE,
   DEFAULT_SITE_CONFIG,
@@ -10,6 +16,7 @@ import {
   type SiteConfig,
   type WarmerFinish,
 } from "@/data/catalog";
+import { isCampaignExpired, resolveEffectiveSiteConfig } from "@/lib/campaigns";
 
 interface CatalogContextValue {
   products: Product[];
@@ -48,6 +55,45 @@ export function CatalogProvider({
       // Ignore refresh network failures
     }
   }, []);
+
+  useEffect(() => {
+    const cfg = catalog.siteConfig;
+    if (
+      !cfg ||
+      cfg.activeCampaignId === "normal" ||
+      !cfg.countdownEnabled ||
+      !cfg.countdownEndsAt
+    ) {
+      return;
+    }
+
+    const endMs = Date.parse(cfg.countdownEndsAt);
+    if (Number.isNaN(endMs)) return;
+
+    const revertIfExpired = () => {
+      setCatalog((prev) => ({
+        ...prev,
+        siteConfig: resolveEffectiveSiteConfig(prev.siteConfig),
+      }));
+    };
+
+    const remainingMs = endMs - Date.now();
+    if (remainingMs <= 0) {
+      revertIfExpired();
+      return;
+    }
+
+    const waitMs = Math.min(remainingMs + 500, 2_000_000_000);
+    const timer = window.setTimeout(() => {
+      if (isCampaignExpired(cfg)) {
+        revertIfExpired();
+      } else {
+        void refreshCatalog();
+      }
+    }, waitMs);
+
+    return () => window.clearTimeout(timer);
+  }, [catalog.siteConfig, refreshCatalog]);
 
   return (
     <CatalogContext.Provider

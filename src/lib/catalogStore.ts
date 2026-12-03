@@ -8,7 +8,11 @@ import {
   type Product,
   type WarmerFinish,
 } from "@/data/catalog";
-import { sanitizeSiteConfig } from "@/lib/campaigns";
+import {
+  resolveEffectiveSiteConfig,
+  sanitizeSiteConfig,
+  upgradeLegacyCampaignConfig,
+} from "@/lib/campaigns";
 
 export type StorageMode = "kv" | "file" | "memory";
 
@@ -57,7 +61,15 @@ function normalizeState(raw: Partial<CatalogState> | null | undefined): CatalogS
       }))
     : DEFAULT_CATALOG_STATE.finishes;
 
-  const siteConfig = sanitizeSiteConfig(raw.siteConfig, DEFAULT_SITE_CONFIG);
+  const sanitizedSiteConfig = sanitizeSiteConfig(
+    raw.siteConfig,
+    DEFAULT_SITE_CONFIG
+  );
+  const upgradedSiteConfig = upgradeLegacyCampaignConfig(
+    sanitizedSiteConfig,
+    raw.updatedAt
+  );
+  const siteConfig = resolveEffectiveSiteConfig(upgradedSiteConfig);
 
   return {
     products,

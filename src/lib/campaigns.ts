@@ -37,6 +37,7 @@ export interface CampaignPreset {
   description: string;
   previewSwatch: string;
   recommendedDaysDuration: number;
+  dateRuleLabel: string;
   patch: Omit<
     SiteConfig,
     | "pickupLocation"
@@ -50,6 +51,195 @@ export interface CampaignPreset {
     | "heroVideoOpacity"
   >;
   visuals: CampaignThemeVisuals;
+}
+
+export const CHILE_TIMEZONE = "America/Santiago";
+
+const chileDatePartsFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: CHILE_TIMEZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+const chileReadableDateFormatter = new Intl.DateTimeFormat("es-CL", {
+  timeZone: CHILE_TIMEZONE,
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+export function getChileDateParts(date: Date = new Date()): {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  second: number;
+} {
+  const parts = chileDatePartsFormatter.formatToParts(date);
+  const map: Record<string, number> = {};
+  for (const part of parts) {
+    if (part.type !== "literal") {
+      map[part.type] = Number(part.value);
+    }
+  }
+  return {
+    year: map.year || date.getUTCFullYear(),
+    month: map.month || date.getUTCMonth() + 1,
+    day: map.day || date.getUTCDate(),
+    hour: map.hour ?? 0,
+    minute: map.minute ?? 0,
+    second: map.second ?? 0,
+  };
+}
+
+export function chileLocalToUtcMs(
+  year: number,
+  month: number,
+  day: number,
+  hour = 23,
+  minute = 59,
+  second = 59
+): number {
+  const targetAsUtc = Date.UTC(year, month - 1, day, hour, minute, second, 0);
+  let utcMs = targetAsUtc;
+  for (let i = 0; i < 2; i++) {
+    const parts = getChileDateParts(new Date(utcMs));
+    const wallAsUtc = Date.UTC(
+      parts.year,
+      parts.month - 1,
+      parts.day,
+      parts.hour,
+      parts.minute,
+      parts.second,
+      0
+    );
+    const diff = targetAsUtc - wallAsUtc;
+    utcMs += diff;
+    if (diff === 0) break;
+  }
+  return utcMs;
+}
+
+function nthWeekdayOfMonth(
+  year: number,
+  month: number,
+  weekday: number,
+  nth: number
+): number {
+  const firstWeekday = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const offset = (weekday - firstWeekday + 7) % 7;
+  return 1 + offset + (nth - 1) * 7;
+}
+
+function addCalendarDays(
+  year: number,
+  month: number,
+  day: number,
+  daysToAdd: number
+): { year: number; month: number; day: number } {
+  const d = new Date(Date.UTC(year, month - 1, day + daysToAdd));
+  return {
+    year: d.getUTCFullYear(),
+    month: d.getUTCMonth() + 1,
+    day: d.getUTCDate(),
+  };
+}
+
+function getCampaignEndUtcMsForYear(
+  campaignId: CampaignPresetId,
+  year: number
+): number | null {
+  switch (campaignId) {
+    case "normal":
+      return null;
+    case "san_valentin":
+      return chileLocalToUtcMs(year, 2, 14, 23, 59, 59);
+    case "dia_mama": {
+      // Chile comercial: 2do domingo de mayo (2026: 10 mayo, 2027: 9 mayo)
+      const day = nthWeekdayOfMonth(year, 5, 0, 2);
+      return chileLocalToUtcMs(year, 5, day, 23, 59, 59);
+    }
+    case "otono_invierno":
+      // Equinoccio de primavera / fin de invierno en Chile
+      return chileLocalToUtcMs(year, 9, 21, 23, 59, 59);
+    case "cyber_monday": {
+      // CyberMonday Chile (CCS): 1er lunes de octubre + 2 días (lunes a miércoles, 72h)
+      const firstMonday = nthWeekdayOfMonth(year, 10, 1, 1);
+      const end = addCalendarDays(year, 10, firstMonday, 2);
+      return chileLocalToUtcMs(end.year, end.month, end.day, 23, 59, 59);
+    }
+    case "black_friday": {
+      // Black Friday Chile: viernes posterior al 4to jueves de noviembre hasta el lunes (4 días)
+      const fourthThursday = nthWeekdayOfMonth(year, 11, 4, 4);
+      const end = addCalendarDays(year, 11, fourthThursday, 4);
+      return chileLocalToUtcMs(end.year, end.month, end.day, 23, 59, 59);
+    }
+    case "navidad":
+      // Navidad termina el 25 de diciembre a las 23:59:59 hora de Chile
+      return chileLocalToUtcMs(year, 12, 25, 23, 59, 59);
+    default:
+      return null;
+  }
+}
+
+export function getExactCampaignEndIso(
+  campaignId: CampaignPresetId,
+  referenceDate: Date = new Date()
+): string {
+  if (campaignId === "normal") return "";
+  const refMs = referenceDate.getTime();
+  const { year } = getChileDateParts(referenceDate);
+  const currentYearEndMs = getCampaignEndUtcMsForYear(campaignId, year);
+  if (currentYearEndMs !== null && refMs <= currentYearEndMs) {
+    return new Date(currentYearEndMs).toISOString();
+  }
+  const nextYearEndMs = getCampaignEndUtcMsForYear(campaignId, year + 1);
+  return nextYearEndMs !== null ? new Date(nextYearEndMs).toISOString() : "";
+}
+
+export function toChileDatetimeLocalValue(iso?: string): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const p = getChileDateParts(d);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${p.year}-${pad(p.month)}-${pad(p.day)}T${pad(p.hour)}:${pad(p.minute)}`;
+}
+
+export function fromChileDatetimeLocalValue(localStr: string): string {
+  if (!localStr) return "";
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(
+    localStr.trim()
+  );
+  if (!match) {
+    const parsed = new Date(localStr);
+    return Number.isNaN(parsed.getTime()) ? "" : parsed.toISOString();
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hour = Number(match[4]);
+  const minute = Number(match[5]);
+  const second = match[6] ? Number(match[6]) : hour === 23 && minute === 59 ? 59 : 0;
+  return new Date(
+    chileLocalToUtcMs(year, month, day, hour, minute, second)
+  ).toISOString();
+}
+
+export function formatChileDateTimeLabel(iso?: string): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return chileReadableDateFormatter.format(d);
 }
 
 export const SEASONAL_EFFECT_OPTIONS: Array<{
@@ -98,6 +288,7 @@ export const CAMPAIGN_PRESETS: Record<CampaignPresetId, CampaignPreset> = {
       "Identidad botánica habitual en tonos oliva profundo, crema y champaña.",
     previewSwatch: "linear-gradient(135deg, #2D3510 0%, #9E7B42 100%)",
     recommendedDaysDuration: 0,
+    dateRuleLabel: "Sin vencimiento automático",
     patch: {
       activeCampaignId: "normal",
       seasonalEffect: DEFAULT_SITE_CONFIG.seasonalEffect,
@@ -155,6 +346,7 @@ export const CAMPAIGN_PRESETS: Record<CampaignPresetId, CampaignPreset> = {
       "Portada oscura de lujo en obsidiana y oro con contador activo, destellos elegantes y 15% DCTO global sugerido.",
     previewSwatch: "linear-gradient(135deg, #12100E 0%, #E29242 100%)",
     recommendedDaysDuration: 4,
+    dateRuleLabel: "Hasta el lunes tras Black Friday (23:59 Chile)",
     patch: {
       activeCampaignId: "black_friday",
       seasonalEffect: "cyber_glow",
@@ -220,6 +412,7 @@ export const CAMPAIGN_PRESETS: Record<CampaignPresetId, CampaignPreset> = {
       "Atmósfera festiva de pino, rojo vino y nieve cayendo suavemente para regalos y kits navideños.",
     previewSwatch: "linear-gradient(135deg, #6E1E19 0%, #233818 100%)",
     recommendedDaysDuration: 14,
+    dateRuleLabel: "Hasta el 25 de diciembre (23:59 Chile)",
     patch: {
       activeCampaignId: "navidad",
       seasonalEffect: "snow",
@@ -284,6 +477,7 @@ export const CAMPAIGN_PRESETS: Record<CampaignPresetId, CampaignPreset> = {
       "Campaña digital de alto impacto en azul petróleo profundo y ámbar con contador en vivo.",
     previewSwatch: "linear-gradient(135deg, #102B38 0%, #3182A1 100%)",
     recommendedDaysDuration: 3,
+    dateRuleLabel: "Hasta el miércoles del 1° lunes de oct (23:59 Chile)",
     patch: {
       activeCampaignId: "cyber_monday",
       seasonalEffect: "cyber_glow",
@@ -348,6 +542,7 @@ export const CAMPAIGN_PRESETS: Record<CampaignPresetId, CampaignPreset> = {
       "Acentos en rosa coral y crema cálida con pétalos botánicos flotantes para regalar a mamá.",
     previewSwatch: "linear-gradient(135deg, #E1725D 0%, #F2E6CD 100%)",
     recommendedDaysDuration: 10,
+    dateRuleLabel: "Hasta el 2° domingo de mayo (23:59 Chile)",
     patch: {
       activeCampaignId: "dia_mama",
       seasonalEffect: "petals",
@@ -412,6 +607,7 @@ export const CAMPAIGN_PRESETS: Record<CampaignPresetId, CampaignPreset> = {
       "Edición romántica con pétalos suaves, fragancias florales/gourmand y promo especial en parejas.",
     previewSwatch: "linear-gradient(135deg, #8B293B 0%, #E1725D 100%)",
     recommendedDaysDuration: 7,
+    dateRuleLabel: "Hasta el 14 de febrero (23:59 Chile)",
     patch: {
       activeCampaignId: "san_valentin",
       seasonalEffect: "petals",
@@ -476,6 +672,7 @@ export const CAMPAIGN_PRESETS: Record<CampaignPresetId, CampaignPreset> = {
       "Tonos especiados y hojas de otoño cayendo para días lluviosos y acogedores en casa.",
     previewSwatch: "linear-gradient(135deg, #8A4D10 0%, #5B381B 100%)",
     recommendedDaysDuration: 21,
+    dateRuleLabel: "Fin del invierno: 21 de septiembre (23:59 Chile)",
     patch: {
       activeCampaignId: "otono_invierno",
       seasonalEffect: "autumn",
@@ -758,5 +955,83 @@ export function sanitizeSiteConfig(
       base.regionShippingNote,
       160
     ),
+  };
+}
+
+// Legacy cutoff before exact calendar dates replaced Date.now() + recommendedDaysDuration
+const LEGACY_PRESET_FIX_CUTOFF_MS = Date.UTC(2026, 11, 3, 5, 0, 0);
+
+export function upgradeLegacyCampaignConfig(
+  siteConfig: SiteConfig,
+  updatedAtIso?: string
+): SiteConfig {
+  if (
+    siteConfig.activeCampaignId === "normal" ||
+    !siteConfig.countdownEnabled ||
+    !siteConfig.countdownEndsAt
+  ) {
+    return siteConfig;
+  }
+
+  const endMs = Date.parse(siteConfig.countdownEndsAt);
+  const updatedMs = updatedAtIso ? Date.parse(updatedAtIso) : NaN;
+  if (Number.isNaN(endMs)) return siteConfig;
+
+  const preset = getCampaignPreset(siteConfig.activeCampaignId);
+  const refDate =
+    !Number.isNaN(updatedMs) && updatedMs > 0 ? new Date(updatedMs) : new Date();
+  const exactEndIso = getExactCampaignEndIso(siteConfig.activeCampaignId, refDate);
+  const exactEndMs = exactEndIso ? Date.parse(exactEndIso) : NaN;
+  if (Number.isNaN(exactEndMs)) return siteConfig;
+
+  const matchesOldFormula =
+    !Number.isNaN(updatedMs) &&
+    preset.recommendedDaysDuration > 0 &&
+    Math.abs(endMs - updatedMs - preset.recommendedDaysDuration * 86400 * 1000) <
+      300_000;
+
+  const isLegacyPrematureChristmas =
+    siteConfig.activeCampaignId === "navidad" &&
+    !Number.isNaN(updatedMs) &&
+    updatedMs < LEGACY_PRESET_FIX_CUTOFF_MS &&
+    endMs < exactEndMs;
+
+  if (matchesOldFormula || isLegacyPrematureChristmas) {
+    return {
+      ...siteConfig,
+      countdownEndsAt: exactEndIso,
+    };
+  }
+
+  return siteConfig;
+}
+
+export function isCampaignExpired(
+  siteConfig: Pick<
+    SiteConfig,
+    "activeCampaignId" | "countdownEnabled" | "countdownEndsAt"
+  >,
+  nowMs: number = Date.now()
+): boolean {
+  if (siteConfig.activeCampaignId === "normal") return false;
+  if (!siteConfig.countdownEnabled || !siteConfig.countdownEndsAt) {
+    return false;
+  }
+  const endMs = Date.parse(siteConfig.countdownEndsAt);
+  if (Number.isNaN(endMs)) return false;
+  return nowMs >= endMs;
+}
+
+export function resolveEffectiveSiteConfig(
+  siteConfig: SiteConfig,
+  nowMs: number = Date.now()
+): SiteConfig {
+  if (!isCampaignExpired(siteConfig, nowMs)) {
+    return siteConfig;
+  }
+  return {
+    ...siteConfig,
+    ...CAMPAIGN_PRESETS.normal.patch,
+    countdownEndsAt: "",
   };
 }
