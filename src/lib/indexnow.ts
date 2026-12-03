@@ -9,6 +9,7 @@ export function collectAllPublicUrls(catalog: CatalogState): string[] {
   const urls = new Set<string>([
     `${CANONICAL_ORIGIN}/`,
     absoluteUrl("/guias"),
+    absoluteUrl("/politica-de-devoluciones"),
     `${CANONICAL_ORIGIN}/sitemap.xml`,
     `${CANONICAL_ORIGIN}/llms.txt`,
     `${CANONICAL_ORIGIN}/llms-full.txt`,

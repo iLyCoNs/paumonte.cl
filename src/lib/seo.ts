@@ -104,6 +104,21 @@ export function getSchemaAvailability(product: Product): string {
   return "https://schema.org/InStock";
 }
 
+export function buildMerchantReturnPolicy() {
+  return {
+    "@type": "MerchantReturnPolicy",
+    applicableCountry: "CL",
+    returnPolicyCountry: "CL",
+    returnPolicyCategory:
+      "https://schema.org/MerchantReturnFiniteReturnWindow",
+    merchantReturnDays: 10,
+    returnMethod: "https://schema.org/ReturnByMail",
+    returnFees: "https://schema.org/ReturnShippingFees",
+    refundType: "https://schema.org/FullRefund",
+    merchantReturnLink: absoluteUrl("/politica-de-devoluciones"),
+  };
+}
+
 export function buildOrganizationSchema(
   siteConfig: SiteConfig = DEFAULT_SITE_CONFIG
 ) {
@@ -145,6 +160,7 @@ export function buildOrganizationSchema(
       { "@type": "AdministrativeArea", name: "Región de Los Lagos" },
       { "@type": "Country", name: "Chile" },
     ],
+    hasMerchantReturnPolicy: buildMerchantReturnPolicy(),
     sameAs,
   };
 }
@@ -235,15 +251,7 @@ export function buildProductSchemaNode(
           },
         },
       },
-      hasMerchantReturnPolicy: {
-        "@type": "MerchantReturnPolicy",
-        applicableCountry: "CL",
-        returnPolicyCategory:
-          "https://schema.org/MerchantReturnFiniteReturnWindow",
-        merchantReturnDays: 10,
-        returnMethod: "https://schema.org/ReturnByMail",
-        returnFees: "https://schema.org/ReturnShippingFees",
-      },
+      hasMerchantReturnPolicy: buildMerchantReturnPolicy(),
     },
   };
 }

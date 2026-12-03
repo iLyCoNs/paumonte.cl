@@ -1096,6 +1096,10 @@ export function CampaignEditorPanel({
               url: "https://www.paumonte.cl/llms-full.txt",
             },
             {
+              label: "Política Devoluciones (Merchant)",
+              url: "https://www.paumonte.cl/politica-de-devoluciones",
+            },
+            {
               label: "Verificación IndexNow",
               url: "https://www.paumonte.cl/paumonte2026indexnow8a4c9e1b.txt",
             },

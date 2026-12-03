@@ -40,6 +40,7 @@ export async function GET() {
     `- Retiro presencial gratuito: ${siteConfig?.pickupLocation || BRAND_CONFIG.pickupLocation} (${siteConfig?.pickupHours || "previa coordinación"}).`,
     `- Despacho local: ${siteConfig?.localDispatchNote || "Alerce y Puerto Montt (coordinado en horario preferido)"}.`,
     `- Envíos a regiones de Chile: ${siteConfig?.regionShippingNote || "Por pagar vía Starken o Chilexpress"}.`,
+    `- Política oficial de devoluciones, cambios y reembolsos: ${absoluteUrl("/politica-de-devoluciones")} (10 días corridos derecho a retracto, 6 meses garantía legal, reembolso vía Mercado Pago o transferencia en 3–5 días hábiles).`,
     ...(siteConfig?.duoPromoEnabled !== false
       ? [
           `- Promoción automática vigente: Cualquier combinación de 2 Pouches de 100 g por ${formatCLP(

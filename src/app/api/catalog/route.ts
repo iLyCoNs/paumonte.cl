@@ -187,6 +187,7 @@ export async function PUT(req: NextRequest) {
     const result = await saveCatalogState(nextState);
     revalidatePath("/");
     revalidatePath("/guias");
+    revalidatePath("/politica-de-devoluciones");
     revalidatePath("/sitemap.xml");
     revalidatePath("/merchant-feed.xml");
     revalidatePath("/llms.txt");
@@ -230,6 +231,7 @@ export async function POST(req: NextRequest) {
     });
     revalidatePath("/");
     revalidatePath("/guias");
+    revalidatePath("/politica-de-devoluciones");
     revalidatePath("/sitemap.xml");
     revalidatePath("/merchant-feed.xml");
     revalidatePath("/llms.txt");

@@ -84,6 +84,14 @@ export function Footer() {
                 Preguntas Frecuentes
               </Link>
             </li>
+            <li>
+              <Link
+                href="/politica-de-devoluciones"
+                className="hover:text-[#E1BFA6] transition-colors"
+              >
+                Política de Devoluciones
+              </Link>
+            </li>
           </ul>
         </div>
 
@@ -129,6 +137,13 @@ export function Footer() {
           © {new Date().getFullYear()} Paumonté · Perfumería artesanal para el hogar · Alerce,
           Puerto Montt
         </span>
+        <span className="hidden sm:inline opacity-40">·</span>
+        <Link
+          href="/politica-de-devoluciones"
+          className="hover:text-[#E1BFA6] transition-colors"
+        >
+          Política de Devoluciones
+        </Link>
         <span className="hidden sm:inline opacity-40">·</span>
         <a
           href="/llms.txt"

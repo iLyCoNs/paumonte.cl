@@ -34,6 +34,7 @@ export async function GET() {
       `User-agent: ${ua}`,
       "Allow: /",
       "Allow: /guias",
+      "Allow: /politica-de-devoluciones",
       "Allow: /_next/static/",
       "Allow: /images/",
       "Allow: /llms.txt",

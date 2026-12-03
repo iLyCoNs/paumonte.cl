@@ -25,6 +25,7 @@ export async function GET() {
     `- Punto de retiro presencial sin costo: ${siteConfig?.pickupLocation || BRAND_CONFIG.pickupLocation}`,
     `- Despacho y envíos: ${siteConfig?.localDispatchNote || "Despacho local en Alerce y Puerto Montt"} | ${siteConfig?.regionShippingNote || "Envíos a regiones vía Starken o Chilexpress"}.`,
     `- Medios de pago: Pago online en CLP vía Mercado Pago (Checkout Pro) desde el carrito de compras, o pedido directo por WhatsApp (${BRAND_CONFIG.whatsappDisplay}) con transferencia bancaria o efectivo.`,
+    `- Política de devoluciones y garantía: ${absoluteUrl("/politica-de-devoluciones")} (10 días corridos de retracto en Chile y 6 meses de garantía legal).`,
     ...(siteConfig?.duoPromoEnabled !== false
       ? [
           `- Promoción vigente: 2 Pouches de Wax Melts 100 g por ${formatCLP(

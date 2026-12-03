@@ -478,7 +478,13 @@ export function ProductDetailClient({
                 </div>
                 <p className="text-xs text-[#5E5247] mt-0.5">
                   Despacho en Alerce / Puerto Montt y envíos a todo Chile por pagar vía
-                  Starken o Chilexpress.
+                  Starken o Chilexpress.{" "}
+                  <Link
+                    href="/politica-de-devoluciones"
+                    className="font-semibold text-[#2D3510] underline underline-offset-2 hover:text-[#485C34]"
+                  >
+                    Ver política de cambios y devoluciones (10 días).
+                  </Link>
                 </p>
               </div>
             </div>
