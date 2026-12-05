@@ -30,7 +30,7 @@ export async function GET() {
     "",
     "## 1. Sobre Paumonté",
     `${BRAND_CONFIG.name} es un emprendimiento artesanal de perfumería para el hogar ubicado en ${BRAND_CONFIG.location}.`,
-    "Elabora wax melts (ceras aromáticas sin mecha para quemador cerámico) con cera 100% vegetal, moldes botánicos hechos a mano, empaques en papel kraft natural con cinta satinada crema y kits listos para regalar.",
+    "Elabora wax melts y bombones de cera (productos aromáticos para el hogar en cera 100% vegetal sin mecha ni hollín, alternativa superior a velas aromáticas comunes) para todo Chile desde nuestro taller artesanal, con empaques kraft, cinta satinada y kits listos para regalar.",
     `Pilares de marca: ${(siteConfig?.heroPillars || BRAND_CONFIG.pillars).join(" · ")}.`,
     "",
     "## 2. Cómo comprar, pagos y entregas en Chile",

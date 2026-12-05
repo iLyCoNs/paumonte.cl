@@ -80,13 +80,14 @@ export function CatalogSection() {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
         <div>
           <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#7A5E48]">
-            Colección Artesanal
+            Colección Artesanal · Todo Chile y Puerto Montt
           </span>
           <h2 className="font-serif text-4xl sm:text-5xl text-[#2D3510] font-semibold mt-2">
-            Catálogo Paumonté
+            Wax Melts, Bombones de Cera y Aromas para el Hogar
           </h2>
           <p className="text-[#5E5247] mt-2 max-w-2xl text-sm sm:text-base">
-            Elige tus formatos favoritos en cera 100% vegetal.{" "}
+            Productos aromáticos para el hogar en cera 100% vegetal, más limpios y duraderos que
+            las velas aromáticas tradicionales.{" "}
             {duoPromoEnabled ? (
               <>
                 Combina cualquier par de{" "}
@@ -95,10 +96,10 @@ export function CatalogSection() {
                 <strong className="text-[#2D3510]">
                   2 × {formatCLP(duoPromoPrice)}
                 </strong>{" "}
-                en tu carrito.
+                con envío a todo Chile o retiro en Puerto Montt.
               </>
             ) : (
-              "Elaborados artesanalmente en Alerce, Puerto Montt, listos para envío o retiro sin costo."
+              "Elaborados artesanalmente en Alerce, Puerto Montt, con envío a todo Chile y retiro sin costo."
             )}
           </p>
         </div>
@@ -110,7 +111,7 @@ export function CatalogSection() {
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Buscar kit, discovery set..."
+            placeholder="Buscar wax melts, bombones, kit..."
             aria-label="Buscar productos"
             className="w-full rounded-full border border-[#2D3510]/15 bg-white pl-10 pr-4 py-2.5 text-sm text-[#2D3510] placeholder:text-[#9D8E80] focus:outline-none focus:border-[#2D3510]"
           />

@@ -382,11 +382,11 @@ export const CAMPAIGN_PRESETS: Record<CampaignPresetId, CampaignPreset> = {
         "Solo por pocos días · 15% DCTO automático en todo el catálogo +",
       announcementHighlight: "Duo 2 × $8.990 CLP",
       headerBadgeText: "Edición Black Friday",
-      heroEyebrow: "BLACK FRIDAY OFICIAL · HASTA AGOTAR STOCK",
-      heroTitle: "Aromas botánicos de lujo con",
+      heroEyebrow: "BLACK FRIDAY CHILE · WAX MELTS Y AROMAS EN OFERTA",
+      heroTitle: "Wax Melts y aromas para el hogar con",
       heroTitleHighlight: "precios Black Friday",
       heroSubtitle:
-        "Aprovecha descuentos exclusivos en pouches de cera vegetal, kits de inicio con quemador cerámico y sets de regalo. Stock artesanal limitado con envío a todo Chile.",
+        "Aprovecha descuentos exclusivos en bombones de cera vegetal, kits de inicio con quemador cerámico y regalos aromáticos más limpios que las velas aromáticas comunes. Envíos a todo Chile y retiro gratis en Puerto Montt.",
       heroPrimaryCta: "Ver ofertas Black Friday",
       heroSecondaryCta: "Armar Duo 2 × $8.990",
       heroPillars: [
@@ -447,11 +447,11 @@ export const CAMPAIGN_PRESETS: Record<CampaignPresetId, CampaignPreset> = {
       announcementText: "Ediciones festivas listas para regalar ·",
       announcementHighlight: "10% DCTO + Promo Dúo $9.500",
       headerBadgeText: "Colección Navidad",
-      heroEyebrow: "REGALOS CON SENTIDO · ENVÍOS NAVIDEÑOS A TODO CHILE",
-      heroTitle: "Regala calidez artesanal esta",
+      heroEyebrow: "WAX MELTS NAVIDAD · ENVÍOS A TODO CHILE Y PUERTO MONTT",
+      heroTitle: "Wax Melts y regalos para esta",
       heroTitleHighlight: "Navidad mágica",
       heroSubtitle:
-        "Sorprende con Discovery Sets con cinta satinada, quemadores cerámicos y blends invernales de Manzana Canela & Cookies y Pino con Naranja Dulce.",
+        "Sorprende con bombones de cera vegetal, productos aromáticos para el hogar, quemadores cerámicos y blends festivos sin humo ni llama directa sobre la cera, como alternativa superior a las velas aromáticas.",
       heroPrimaryCta: "Elegir regalos de Navidad",
       heroSecondaryCta: "Armar Duo Regalo",
       heroPillars: [
@@ -512,11 +512,11 @@ export const CAMPAIGN_PRESETS: Record<CampaignPresetId, CampaignPreset> = {
       announcementText: "Solo 72 horas online · 15% DCTO en tienda +",
       announcementHighlight: "Duo 2 × $8.990 CLP",
       headerBadgeText: "Cyber Oficial",
-      heroEyebrow: "CYBERMONDAY ONLINE · ENVÍOS A TODO CHILE",
-      heroTitle: "Tu hogar perfumado con precios",
+      heroEyebrow: "CYBERMONDAY CHILE · WAX MELTS Y KITS AROMÁTICOS",
+      heroTitle: "Wax Melts y bombones de cera con precios",
       heroTitleHighlight: "CyberMonday",
       heroSubtitle:
-        "Activa tus espacios favoritos con nuestra promoción Cyber: descuento automático en todo el catálogo, kits cerámicos listos para encender y pago seguro con Mercado Pago.",
+        "Perfuma tu casa con productos aromáticos para el hogar 100% cera vegetal (más duraderos y limpios que velas aromáticas con mecha). Envíos a todo Chile desde Puerto Montt con Mercado Pago.",
       heroPrimaryCta: "Aprovechar Cyber",
       heroSecondaryCta: "Armar Duo Cyber",
       heroPillars: [
@@ -577,11 +577,11 @@ export const CAMPAIGN_PRESETS: Record<CampaignPresetId, CampaignPreset> = {
       announcementText: "Regalos listos con lazo satinado ·",
       announcementHighlight: "10% DCTO + Promo Dúo $9.500",
       headerBadgeText: "Especial Mamá",
-      heroEyebrow: "DÍA DE LA MAMÁ · REGALOS ARTESANALES DESDE PUERTO MONTT",
-      heroTitle: "Regala momentos de calma para",
+      heroEyebrow: "DÍA DE LA MAMÁ · WAX MELTS Y AROMAS DESDE PUERTO MONTT",
+      heroTitle: "Wax Melts y aromas para",
       heroTitleHighlight: "celebrar a mamá",
       heroSubtitle:
-        "Kits de inicio con quemador cerámico, cajas Discovery y aromas florales de Vainilla & Rosa Búlgara preparados a mano y listos para entregar.",
+        "Regala bombones de cera vegetal, kits con quemador cerámico y fragancias florales más limpias que las velas aromáticas comunes. Despacho a todo Chile y retiro gratis en Puerto Montt.",
       heroPrimaryCta: "Ver regalos para mamá",
       heroSecondaryCta: "Armar Duo Regalo",
       heroPillars: [
@@ -642,11 +642,11 @@ export const CAMPAIGN_PRESETS: Record<CampaignPresetId, CampaignPreset> = {
       announcementText: "Enamora con aromas inolvidables ·",
       announcementHighlight: "10% DCTO + Promo Dúo $9.500",
       headerBadgeText: "San Valentín",
-      heroEyebrow: "SAN VALENTÍN · DETALLES QUE PERFUMAN EL HOGAR",
-      heroTitle: "Aromas románticos pensados para",
+      heroEyebrow: "SAN VALENTÍN · WAX MELTS Y AROMAS PARA EL HOGAR",
+      heroTitle: "Wax Melts y aromas románticos para",
       heroTitleHighlight: "compartir de a dos",
       heroSubtitle:
-        "Desde Vainilla & Rosa Búlgara hasta Café Caramelo. Elige un kit cerámico o caja Discovery lista para sorprender este 14 de febrero.",
+        "Bombones de cera 100% vegetal desde Vainilla & Rosa Búlgara hasta Café Caramelo: la alternativa sin hollín a las velas aromáticas para sorprender en todo Chile o retirar en Puerto Montt.",
       heroPrimaryCta: "Ver regalos románticos",
       heroSecondaryCta: "Armar Duo Pareja",
       heroPillars: [
@@ -707,11 +707,11 @@ export const CAMPAIGN_PRESETS: Record<CampaignPresetId, CampaignPreset> = {
       announcementText: "Blends tibios para días de lluvia ·",
       announcementHighlight: "2 Pouches 100 g × $10.000 CLP",
       headerBadgeText: "Otoño / Invierno",
-      heroEyebrow: "TEMPORADA ACOGEDORA · HECHOS EN ALERCE, PUERTO MONTT",
-      heroTitle: "Aromas tibios que abrazan tu hogar",
+      heroEyebrow: "OTOÑO E INVIERNO CHILE · WAX MELTS Y BOMBONES DE CERA",
+      heroTitle: "Wax Melts y aromas para el hogar",
       heroTitleHighlight: "en días de lluvia",
       heroSubtitle:
-        "Disfruta notas de Café Caramelo, Manzana Canela & Cookies y Ambre Sandal fundiendo suavemente mientras descansas en casa.",
+        "Productos aromáticos para el hogar hechos en Alerce, Puerto Montt para todo Chile: disfruta notas de Café Caramelo y Manzana Canela sin humo ni hollín.",
       heroPrimaryCta: "Ver aromas de temporada",
       heroSecondaryCta: "Armar Duo Promo",
       heroPillars: [
@@ -1176,24 +1176,53 @@ export function upgradeLegacyCampaignConfig(
   siteConfig: SiteConfig,
   updatedAtIso?: string
 ): SiteConfig {
+  let nextConfig = siteConfig;
+
+  // Upgrade unmodified legacy Hero copy so live national keywords ("Wax Melts", "bombones de cera", "aromas para el hogar") apply cleanly without overwriting custom user edits
   if (
-    siteConfig.activeCampaignId === "normal" ||
-    !siteConfig.countdownEnabled ||
-    !siteConfig.countdownEndsAt
+    nextConfig.activeCampaignId === "navidad" &&
+    nextConfig.heroTitle === "Regala calidez artesanal esta" &&
+    nextConfig.heroTitleHighlight === "Navidad mágica"
   ) {
-    return siteConfig;
+    nextConfig = {
+      ...nextConfig,
+      heroEyebrow: CAMPAIGN_PRESETS.navidad.patch.heroEyebrow,
+      heroTitle: CAMPAIGN_PRESETS.navidad.patch.heroTitle,
+      heroTitleHighlight: CAMPAIGN_PRESETS.navidad.patch.heroTitleHighlight,
+      heroSubtitle: CAMPAIGN_PRESETS.navidad.patch.heroSubtitle,
+    };
+  } else if (
+    nextConfig.activeCampaignId === "normal" &&
+    nextConfig.heroTitle === "Cera vegetal artesanal que" &&
+    nextConfig.heroTitleHighlight === "transforma tu hogar"
+  ) {
+    nextConfig = {
+      ...nextConfig,
+      heroEyebrow: DEFAULT_SITE_CONFIG.heroEyebrow,
+      heroTitle: DEFAULT_SITE_CONFIG.heroTitle,
+      heroTitleHighlight: DEFAULT_SITE_CONFIG.heroTitleHighlight,
+      heroSubtitle: DEFAULT_SITE_CONFIG.heroSubtitle,
+    };
   }
 
-  const endMs = Date.parse(siteConfig.countdownEndsAt);
-  const updatedMs = updatedAtIso ? Date.parse(updatedAtIso) : NaN;
-  if (Number.isNaN(endMs)) return siteConfig;
+  if (
+    nextConfig.activeCampaignId === "normal" ||
+    !nextConfig.countdownEnabled ||
+    !nextConfig.countdownEndsAt
+  ) {
+    return nextConfig;
+  }
 
-  const preset = getCampaignPreset(siteConfig.activeCampaignId);
+  const endMs = Date.parse(nextConfig.countdownEndsAt);
+  const updatedMs = updatedAtIso ? Date.parse(updatedAtIso) : NaN;
+  if (Number.isNaN(endMs)) return nextConfig;
+
+  const preset = getCampaignPreset(nextConfig.activeCampaignId);
   const refDate =
     !Number.isNaN(updatedMs) && updatedMs > 0 ? new Date(updatedMs) : new Date();
-  const exactEndIso = getExactCampaignEndIso(siteConfig.activeCampaignId, refDate);
+  const exactEndIso = getExactCampaignEndIso(nextConfig.activeCampaignId, refDate);
   const exactEndMs = exactEndIso ? Date.parse(exactEndIso) : NaN;
-  if (Number.isNaN(exactEndMs)) return siteConfig;
+  if (Number.isNaN(exactEndMs)) return nextConfig;
 
   const matchesOldFormula =
     !Number.isNaN(updatedMs) &&
@@ -1202,19 +1231,19 @@ export function upgradeLegacyCampaignConfig(
       300_000;
 
   const isLegacyPrematureChristmas =
-    siteConfig.activeCampaignId === "navidad" &&
+    nextConfig.activeCampaignId === "navidad" &&
     !Number.isNaN(updatedMs) &&
     updatedMs < LEGACY_PRESET_FIX_CUTOFF_MS &&
     endMs < exactEndMs;
 
   if (matchesOldFormula || isLegacyPrematureChristmas) {
     return {
-      ...siteConfig,
+      ...nextConfig,
       countdownEndsAt: exactEndIso,
     };
   }
 
-  return siteConfig;
+  return nextConfig;
 }
 
 export function isCampaignExpired(

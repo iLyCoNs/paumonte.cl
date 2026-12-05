@@ -38,14 +38,15 @@ export function buildStoreFaqs(
     {
       id: "que-son-wax-melts",
       question:
-        "¿Qué son los wax melts y en qué se diferencian de una vela aromática?",
+        "¿Qué son los wax melts o bombones de cera y en qué se diferencian de las velas aromáticas?",
       answer:
-        "Los wax melts de Paumonté son piezas artesanales de cera 100% vegetal perfumada sin mecha. Se colocan en el plato superior seco de un quemador cerámico con una velita tealight sin aroma debajo: no generan hollín ni llama directa sobre la esencia, liberan aroma intenso de forma pareja y te permiten cambiar de fragancia cuando quieras.",
+        "Los wax melts (también conocidos como bombones de cera o ceras aromáticas sin mecha) de Paumonté están elaborados con cera 100% vegetal. Se colocan en el plato superior seco de un quemador cerámico con una velita tealight sin aroma debajo: ofrecen productos aromáticos para el hogar que no generan hollín ni llama directa sobre la esencia, perfuman con mayor intensidad y te permiten cambiar de aroma cuando quieras.",
       category: "uso",
     },
     {
       id: "como-usar-quemador",
-      question: "¿Cómo se usan los wax melts y se agrega agua al quemador?",
+      question:
+        "¿Cómo se usan los bombones de cera o wax melts para lograr mejores aromas para el hogar?",
       answer:
         "No se debe agregar agua. Coloca 1 o 2 piezas directamente en el plato superior seco del quemador cerámico y enciende una velita tealight sin aroma en la base. Al enfriarse, la cera vuelve a solidificarse para reutilizarla varias veces; cuando pierda aroma, entíbiala unos segundos y retírala con un algodón o papel absorbente.",
       category: "uso",

@@ -764,6 +764,168 @@ export const SEO_GUIDES: SeoGuide[] = [
       "regalos-corporativos-puerto-montt",
     ],
   },
+  {
+    slug: "bombones-de-cera-aromatica-chile",
+    categoryLabel: "Guías de Compra",
+    title:
+      "Bombones de cera aromática en Chile: qué son, cuánto rinden y dónde comprar cera vegetal",
+    metaTitle:
+      "Bombones de Cera Aromática Chile (100% Cera Vegetal desde $5.990) | Paumonté",
+    metaDescription:
+      "Guía completa sobre bombones de cera aromática o wax melts en Chile: por qué rinden más que las velas aromáticas comunes, cuánto duran y envío a todo Chile desde Puerto Montt.",
+    keywords: [
+      "bombones de cera",
+      "bombones de cera chile",
+      "bombones aromaticos de cera vegetal",
+      "wax melts chile",
+      "cera para quemador ceramico",
+    ],
+    quickAnswer:
+      "Los bombones de cera aromática (también llamados wax melts) son piezas sólidas de cera vegetal perfumada sin mecha que se derriten en un quemador cerámico. En Chile, un pouch de 100 g de Paumonté ($5.990 CLP o 2 × $10.000 CLP en promo Dúo) entrega entre 75 y 110 horas de aromas para el hogar sin humo ni hollín, con envíos a todas las regiones.",
+    coverImage: "/images/pouch-wax-melts.jpg",
+    coverImageAlt:
+      "Bombones de cera vegetal y wax melts Paumonté en pouch kraft 100 g",
+    readTimeMinutes: 4,
+    publishedAt: "2026-12-04",
+    updatedAt: "2026-12-04",
+    sections: [
+      {
+        heading: "Bombones de cera vs. velas aromáticas tradicionales: por qué cambiaron el estándar",
+        paragraphs: [
+          "En Chile muchas personas buscan 'bombones de cera' porque quieren disfrutar un perfume intenso en su living o dormitorio sin el humo ni el desgaste irregular de las velas aromáticas de mecha clásica.",
+          "Como los bombones se colocan en el plato superior de un quemador de cerámica y no en contacto directo con fuego, toda la fragancia se aprovecha de principio a fin y puedes combinar distintos aromas en la misma sesión.",
+        ],
+        table: {
+          headers: ["Criterio en Chile", "Bombones de Cera Paumonté (100 g)", "Alternativas promedio mercado"],
+          rows: [
+            ["Valor unitario 100 g", "$5.990 CLP (Promo 2 × $10.000)", "$6.500 – $12.990 CLP"],
+            ["Base de cera", "100% cera vegetal sin parafina", "Muchas mezclan parafina"],
+            ["Kit inicial c/ quemador", "$9.990 CLP completo (listo para usar)", "$15.000 – $25.000 CLP"],
+            ["Despacho Chile", "Starken / Chilexpress + retiro gratis Pto. Montt", "Solo courier pagado"],
+          ],
+        },
+      },
+      {
+        heading: "Aromas recomendados si es tu primera vez con bombones de cera",
+        paragraphs: [
+          "Si buscas probar varias notas antes de elegir tus pouches de 100 g, parte con el Discovery Set de 4 Aromas ($3.490 CLP), o elige directo nuestros favoritos nacionales:",
+        ],
+        bullets: [
+          "Café Caramelo y Manzana Canela & Cookies: intensidad alta ideal para salas amplias.",
+          "Mandarina Cake y Pino, Naranja Dulce & Canela: notas frescas y cítricas limpias.",
+          "Vainilla & Rosa Búlgara y Ambre Sandal: calidez floral o amaderada para dormitorios.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "¿Son lo mismo los bombones de cera y los wax melts?",
+        answer:
+          "Sí. Ambos nombres se refieren a piezas aromáticas de cera sin mecha diseñadas para fundirse en quemadores cerámicos o hornillos.",
+      },
+      {
+        question: "¿Envían bombones de cera desde Puerto Montt hacia Santiago y todo Chile?",
+        answer:
+          "Sí, despachamos pedidos todas las semanas vía Starken o Chilexpress a Santiago, Viña del Mar, Concepción, Temuco, Valdivia y todo Chile, además de entrega gratuita en nuestro punto de retiro en Puerto Montt.",
+      },
+    ],
+    recommendedProductSlugs: [
+      "wax-melts-pouch-100g",
+      "kit-de-inicio-completo",
+      "discovery-set-4-aromas",
+    ],
+    relatedSlugs: [
+      "productos-aromaticos-para-el-hogar-chile",
+      "que-son-wax-melts-vs-velas",
+      "cuanto-dura-un-wax-melt",
+    ],
+  },
+  {
+    slug: "productos-aromaticos-para-el-hogar-chile",
+    categoryLabel: "Aromas del Sur",
+    title:
+      "Productos aromáticos para el hogar en Chile: comparativa entre velas aromáticas, difusores y wax melts",
+    metaTitle:
+      "Productos Aromáticos y Aromas para el Hogar en Chile | Paumonté",
+    metaDescription:
+      "Compara productos aromáticos para el hogar en Chile: velas aromáticas tradicionales, difusores de varillas y wax melts de cera vegetal para perfumar tu casa por menos costo.",
+    keywords: [
+      "productos aromaticos para el hogar",
+      "aromas para el hogar chile",
+      "velas aromaticas sin llama chile",
+      "como perfumar la casa sin humo",
+      "wax melts vs difusor varillas",
+    ],
+    quickAnswer:
+      "Al elegir productos aromáticos para el hogar en Chile, los wax melts o bombones de cera vegetal superan en intensidad por peso a la mayoría de difusores de varillas y evitan el hollín de las velas aromáticas comunes, con un costo desde ~$59 CLP por hora de aroma al usar el pack 2 × $10.000 CLP.",
+    coverImage: "/images/hero-ritual.jpg",
+    coverImageAlt:
+      "Productos aromáticos artesanales para el hogar Paumonté con quemador cerámico y cera vegetal",
+    readTimeMinutes: 4,
+    publishedAt: "2026-12-04",
+    updatedAt: "2026-12-04",
+    sections: [
+      {
+        heading: "Comparativa real para elegir aromas para tu casa o departamento",
+        paragraphs: [
+          "Cuando buscas renovar los aromas para el hogar en Chile, no todos los formatos funcionan igual en espacios cerrados o abiertos:",
+        ],
+        table: {
+          headers: ["Tipo de producto", "Ventaja principal", "Limitación frente a Wax Melts"],
+          rows: [
+            [
+              "Velas aromáticas con mecha",
+              "Aportan luz cálida tradicional",
+              "Consumen esencia directo en la llama y generan hollín si se apagan mal",
+            ],
+            [
+              "Difusores de varillas / spray",
+              "Sin fuente de calor",
+              "Evaporan alcohol rápido en climas secos o calefaccionados y pierden potencia",
+            ],
+            [
+              "Wax Melts / Bombones de cera Paumonté",
+              "Control total de intensidad, sin hollín ni humo directo, reutilizables",
+              "Requieren quemador cerámico + tealight (incluidos en Kit de Inicio $9.990)",
+            ],
+          ],
+        },
+      },
+      {
+        heading: "Cómo armar tu rutina completa de aromas para el hogar desde el sur hacia todo Chile",
+        paragraphs: [
+          "Nuestro taller en Alerce, Puerto Montt combina fórmulas pensadas para perfumar departamentos en Santiago y casas amplias del sur de Chile con ingredientes vegetales nobles y empaque listo para regalar.",
+        ],
+        bullets: [
+          "Usa notas Cítricas/Gourmand ligeras de día (Mandarina Cake) en living y comedor.",
+          "Reserva Café Caramelo o Ambre Sandal para tardes de descanso o trabajo en casa.",
+          "Combina 2 pouches de 100 g con envío nacional para ahorrar por hora encendida.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "¿Son mejores los wax melts que las velas aromáticas para departamentos?",
+        answer:
+          "En departamentos donde las ventanas pasan más tiempo cerradas, fundir cera 100% vegetal sin quemar una mecha ni parafina ayuda a mantener el ambiente limpio sin manchas en muros ni humo al apagar.",
+      },
+      {
+        question: "¿Cuál es el set más completo para partir desde cero?",
+        answer:
+          "El Kit de Inicio Completo ($9.990 CLP) incluye quemador cerámico a elección, 1 pouch de 100 g de aroma y 2 velitas tealight sin aroma listas para encender.",
+      },
+    ],
+    recommendedProductSlugs: [
+      "kit-de-inicio-completo",
+      "discovery-set-8-aromas",
+      "wax-melts-pouch-100g",
+    ],
+    relatedSlugs: [
+      "bombones-de-cera-aromatica-chile",
+      "guia-familias-olfativas-hogar",
+      "como-usar-quemador-ceramico",
+    ],
+  },
 ];
 
 export function getGuideBySlug(slug: string): SeoGuide | undefined {

@@ -334,7 +334,9 @@ export default async function GuideDetailPage({
           </article>
 
           {(guide.slug === "cuanto-dura-un-wax-melt" ||
-            guide.slug === "guia-familias-olfativas-hogar") && (
+            guide.slug === "guia-familias-olfativas-hogar" ||
+            guide.slug === "bombones-de-cera-aromatica-chile" ||
+            guide.slug === "productos-aromaticos-para-el-hogar-chile") && (
             <AromaFinderCalculator showGuideLink={false} />
           )}
 

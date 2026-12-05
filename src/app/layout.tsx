@@ -20,17 +20,24 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   metadataBase: new URL(CANONICAL_ORIGIN),
-  title: "Paumonté | Wax Melts Artesanales y Perfumería para el Hogar — Chile",
+  title:
+    "Wax Melts Chile, Bombones de Cera y Aromas para el Hogar | Paumonté",
   description:
-    "Wax melts 100% cera vegetal hechos a mano en Alerce, Puerto Montt. Descubre Discovery Sets, Kits de Inicio con quemador cerámico y promo 2 × $10.000 CLP.",
+    "Compra wax melts y bombones de cera vegetal 100% artesanales con envío a todo Chile y retiro gratis en Puerto Montt. Alternativa limpia a velas aromáticas, productos aromáticos para el hogar, quemadores cerámicos y promo 2 × $10.000 CLP.",
   keywords: [
+    "wax melts",
     "wax melts chile",
+    "bombones de cera",
+    "bombones de cera aromatica",
+    "velas aromaticas",
+    "velas aromaticas sin llama",
+    "productos aromaticos para el hogar",
+    "aromas para el hogar",
     "wax melts puerto montt",
-    "paumonte",
     "cera vegetal",
     "perfumeria para el hogar",
     "quemador ceramico",
-    "discovery set aromas",
+    "paumonte",
   ],
   alternates: {
     canonical: CANONICAL_ORIGIN,
@@ -54,9 +61,10 @@ export const metadata: Metadata = {
     "geo.placename": "Alerce, Puerto Montt",
   },
   openGraph: {
-    title: "Paumonté | Wax Melts Artesanales y Perfumería para el Hogar",
+    title:
+      "Wax Melts Chile, Bombones de Cera y Aromas para el Hogar | Paumonté",
     description:
-      "Flores que inspiran · Hojas que renuevan · Aromas que acompañan. Wax melts 100% cera vegetal, kits con quemador y pack 2 × $10.000 CLP.",
+      "Wax melts y bombones de cera 100% vegetal: alternativa sin humo a velas aromáticas. Envíos a todo Chile y retiro gratis en Puerto Montt. Pack 2 × $10.000 CLP.",
     locale: "es_CL",
     siteName: "Paumonté",
     type: "website",
@@ -64,15 +72,15 @@ export const metadata: Metadata = {
     images: [
       {
         url: `${CANONICAL_ORIGIN}/images/hero-ritual.jpg`,
-        alt: "Paumonté — Quemador cerámico turquesa y cajas regalo de wax melts artesanales",
+        alt: "Paumonté — Wax melts, bombones de cera y quemador cerámico turquesa en Chile",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Paumonté | Wax Melts Artesanales y Perfumería para el Hogar",
+    title: "Wax Melts Chile y Bombones de Cera Vegetal | Paumonté",
     description:
-      "Wax melts 100% cera vegetal hechos a mano en Puerto Montt. Arma tu pack 2 × $10.000 CLP y paga online con Mercado Pago o WhatsApp.",
+      "Productos aromáticos para el hogar y wax melts sin humo hechos en Puerto Montt con envíos a todo Chile. Arma tu pack 2 × $10.000 CLP.",
     images: [`${CANONICAL_ORIGIN}/images/hero-ritual.jpg`],
   },
 };

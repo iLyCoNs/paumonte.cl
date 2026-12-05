@@ -25,42 +25,46 @@ export const CATEGORY_SEO: CategorySeoConfig[] = [
   {
     category: "Wax Melts",
     slug: "wax-melts",
-    title: "Wax Melts de Cera Vegetal 100 g en Chile | Paumonté",
-    h1: "Wax Melts Artesanales de Cera 100% Vegetal",
+    title:
+      "Wax Melts Chile y Bombones de Cera 100 g | Alternativa a Velas Aromáticas · Paumonté",
+    h1: "Wax Melts y Bombones de Cera 100% Vegetal en Chile",
     metaDescription:
-      "Compra wax melts artesanales 100% cera vegetal en pouches de 100 g desde $5.990 CLP o aprovecha la promo 2 × $10.000. Envíos desde Puerto Montt a todo Chile.",
+      "Compra wax melts y bombones de cera vegetal (100 g) desde $5.990 CLP o promo 2 × $10.000. Aromas para el hogar sin humo ni hollín con envío a todo Chile y retiro gratis en Puerto Montt.",
     intro:
-      "Piezas aromáticas moldeadas a mano en Alerce, Puerto Montt, sin parafina ni hollín. Elige entre familias Gourmand, Floral, Fresco Cítrico y Amaderado, y combina dos pouches de 100 g por $10.000 CLP automáticamente en tu carrito.",
+      "Piezas y bombones de cera aromática 100% vegetal moldeados a mano en Alerce, Puerto Montt para todo Chile. Disfruta aromas intensos para el hogar sin parafina, humo ni hollín como alternativa limpia a las velas aromáticas tradicionales, y combina dos pouches de 100 g por $10.000 CLP.",
   },
   {
     category: "Discovery Sets",
     slug: "discovery-sets",
-    title: "Discovery Sets y Cajas Regalo de Wax Melts | Paumonté",
-    h1: "Discovery Sets y Cajas Regalo Aromáticas",
+    title:
+      "Discovery Sets y Cajas de Aromas para el Hogar en Chile | Paumonté",
+    h1: "Discovery Sets y Cajas de Productos Aromáticos para el Hogar",
     metaDescription:
-      "Prueba 4 u 8 aromas de wax melts Paumonté en cajas kraft con cinta satinada desde $3.490 CLP. Regalos aromáticos listos para entregar en Puerto Montt y envíos a regiones.",
+      "Prueba 4 u 8 aromas de bombones de cera y wax melts Paumonté en cajas kraft con cinta satinada desde $3.490 CLP. Regalos aromáticos con envío a todo Chile y retiro en Puerto Montt.",
     intro:
-      "Cajas de degustación en papel kraft con ventana y lazo satinado pensadas para descubrir tu firma olfativa favorita o hacer un regalo artesanal listo para entregar.",
+      "Cajas de degustación en papel kraft con ventana y lazo satinado ideales para descubrir tus aromas para el hogar favoritos entre familias Gourmand, Floral, Fresco Cítrico y Amaderado.",
   },
   {
     category: "Kits & Quemadores",
     slug: "kits-y-quemadores",
-    title: "Kits de Inicio y Quemadores Cerámicos para Wax Melts | Paumonté",
-    h1: "Kits de Inicio y Quemadores Cerámicos",
+    title:
+      "Quemadores Cerámicos y Kits de Wax Melts (Sin Llama Directa) Chile | Paumonté",
+    h1: "Kits de Inicio y Quemadores Cerámicos para Bombones de Cera",
     metaDescription:
-      "Empieza tu ritual aromático con el Kit de Inicio Completo ($9.990 CLP) o quemadores cerámicos esmaltados desde $5.490 CLP en Turquesa, Crema y Mostaza.",
+      "Empieza tu ritual aromático con el Kit de Inicio Completo ($9.990 CLP) o quemadores cerámicos esmaltados desde $5.490 CLP. Envío a todo Chile y retiro en Puerto Montt.",
     intro:
-      "Quemadores de cerámica esmaltada diseñados para fundir suavemente la cera vegetal sin quemar las esencias, disponibles solos o en kit completo con pouch de 100 g y velitas tealight.",
+      "Quemadores de cerámica esmaltada pensados para fundir suavemente wax melts y bombones de cera vegetal sin quemar las esencias, disponibles solos o en kit completo con pouch de 100 g y velitas tealight.",
   },
   {
     category: "Edición Limitada",
     slug: "edicion-limitada",
-    title: "Wax Melts Edición Limitada de Temporada | Paumonté",
-    h1: "Edición Limitada de Temporada",
+    title:
+      "Wax Melts y Bombones de Cera Edición Limitada Chile | Paumonté",
+    h1: "Wax Melts y Aromas para el Hogar · Edición Limitada",
     metaDescription:
-      "Lotes pequeños de wax melts estacionales hechos a mano en Puerto Montt: Manzana Canela & Cookies y Pino, Naranja Dulce & Canela. Califican en promo 2 × $10.000 CLP.",
+      "Lotes pequeños de wax melts y bombones de cera estacionales en Chile: Manzana Canela & Cookies y Pino, Naranja Dulce & Canela. Califican en promo 2 × $10.000 CLP.",
     intro:
-      "Blends aromáticos de tiraje acotado inspirados en el invierno y celebraciones del sur de Chile. Disponibles hasta agotar lote y combinables en la promo 2 × $10.000 CLP.",
+      "Blends aromáticos artesanales de tiraje acotado hechos en Puerto Montt con envíos a regiones de Chile. Combínalos con cualquier pouch en la promo 2 × $10.000 CLP.",
   },
 ];
 
@@ -139,7 +143,7 @@ export function buildOrganizationSchema(
     },
     image: `${CANONICAL_ORIGIN}/images/hero-ritual.jpg`,
     description:
-      "Perfumería artesanal para el hogar elaborada en Alerce, Puerto Montt, Chile. Wax melts 100% cera vegetal, Discovery Sets, kits de inicio y quemadores cerámicos con retiro coordinado en Puerto Montt y envíos a todo Chile.",
+      "Tienda online en Chile de wax melts, bombones de cera vegetal, quemadores cerámicos y productos aromáticos para el hogar (alternativa sin humo a velas aromáticas), elaborados en Alerce, Puerto Montt con envíos a todo Chile y retiro coordinado en Puerto Montt.",
     telephone: "+56962461811",
     priceRange: "$3.490 - $9.990 CLP",
     currenciesAccepted: "CLP",
@@ -267,7 +271,7 @@ export function buildHomeGraphSchema(catalog: CatalogState) {
         "@type": "WebSite",
         "@id": `${CANONICAL_ORIGIN}/#website`,
         url: CANONICAL_ORIGIN,
-        name: "Paumonté | Perfumería Artesanal para el Hogar",
+        name: "Paumonté | Wax Melts, Bombones de Cera y Aromas para el Hogar — Chile",
         inLanguage: "es-CL",
         publisher: {
           "@id": `${CANONICAL_ORIGIN}/#organization`,
