@@ -224,9 +224,9 @@ export const SEO_GUIDES: SeoGuide[] = [
       "discovery-set-4-aromas",
     ],
     relatedSlugs: [
+      "cera-aromatica-para-quemador-chile",
       "como-usar-quemador-ceramico",
       "cera-vegetal-vs-parafina-hogar",
-      "cuanto-dura-un-wax-melt",
     ],
   },
   {
@@ -924,6 +924,87 @@ export const SEO_GUIDES: SeoGuide[] = [
       "bombones-de-cera-aromatica-chile",
       "guia-familias-olfativas-hogar",
       "como-usar-quemador-ceramico",
+    ],
+  },
+  {
+    slug: "cera-aromatica-para-quemador-chile",
+    categoryLabel: "Guías de Compra",
+    title:
+      "Cera aromática para quemador en Chile y Puerto Montt: guía completa de cera vegetal sin humo",
+    metaTitle:
+      "Cera Aromática Chile y Puerto Montt (100% Cera Vegetal) | Paumonté",
+    metaDescription:
+      "Compra cera aromática artesanal 100% vegetal para quemador desde $5.990 CLP (o 2 × $10.000) con envío a todo Chile y retiro gratis en Puerto Montt. Más limpia y duradera que una vela común.",
+    keywords: [
+      "cera aromatica",
+      "cera aromatica chile",
+      "cera aromatica puerto montt",
+      "cera aromatica para quemador",
+      "ceras aromaticas vegetales chile",
+    ],
+    quickAnswer:
+      "La cera aromática para quemador (conocida en inglés como wax melts o bombones de cera) está elaborada en Paumonté con 100% cera vegetal de soya para fundirse sin llama directa ni hollín. Elaborada en Alerce, Puerto Montt, ofrece entre 75 y 110 horas de fragancia por pouch de 100 g ($5.990 CLP o 2 × $10.000 CLP) con envío a todo Chile y retiro gratis en Puerto Montt.",
+    coverImage: "/images/quemadores-ceramicos.jpg",
+    coverImageAlt:
+      "Cera aromática 100% vegetal y quemadores cerámicos artesanales Paumonté en Puerto Montt y Chile",
+    readTimeMinutes: 4,
+    publishedAt: "2026-12-07",
+    updatedAt: "2026-12-07",
+    sections: [
+      {
+        heading: "Qué diferencia a nuestra cera aromática artesanal hecha en Puerto Montt",
+        paragraphs: [
+          "Muchas ceras aromáticas importadas o de bajo costo mezclan parafina derivada del petróleo que quema rápido y deja sensación pesada al cerrar ventanas. En Paumonté formulamos cada lote en Alerce, Puerto Montt exclusivamente con cera vegetal de soya y esencias finas equilibradas.",
+          "Eso permite que tanto hogares del sur lluvioso como departamentos en Santiago o regiones disfruten un perfume continuo y nítido desde la primera pieza.",
+        ],
+        table: {
+          headers: ["Aspecto clave", "Cera Aromática Paumonté", "Cera económica o vela común"],
+          rows: [
+            ["Base vegetal", "100% cera de soya artesanal", "Frecuente uso de parafina industrial"],
+            ["Precio 100 g en Chile", "$5.990 CLP (Promo 2 × $10.000)", "$6.500 – $12.990 CLP en otras tiendas"],
+            ["Kit con quemador incluido", "$9.990 CLP completo listo para usar", "$15.000 – $25.000 CLP promedio"],
+            ["Entrega local y nacional", "Retiro gratis en Puerto Montt + Starken/Chilexpress", "Solo despacho courier"],
+          ],
+        },
+      },
+      {
+        heading: "Cómo usar y retirar la cera aromática del quemador correctamente",
+        paragraphs: [
+          "Coloca 1 o 2 figuras de cera aromática en el plato superior completamente seco de tu quemador cerámico (sin agua) y enciende una velita tealight sin aroma en la base. Al enfriarse se solidifica limpia para volver a usarse varias veces.",
+        ],
+        bullets: [
+          "Usa 1 pieza en dormitorios o escritorios y 2 piezas en livings amplios.",
+          "Cuando termine el aroma, entibia 25 segundos con la velita para retirar el disco sólido de una sola vez.",
+          "Combina aromas Gourmand, Florales, Fresco Cítricos o Amaderados según la hora del día.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "¿Dónde comprar cera aromática en Puerto Montt con retiro el mismo día o sin costo?",
+        answer:
+          "Puedes comprar online en www.paumonte.cl pagando con Mercado Pago o WhatsApp y elegir retiro gratuito en nuestro punto de retiro en Puerto Montt (Av. Presidente Ibáñez #432, previa coordinación), además de despacho local en Alerce y Puerto Montt.",
+      },
+      {
+        question: "¿Hacen envíos de cera aromática y kits a Santiago y otras regiones de Chile?",
+        answer:
+          "Sí. Despachamos pouches de cera aromática, Discovery Sets y kits con quemadores cerámicos bien protegidos a todo Chile mediante Starken o Chilexpress.",
+      },
+      {
+        question: "¿Cuánto rinde un pouch de 100 g de cera aromática?",
+        answer:
+          "Cada pouch incluye entre 12 y 16 figuras que entregan entre 75 y 110 horas totales de aroma acumulado, bajando a ~$59 CLP por hora con la promo Dúo 2 × $10.000 CLP.",
+      },
+    ],
+    recommendedProductSlugs: [
+      "wax-melts-pouch-100g",
+      "kit-de-inicio-completo",
+      "quemador-ceramico-artesanal",
+    ],
+    relatedSlugs: [
+      "bombones-de-cera-aromatica-chile",
+      "como-usar-quemador-ceramico",
+      "productos-aromaticos-para-el-hogar-chile",
     ],
   },
 ];

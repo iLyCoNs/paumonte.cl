@@ -39,11 +39,11 @@ export function RitualGuide() {
               Ritual Paumonté
             </span>
             <h2 className="font-serif text-4xl sm:text-5xl text-[#2D3510] font-semibold mt-2">
-              ¿Cómo usar tus wax melts?
+              ¿Cómo usar tu cera aromática y wax melts?
             </h2>
             <p className="text-[#5E5247] mt-2 text-sm sm:text-base">
               Solo necesitas un quemador cerámico y una velita tealight sin aroma para
-              transformar tu espacio en minutos.
+              fundir tu cera aromática vegetal y transformar cualquier espacio sin humo.
             </p>
           </div>
 
@@ -104,10 +104,12 @@ export function RitualGuide() {
             Encuéntranos en Alerce y Puerto Montt
           </h2>
           <p className="text-sm sm:text-base text-[#3D251E]/85 leading-relaxed">
-            Elaboramos cada lote de forma artesanal en Alerce, Puerto Montt. Coordinamos
-            despachos locales, envíos a regiones y también contamos con{" "}
-            <strong>punto de venta presencial</strong> para que retires o elijas tus aromas
-            en persona.
+            Elaboramos cada lote de{" "}
+            <strong>cera aromática 100% vegetal y wax melts</strong> de forma
+            artesanal en Alerce, Puerto Montt. Coordinamos despachos locales en Puerto
+            Montt, envíos a todo Chile y también contamos con{" "}
+            <strong>punto de retiro presencial</strong> para que retires o elijas tus
+            aromas en persona.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">

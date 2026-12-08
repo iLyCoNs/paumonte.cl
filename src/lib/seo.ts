@@ -26,12 +26,12 @@ export const CATEGORY_SEO: CategorySeoConfig[] = [
     category: "Wax Melts",
     slug: "wax-melts",
     title:
-      "Wax Melts Chile y Bombones de Cera 100 g | Alternativa a Velas Aromáticas · Paumonté",
-    h1: "Wax Melts y Bombones de Cera 100% Vegetal en Chile",
+      "Wax Melts y Cera Aromática Chile (Bombones 100 g) | Paumonté",
+    h1: "Wax Melts y Cera Aromática 100% Vegetal en Chile",
     metaDescription:
-      "Compra wax melts y bombones de cera vegetal (100 g) desde $5.990 CLP o promo 2 × $10.000. Aromas para el hogar sin humo ni hollín con envío a todo Chile y retiro gratis en Puerto Montt.",
+      "Compra cera aromática, wax melts y bombones de cera vegetal (100 g) desde $5.990 CLP o promo 2 × $10.000. Aromas para el hogar sin humo con envío a todo Chile y retiro gratis en Puerto Montt.",
     intro:
-      "Piezas y bombones de cera aromática 100% vegetal moldeados a mano en Alerce, Puerto Montt para todo Chile. Disfruta aromas intensos para el hogar sin parafina, humo ni hollín como alternativa limpia a las velas aromáticas tradicionales, y combina dos pouches de 100 g por $10.000 CLP.",
+      "Cera aromática, piezas y bombones de cera 100% vegetal moldeados a mano en Alerce, Puerto Montt para todo Chile. Disfruta aromas intensos para el hogar sin parafina, humo ni hollín como alternativa limpia a las velas aromáticas tradicionales, y combina dos pouches de 100 g por $10.000 CLP.",
   },
   {
     category: "Discovery Sets",
@@ -143,7 +143,7 @@ export function buildOrganizationSchema(
     },
     image: `${CANONICAL_ORIGIN}/images/hero-ritual.jpg`,
     description:
-      "Tienda online en Chile de wax melts, bombones de cera vegetal, quemadores cerámicos y productos aromáticos para el hogar (alternativa sin humo a velas aromáticas), elaborados en Alerce, Puerto Montt con envíos a todo Chile y retiro coordinado en Puerto Montt.",
+      "Tienda online en Chile de cera aromática vegetal, wax melts, bombones de cera, quemadores cerámicos y productos aromáticos para el hogar (alternativa sin humo a velas aromáticas), elaborados en Alerce, Puerto Montt con envíos a todo Chile y retiro coordinado en Puerto Montt.",
     telephone: "+56962461811",
     priceRange: "$3.490 - $9.990 CLP",
     currenciesAccepted: "CLP",
@@ -216,7 +216,7 @@ export function buildProductSchemaNode(
       "@type": "Brand",
       name: BRAND_CONFIG.name,
     },
-    material: "Cera 100% vegetal",
+    material: "Cera aromática 100% vegetal (soya)",
     offers: {
       "@type": "Offer",
       url: productUrl,
@@ -271,7 +271,7 @@ export function buildHomeGraphSchema(catalog: CatalogState) {
         "@type": "WebSite",
         "@id": `${CANONICAL_ORIGIN}/#website`,
         url: CANONICAL_ORIGIN,
-        name: "Paumonté | Wax Melts, Bombones de Cera y Aromas para el Hogar — Chile",
+        name: "Paumonté | Wax Melts, Cera Aromática y Bombones para el Hogar — Chile",
         inLanguage: "es-CL",
         publisher: {
           "@id": `${CANONICAL_ORIGIN}/#organization`,

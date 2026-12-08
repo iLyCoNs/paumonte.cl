@@ -38,17 +38,17 @@ export function buildStoreFaqs(
     {
       id: "que-son-wax-melts",
       question:
-        "¿Qué son los wax melts o bombones de cera y en qué se diferencian de las velas aromáticas?",
+        "¿Qué es la cera aromática (wax melts o bombones de cera) y en qué se diferencian de las velas aromáticas?",
       answer:
-        "Los wax melts (también conocidos como bombones de cera o ceras aromáticas sin mecha) de Paumonté están elaborados con cera 100% vegetal. Se colocan en el plato superior seco de un quemador cerámico con una velita tealight sin aroma debajo: ofrecen productos aromáticos para el hogar que no generan hollín ni llama directa sobre la esencia, perfuman con mayor intensidad y te permiten cambiar de aroma cuando quieras.",
+        "La cera aromática de Paumonté (conocida como wax melts o bombones de cera sin mecha) está elaborada con cera 100% vegetal. Se coloca en el plato superior seco de un quemador cerámico con una velita tealight sin aroma debajo: ofrece productos aromáticos para el hogar sin hollín ni llama directa sobre la esencia, perfumando con mayor intensidad en todo Chile.",
       category: "uso",
     },
     {
       id: "como-usar-quemador",
       question:
-        "¿Cómo se usan los bombones de cera o wax melts para lograr mejores aromas para el hogar?",
+        "¿Cómo se usa la cera aromática o wax melts en quemador para lograr mejores aromas para el hogar?",
       answer:
-        "No se debe agregar agua. Coloca 1 o 2 piezas directamente en el plato superior seco del quemador cerámico y enciende una velita tealight sin aroma en la base. Al enfriarse, la cera vuelve a solidificarse para reutilizarla varias veces; cuando pierda aroma, entíbiala unos segundos y retírala con un algodón o papel absorbente.",
+        "No se debe agregar agua. Coloca 1 o 2 piezas de cera aromática directamente en el plato superior seco del quemador cerámico y enciende una velita tealight sin aroma en la base. Al enfriarse, la cera vuelve a solidificarse para reutilizarla varias veces; cuando pierda aroma, entíbiala unos segundos y retírala con un algodón o papel absorbente.",
       category: "uso",
     },
     promoFaq,

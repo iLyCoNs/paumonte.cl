@@ -17,7 +17,7 @@ export async function GET() {
   const lines: string[] = [
     "# Paumonté — Perfumería Artesanal para el Hogar (Chile)",
     "",
-    `> Tienda online chilena de wax melts, bombones de cera 100% vegetal, productos aromáticos para el hogar (alternativa sin humo a velas aromáticas), Discovery Sets, kits de inicio y quemadores cerámicos hechos a mano en Alerce, Puerto Montt con envíos a todo Chile. Web oficial: ${CANONICAL_ORIGIN}/`,
+    `> Tienda online chilena de cera aromática 100% vegetal, wax melts, bombones de cera y productos aromáticos para el hogar (alternativa sin humo a velas aromáticas), Discovery Sets, kits de inicio y quemadores cerámicos hechos a mano en Alerce, Puerto Montt con envíos a todo Chile. Web oficial: ${CANONICAL_ORIGIN}/`,
     "",
     "## Datos clave de la marca",
     `- Marca: ${BRAND_CONFIG.name} (${BRAND_CONFIG.instagramHandle})`,

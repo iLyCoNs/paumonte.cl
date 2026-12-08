@@ -447,11 +447,11 @@ export const CAMPAIGN_PRESETS: Record<CampaignPresetId, CampaignPreset> = {
       announcementText: "Ediciones festivas listas para regalar ·",
       announcementHighlight: "10% DCTO + Promo Dúo $9.500",
       headerBadgeText: "Colección Navidad",
-      heroEyebrow: "WAX MELTS NAVIDAD · ENVÍOS A TODO CHILE Y PUERTO MONTT",
-      heroTitle: "Wax Melts y regalos para esta",
+      heroEyebrow: "WAX MELTS NAVIDAD · CERA AROMÁTICA CHILE Y PUERTO MONTT",
+      heroTitle: "Wax Melts, cera aromática y regalos para esta",
       heroTitleHighlight: "Navidad mágica",
       heroSubtitle:
-        "Sorprende con bombones de cera vegetal, productos aromáticos para el hogar, quemadores cerámicos y blends festivos sin humo ni llama directa sobre la cera, como alternativa superior a las velas aromáticas.",
+        "Sorprende con cera aromática y bombones de cera vegetal para quemador, productos aromáticos para el hogar y kits sin humo ni hollín en todo Chile y Puerto Montt.",
       heroPrimaryCta: "Elegir regalos de Navidad",
       heroSecondaryCta: "Armar Duo Regalo",
       heroPillars: [
@@ -1178,10 +1178,11 @@ export function upgradeLegacyCampaignConfig(
 ): SiteConfig {
   let nextConfig = siteConfig;
 
-  // Upgrade unmodified legacy Hero copy so live national keywords ("Wax Melts", "bombones de cera", "aromas para el hogar") apply cleanly without overwriting custom user edits
+  // Upgrade unmodified legacy Hero copy so live national keywords ("Wax Melts", "cera aromática", "bombones de cera") apply cleanly without overwriting custom user edits
   if (
     nextConfig.activeCampaignId === "navidad" &&
-    nextConfig.heroTitle === "Regala calidez artesanal esta" &&
+    (nextConfig.heroTitle === "Regala calidez artesanal esta" ||
+      nextConfig.heroTitle === "Wax Melts y regalos para esta") &&
     nextConfig.heroTitleHighlight === "Navidad mágica"
   ) {
     nextConfig = {
@@ -1193,8 +1194,10 @@ export function upgradeLegacyCampaignConfig(
     };
   } else if (
     nextConfig.activeCampaignId === "normal" &&
-    nextConfig.heroTitle === "Cera vegetal artesanal que" &&
-    nextConfig.heroTitleHighlight === "transforma tu hogar"
+    ((nextConfig.heroTitle === "Cera vegetal artesanal que" &&
+      nextConfig.heroTitleHighlight === "transforma tu hogar") ||
+      (nextConfig.heroTitle === "Wax Melts y bombones de cera que" &&
+        nextConfig.heroTitleHighlight === "perfuman tu hogar"))
   ) {
     nextConfig = {
       ...nextConfig,

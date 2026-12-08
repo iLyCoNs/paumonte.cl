@@ -27,9 +27,9 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title:
-    "Wax Melts Chile, Bombones de Cera y Aromas para el Hogar | Paumonté",
+    "Wax Melts y Cera Aromática Chile | Bombones de Cera y Aromas para el Hogar · Paumonté",
   description:
-    "Compra wax melts y bombones de cera 100% vegetal en Chile: la alternativa limpia a velas aromáticas sin humo ni hollín. Envío a regiones y retiro gratis en Puerto Montt. Kits desde $9.990 y promo 2 × $10.000 CLP.",
+    "Compra cera aromática, wax melts y bombones de cera 100% vegetal en Chile: la alternativa limpia a velas aromáticas sin humo ni hollín. Envío a regiones y retiro gratis en Puerto Montt. Kits desde $9.990 y promo 2 × $10.000 CLP.",
   alternates: {
     canonical: CANONICAL_ORIGIN,
     types: {
@@ -43,9 +43,9 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title:
-      "Wax Melts Chile, Bombones de Cera y Aromas para el Hogar | Paumonté",
+      "Wax Melts y Cera Aromática Chile | Bombones de Cera y Aromas para el Hogar · Paumonté",
     description:
-      "Productos aromáticos para el hogar, wax melts y quemadores cerámicos con envíos a todo Chile y retiro gratis en Puerto Montt.",
+      "Cera aromática para quemador, wax melts y productos aromáticos para el hogar con envíos a todo Chile y retiro gratis en Puerto Montt.",
     locale: "es_CL",
     siteName: "Paumonté",
     type: "website",
@@ -53,15 +53,15 @@ export const metadata: Metadata = {
     images: [
       {
         url: `${CANONICAL_ORIGIN}/images/hero-ritual.jpg`,
-        alt: "Quemador cerámico turquesa, wax melts y bombones de cera Paumonté Chile",
+        alt: "Quemador cerámico turquesa, cera aromática y wax melts Paumonté Chile",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Wax Melts Chile y Bombones de Cera Vegetal | Paumonté",
+    title: "Wax Melts y Cera Aromática Chile | Paumonté",
     description:
-      "Alternativa limpia a velas aromáticas en cera 100% vegetal. Envíos a todo Chile y retiro en Puerto Montt.",
+      "Cera aromática 100% vegetal sin hollín ni humo. Envíos a todo Chile y retiro en Puerto Montt.",
     images: [`${CANONICAL_ORIGIN}/images/hero-ritual.jpg`],
   },
 };

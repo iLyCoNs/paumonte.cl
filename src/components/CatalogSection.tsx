@@ -83,11 +83,11 @@ export function CatalogSection() {
             Colección Artesanal · Todo Chile y Puerto Montt
           </span>
           <h2 className="font-serif text-4xl sm:text-5xl text-[#2D3510] font-semibold mt-2">
-            Wax Melts, Bombones de Cera y Aromas para el Hogar
+            Wax Melts, Cera Aromática y Aromas para el Hogar
           </h2>
           <p className="text-[#5E5247] mt-2 max-w-2xl text-sm sm:text-base">
-            Productos aromáticos para el hogar en cera 100% vegetal, más limpios y duraderos que
-            las velas aromáticas tradicionales.{" "}
+            Cera aromática, bombones de cera y productos aromáticos para el hogar en 100%
+            cera vegetal, más limpios y duraderos que las velas aromáticas tradicionales.{" "}
             {duoPromoEnabled ? (
               <>
                 Combina cualquier par de{" "}
@@ -111,7 +111,7 @@ export function CatalogSection() {
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Buscar wax melts, bombones, kit..."
+            placeholder="Buscar wax melts, cera aromática, kit..."
             aria-label="Buscar productos"
             className="w-full rounded-full border border-[#2D3510]/15 bg-white pl-10 pr-4 py-2.5 text-sm text-[#2D3510] placeholder:text-[#9D8E80] focus:outline-none focus:border-[#2D3510]"
           />
