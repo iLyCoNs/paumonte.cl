@@ -129,7 +129,7 @@ export default async function ProductDetailPage({
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      buildOrganizationSchema(catalog.siteConfig),
+      buildOrganizationSchema(catalog.siteConfig, catalog.products),
       {
         "@type": "BreadcrumbList",
         "@id": `${canonical}#breadcrumb`,

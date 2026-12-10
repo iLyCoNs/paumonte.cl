@@ -93,7 +93,7 @@ export default async function ReturnPolicyPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      buildOrganizationSchema(siteConfig),
+      buildOrganizationSchema(siteConfig, catalog.products),
       {
         "@type": "BreadcrumbList",
         "@id": `${canonical}#breadcrumb`,

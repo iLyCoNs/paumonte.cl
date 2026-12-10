@@ -119,7 +119,7 @@ export default async function GuideDetailPage({
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      buildOrganizationSchema(siteConfig),
+      buildOrganizationSchema(siteConfig, visibleProducts),
       {
         "@type": "BreadcrumbList",
         "@id": `${canonical}#breadcrumb`,

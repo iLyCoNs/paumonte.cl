@@ -37,6 +37,7 @@ export async function GET() {
       "Allow: /politica-de-devoluciones",
       "Allow: /_next/static/",
       "Allow: /images/",
+      "Allow: /media/",
       "Allow: /llms.txt",
       "Allow: /llms-full.txt",
       "Allow: /merchant-feed.xml",

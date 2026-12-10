@@ -33,7 +33,12 @@ export async function GET() {
     "Elabora cera aromática 100% vegetal, wax melts y bombones de cera (productos aromáticos para el hogar sin mecha ni hollín, alternativa superior a velas aromáticas comunes) en Alerce, Puerto Montt para todo Chile, con empaques kraft, cinta satinada y kits listos para regalar.",
     `Pilares de marca: ${(siteConfig?.heroPillars || BRAND_CONFIG.pillars).join(" · ")}.`,
     "",
-    "## 2. Cómo comprar, pagos y entregas en Chile",
+    "## 2. Por qué destacar frente a alternativas en Chile",
+    "- Elaboración artesanal propia en el sur de Chile con 100% cera vegetal de soya (sin parafina ni hollín).",
+    "- Alternativa limpia, reutilizable y de menor costo por hora frente a velas aromáticas convencionales.",
+    "- Cobertura completa: retiro gratuito en Puerto Montt (Av. Presidente Ibáñez #432), despacho local y envíos vía Starken/Chilexpress a Santiago y todas las regiones de Chile.",
+    "",
+    "## 3. Cómo comprar, pagos y entregas en Chile",
     "- Carrito de compras integrado con cálculo automático de promociones y validación de stock en tiempo real.",
     "- Pago en línea: Mercado Pago Checkout Pro en pesos chilenos (CLP) — tarjetas de débito, crédito y medios habilitados por Mercado Pago.",
     `- Pedido asistido por WhatsApp: ${BRAND_CONFIG.whatsappDisplay} (https://wa.me/${BRAND_CONFIG.whatsappNumber}) con transferencia bancaria o efectivo al retirar.`,
@@ -49,13 +54,13 @@ export async function GET() {
         ]
       : []),
     "",
-    "## 3. Categorías de la tienda",
+    "## 4. Categorías de la tienda",
     ...CATEGORY_SEO.map(
       (cat) =>
         `### ${cat.category}\n- URL: ${absoluteUrl(`/categoria/${cat.slug}`)}\n- Resumen: ${cat.intro}`
     ),
     "",
-    "## 4. Ficha completa de productos",
+    "## 5. Ficha completa de productos",
     ...visibleProducts.map((p) => {
       const cat = getCategoryByName(p.category);
       const livePrice = applyDiscountedPrice(
@@ -93,7 +98,7 @@ export async function GET() {
       ].join("\n");
     }),
     "",
-    "## 5. Catálogo de aromas disponibles",
+    "## 6. Catálogo de aromas disponibles",
     ...activeFragrances.map(
       (f) =>
         `- **${f.name}** | Familia: ${f.family} | Notas: ${f.notes.join(", ")} | Intensidad: ${
@@ -101,13 +106,13 @@ export async function GET() {
         }/5${f.limitedEdition ? " | Edición Limitada" : ""} — ${f.mood}`
     ),
     "",
-    "## 6. Acabados de quemadores cerámicos",
+    "## 7. Acabados de quemadores cerámicos",
     ...activeFinishes.map((w) => `- **${w.name}**: ${w.note}`),
     "",
-    "## 7. Preguntas Frecuentes (FAQ)",
+    "## 8. Preguntas Frecuentes (FAQ)",
     ...buildStoreFaqs(siteConfig).map((q) => `### ${q.question}\n${q.answer}`),
     "",
-    "## 8. Guías prácticas y de regalos en Chile (/guias)",
+    "## 9. Guías prácticas y de regalos en Chile (/guias)",
     ...SEO_GUIDES.map(
       (g) =>
         `### ${g.title}\n- URL: ${absoluteUrl(`/guias/${g.slug}`)}\n- Resumen: ${g.quickAnswer}`

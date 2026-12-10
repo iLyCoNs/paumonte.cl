@@ -107,7 +107,7 @@ export default async function CategoryPage({
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      buildOrganizationSchema(),
+      buildOrganizationSchema(catalog.siteConfig, catalog.products),
       {
         "@type": "BreadcrumbList",
         "@id": `${canonical}#breadcrumb`,

@@ -61,7 +61,7 @@ export default async function GuidesIndexPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      buildOrganizationSchema(catalog.siteConfig),
+      buildOrganizationSchema(catalog.siteConfig, catalog.products),
       {
         "@type": "BreadcrumbList",
         "@id": `${canonical}#breadcrumb`,

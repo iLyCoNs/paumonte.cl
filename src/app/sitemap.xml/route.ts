@@ -20,6 +20,9 @@ function resolveVerifiedPublicImage(imgPath: string): string | null {
   if (!imgPath || imgPath.startsWith("data:") || imgPath.startsWith("http")) {
     return null;
   }
+  if (/^\/media\/[a-f0-9]{16}\.(jpg|jpeg|png|webp)$/i.test(imgPath)) {
+    return `${CANONICAL_ORIGIN}${imgPath}`;
+  }
   const cleanRel = imgPath.replace(/^\/+/, "");
   const absDiskPath = path.join(process.cwd(), "public", cleanRel);
   if (!fs.existsSync(absDiskPath)) {

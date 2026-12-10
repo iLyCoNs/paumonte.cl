@@ -38,8 +38,14 @@ export interface IndexNowResult {
   ok: boolean;
   statusCode: number;
   submittedCount: number;
+  endpoints: Array<{ name: string; ok: boolean; statusCode: number }>;
   message: string;
 }
+
+const INDEXNOW_ENDPOINTS = [
+  { name: "IndexNow Global", url: "https://api.indexnow.org/indexnow" },
+  { name: "Bing IndexNow", url: "https://www.bing.com/indexnow" },
+];
 
 export async function submitIndexNowUrls(
   urls: string[]
@@ -49,47 +55,62 @@ export async function submitIndexNowUrls(
       ok: false,
       statusCode: 0,
       submittedCount: 0,
+      endpoints: [],
       message: "Sin URLs públicas para enviar.",
     };
   }
 
   const cleanHost = new URL(CANONICAL_ORIGIN).host;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 3500);
+  const payload = JSON.stringify({
+    host: cleanHost,
+    key: INDEXNOW_KEY,
+    keyLocation: INDEXNOW_KEY_URL,
+    urlList: urls.slice(0, 10000),
+  });
 
-  try {
-    const res = await fetch("https://api.indexnow.org/indexnow", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-      },
-      body: JSON.stringify({
-        host: cleanHost,
-        key: INDEXNOW_KEY,
-        keyLocation: INDEXNOW_KEY_URL,
-        urlList: urls.slice(0, 10000),
-      }),
-      signal: controller.signal,
-    });
+  const results = await Promise.all(
+    INDEXNOW_ENDPOINTS.map(async (ep) => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+      try {
+        const res = await fetch(ep.url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+          },
+          body: payload,
+          signal: controller.signal,
+        });
+        return {
+          name: ep.name,
+          ok: res.status >= 200 && res.status < 300,
+          statusCode: res.status,
+        };
+      } catch {
+        return {
+          name: ep.name,
+          ok: false,
+          statusCode: 0,
+        };
+      } finally {
+        clearTimeout(timer);
+      }
+    })
+  );
 
-    const ok = res.status >= 200 && res.status < 300;
-    return {
-      ok,
-      statusCode: res.status,
-      submittedCount: urls.length,
-      message: ok
-        ? `IndexNow aceptó ${urls.length} URLs (HTTP ${res.status}) para Bing, DuckDuckGo y motores de IA.`
-        : `IndexNow respondió HTTP ${res.status}. Verifica en producción una vez desplegado.`,
-    };
-  } catch {
-    return {
-      ok: false,
-      statusCode: 0,
-      submittedCount: urls.length,
-      message:
-        "No se pudo contactar api.indexnow.org desde este entorno; funciona automáticamente en producción.",
-    };
-  } finally {
-    clearTimeout(timer);
-  }
+  const anyOk = results.some((r) => r.ok);
+  const firstOk = results.find((r) => r.ok) ?? results[0];
+  const detailText = results
+    .map((r) => `${r.name}: HTTP ${r.statusCode || "sin respuesta"}`)
+    .join(" · ");
+
+  return {
+    ok: anyOk,
+    statusCode: firstOk?.statusCode ?? 0,
+    submittedCount: urls.length,
+    endpoints: results,
+    message: anyOk
+      ? `Enviadas ${urls.length} URLs a Bing/IA (${detailText}).`
+      : `Sin confirmación inmediata de IndexNow (${detailText}). Verifica en producción.`,
+  };
 }

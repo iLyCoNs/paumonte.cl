@@ -13,6 +13,13 @@ import {
   sanitizeSiteConfig,
   upgradeLegacyCampaignConfig,
 } from "@/lib/campaigns";
+import { getKvConfig } from "@/lib/kvConfig";
+import {
+  catalogHasInlineDataImages,
+  externalizeCatalogMedia,
+} from "@/lib/mediaStore";
+
+export { getKvConfig };
 
 export type StorageMode = "kv" | "file" | "memory";
 
@@ -20,20 +27,6 @@ const KV_KEY = "paumonte:catalog:v1";
 const LOCAL_FILE_PATH = path.join(process.cwd(), "data", "catalog-store.json");
 
 let memoryCatalog: CatalogState | null = null;
-
-export function getKvConfig(): { url: string; token: string } | null {
-  const url =
-    process.env.UPSTASH_REDIS_REST_URL?.trim() ||
-    process.env.KV_REST_API_URL?.trim();
-  const token =
-    process.env.UPSTASH_REDIS_REST_TOKEN?.trim() ||
-    process.env.KV_REST_API_TOKEN?.trim();
-
-  if (url && token) {
-    return { url: url.replace(/\/+$/, ""), token };
-  }
-  return null;
-}
 
 function normalizeState(raw: Partial<CatalogState> | null | undefined): CatalogState {
   if (!raw) return DEFAULT_CATALOG_STATE;
@@ -175,6 +168,34 @@ export async function pingKvConnection(): Promise<{
   }
 }
 
+async function persistCatalogPayload(cleanState: CatalogState): Promise<StorageMode> {
+  const kv = getKvConfig();
+  if (kv) {
+    const res = await fetch(kv.url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${kv.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(["SET", KV_KEY, JSON.stringify(cleanState)]),
+    });
+    if (!res.ok) {
+      throw new Error("No se pudo guardar en Vercel KV / Upstash Redis.");
+    }
+    memoryCatalog = cleanState;
+    return "kv";
+  }
+
+  memoryCatalog = cleanState;
+  try {
+    await fs.mkdir(path.dirname(LOCAL_FILE_PATH), { recursive: true });
+    await fs.writeFile(LOCAL_FILE_PATH, JSON.stringify(cleanState, null, 2), "utf-8");
+    return "file";
+  } catch {
+    return "memory";
+  }
+}
+
 export async function getCatalogState(): Promise<CatalogState> {
   const kv = getKvConfig();
   if (kv) {
@@ -191,7 +212,20 @@ export async function getCatalogState(): Promise<CatalogState> {
             typeof parsedFirst === "string"
               ? (JSON.parse(parsedFirst) as Partial<CatalogState>)
               : (parsedFirst as Partial<CatalogState>);
-          return normalizeState(parsedObj);
+          const normalized = normalizeState(parsedObj);
+          if (catalogHasInlineDataImages(normalized)) {
+            try {
+              const { state: externalized, changed } =
+                await externalizeCatalogMedia(normalized);
+              if (changed) {
+                await persistCatalogPayload(externalized).catch(() => undefined);
+                return externalized;
+              }
+            } catch {
+              return normalized;
+            }
+          }
+          return normalized;
         }
       }
     } catch (err) {
@@ -206,6 +240,19 @@ export async function getCatalogState(): Promise<CatalogState> {
   try {
     const raw = await fs.readFile(LOCAL_FILE_PATH, "utf-8");
     const parsed = normalizeState(JSON.parse(raw) as Partial<CatalogState>);
+    if (catalogHasInlineDataImages(parsed)) {
+      try {
+        const { state: externalized, changed } =
+          await externalizeCatalogMedia(parsed);
+        if (changed) {
+          await persistCatalogPayload(externalized).catch(() => undefined);
+          return externalized;
+        }
+      } catch {
+        memoryCatalog = parsed;
+        return parsed;
+      }
+    }
     memoryCatalog = parsed;
     return parsed;
   } catch {
@@ -222,29 +269,7 @@ export async function saveCatalogState(nextState: CatalogState): Promise<{
     updatedAt: new Date().toISOString(),
   });
 
-  const kv = getKvConfig();
-  if (kv) {
-    const res = await fetch(kv.url, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${kv.token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(["SET", KV_KEY, JSON.stringify(cleanState)]),
-    });
-    if (!res.ok) {
-      throw new Error("No se pudo guardar en Vercel KV / Upstash Redis.");
-    }
-    memoryCatalog = cleanState;
-    return { state: cleanState, storageMode: "kv" };
-  }
-
-  memoryCatalog = cleanState;
-  try {
-    await fs.mkdir(path.dirname(LOCAL_FILE_PATH), { recursive: true });
-    await fs.writeFile(LOCAL_FILE_PATH, JSON.stringify(cleanState, null, 2), "utf-8");
-    return { state: cleanState, storageMode: "file" };
-  } catch {
-    return { state: cleanState, storageMode: "memory" };
-  }
+  const { state: finalState } = await externalizeCatalogMedia(cleanState);
+  const storageMode = await persistCatalogPayload(finalState);
+  return { state: finalState, storageMode };
 }

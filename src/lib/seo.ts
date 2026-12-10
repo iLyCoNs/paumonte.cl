@@ -1,6 +1,7 @@
 import {
   BRAND_CONFIG,
   DEFAULT_SITE_CONFIG,
+  formatCLP,
   isProductPurchasable,
   type CatalogState,
   type Product,
@@ -29,9 +30,9 @@ export const CATEGORY_SEO: CategorySeoConfig[] = [
       "Wax Melts y Cera Aromática Chile (Bombones 100 g) | Paumonté",
     h1: "Wax Melts y Cera Aromática 100% Vegetal en Chile",
     metaDescription:
-      "Compra cera aromática, wax melts y bombones de cera vegetal (100 g) desde $5.990 CLP o promo 2 × $10.000. Aromas para el hogar sin humo con envío a todo Chile y retiro gratis en Puerto Montt.",
+      "Compra cera aromática, wax melts y bombones de cera vegetal (100 g) hechos en Chile con promo Dúo automática. Aromas para el hogar sin humo con envío a todo Chile y retiro gratis en Puerto Montt.",
     intro:
-      "Cera aromática, piezas y bombones de cera 100% vegetal moldeados a mano en Alerce, Puerto Montt para todo Chile. Disfruta aromas intensos para el hogar sin parafina, humo ni hollín como alternativa limpia a las velas aromáticas tradicionales, y combina dos pouches de 100 g por $10.000 CLP.",
+      "Cera aromática, piezas y bombones de cera 100% vegetal moldeados a mano en Alerce, Puerto Montt para todo Chile. Disfruta aromas intensos para el hogar sin parafina, humo ni hollín como alternativa limpia a las velas aromáticas tradicionales, y combina dos pouches de 100 g con descuento automático en tu carrito.",
   },
   {
     category: "Discovery Sets",
@@ -40,7 +41,7 @@ export const CATEGORY_SEO: CategorySeoConfig[] = [
       "Discovery Sets y Cajas de Aromas para el Hogar en Chile | Paumonté",
     h1: "Discovery Sets y Cajas de Productos Aromáticos para el Hogar",
     metaDescription:
-      "Prueba 4 u 8 aromas de bombones de cera y wax melts Paumonté en cajas kraft con cinta satinada desde $3.490 CLP. Regalos aromáticos con envío a todo Chile y retiro en Puerto Montt.",
+      "Prueba 4 u 8 aromas de bombones de cera y wax melts Paumonté en cajas kraft con cinta satinada. Regalos aromáticos con envío a todo Chile y retiro en Puerto Montt.",
     intro:
       "Cajas de degustación en papel kraft con ventana y lazo satinado ideales para descubrir tus aromas para el hogar favoritos entre familias Gourmand, Floral, Fresco Cítrico y Amaderado.",
   },
@@ -51,7 +52,7 @@ export const CATEGORY_SEO: CategorySeoConfig[] = [
       "Quemadores Cerámicos y Kits de Wax Melts (Sin Llama Directa) Chile | Paumonté",
     h1: "Kits de Inicio y Quemadores Cerámicos para Bombones de Cera",
     metaDescription:
-      "Empieza tu ritual aromático con el Kit de Inicio Completo ($9.990 CLP) o quemadores cerámicos esmaltados desde $5.490 CLP. Envío a todo Chile y retiro en Puerto Montt.",
+      "Empieza tu ritual aromático con el Kit de Inicio Completo o quemadores cerámicos esmaltados en Turquesa, Crema y Mostaza. Envío a todo Chile y retiro en Puerto Montt.",
     intro:
       "Quemadores de cerámica esmaltada pensados para fundir suavemente wax melts y bombones de cera vegetal sin quemar las esencias, disponibles solos o en kit completo con pouch de 100 g y velitas tealight.",
   },
@@ -124,12 +125,24 @@ export function buildMerchantReturnPolicy() {
 }
 
 export function buildOrganizationSchema(
-  siteConfig: SiteConfig = DEFAULT_SITE_CONFIG
+  siteConfig: SiteConfig = DEFAULT_SITE_CONFIG,
+  products?: Product[]
 ) {
   const sameAs = [
     BRAND_CONFIG.instagramUrl,
     ...(siteConfig.googleReviewUrl ? [siteConfig.googleReviewUrl] : []),
   ];
+
+  const visibleProducts = (products || []).filter((p) => p.status !== "oculto");
+  const livePrices = visibleProducts
+    .map((p) => applyDiscountedPrice(p.price, siteConfig.globalDiscountPercent))
+    .filter((n) => Number.isFinite(n) && n > 0);
+  const priceRange =
+    livePrices.length > 0
+      ? `${formatCLP(Math.min(...livePrices))} - ${formatCLP(
+          Math.max(...livePrices)
+        )} CLP`
+      : "$3.490 - $11.990 CLP";
 
   return {
     "@type": "Store",
@@ -145,10 +158,18 @@ export function buildOrganizationSchema(
     description:
       "Tienda online en Chile de cera aromática vegetal, wax melts, bombones de cera, quemadores cerámicos y productos aromáticos para el hogar (alternativa sin humo a velas aromáticas), elaborados en Alerce, Puerto Montt con envíos a todo Chile y retiro coordinado en Puerto Montt.",
     telephone: "+56962461811",
-    priceRange: "$3.490 - $9.990 CLP",
+    priceRange,
     currenciesAccepted: "CLP",
     paymentAccepted:
       "Mercado Pago, Tarjeta de Débito, Tarjeta de Crédito, Transferencia Bancaria, Efectivo",
+    knowsAbout: [
+      "Wax melts",
+      "Cera aromática 100% vegetal",
+      "Bombones de cera",
+      "Quemadores cerámicos",
+      "Productos aromáticos para el hogar",
+      "Velas aromáticas sin llama",
+    ],
     address: {
       "@type": "PostalAddress",
       streetAddress: "Alerce",
@@ -266,7 +287,7 @@ export function buildHomeGraphSchema(catalog: CatalogState) {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      buildOrganizationSchema(siteConfig),
+      buildOrganizationSchema(siteConfig, visibleProducts),
       {
         "@type": "WebSite",
         "@id": `${CANONICAL_ORIGIN}/#website`,
