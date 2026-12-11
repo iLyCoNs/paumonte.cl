@@ -83,10 +83,14 @@ export function HeroVideoBackground({
           once: true,
           passive: true,
         });
+        window.addEventListener("wheel", activate, {
+          once: true,
+          passive: true,
+        });
         window.addEventListener("keydown", activate, { once: true });
 
         const scheduleFallback = () => {
-          idleTimer = window.setTimeout(activate, 2600);
+          idleTimer = window.setTimeout(activate, 5200);
         };
         if (document.readyState === "complete") {
           scheduleFallback();
@@ -100,6 +104,7 @@ export function HeroVideoBackground({
         mobileMq.removeEventListener("change", onMobileChange);
         window.removeEventListener("pointerdown", activate);
         window.removeEventListener("scroll", activate);
+        window.removeEventListener("wheel", activate);
         window.removeEventListener("keydown", activate);
         if (idleTimer !== undefined) {
           window.clearTimeout(idleTimer);

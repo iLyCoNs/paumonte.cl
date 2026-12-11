@@ -111,13 +111,16 @@ export function Navbar() {
             <button
               type="button"
               onClick={openCart}
-              aria-label={`Carrito ${totalItems} — Abrir bolsa`}
+              title={`Abrir bolsa de compras (${totalItems})`}
               className="relative inline-flex items-center gap-1.5 sm:gap-2.5 rounded-full bg-[#2D3510] text-[#FCFCE4] px-3 sm:px-4 py-2 sm:py-2.5 text-sm font-medium shadow-sm hover:bg-[#3D3A13] transition-all cursor-pointer active:scale-[0.98]"
             >
-              <ShoppingBag className="w-4 h-4 text-[#E1BFA6]" />
-              <span className="hidden sm:inline">Carrito</span>
+              <ShoppingBag className="w-4 h-4 text-[#E1BFA6]" aria-hidden="true" />
+              <span className="sr-only sm:not-sr-only">Carrito</span>
               <span className="inline-flex items-center justify-center min-w-[20px] sm:min-w-[22px] h-[20px] sm:h-[22px] px-1.5 rounded-full bg-[#E1BFA6] text-[#2D3510] text-xs font-bold">
                 {totalItems}
+              </span>
+              <span className="sr-only">
+                {totalItems === 1 ? "producto en carrito" : "productos en carrito"}
               </span>
             </button>
 
