@@ -1,20 +1,27 @@
 import type { Metadata } from "next";
-import "@fontsource/cormorant-garamond/400.css";
-import "@fontsource/cormorant-garamond/500.css";
-import "@fontsource/cormorant-garamond/600.css";
-import "@fontsource/cormorant-garamond/700.css";
-import "@fontsource/cormorant-garamond/400-italic.css";
-import "@fontsource/cormorant-garamond/500-italic.css";
-import "@fontsource/cormorant-garamond/600-italic.css";
-import "@fontsource/plus-jakarta-sans/400.css";
-import "@fontsource/plus-jakarta-sans/500.css";
-import "@fontsource/plus-jakarta-sans/600.css";
-import "@fontsource/plus-jakarta-sans/700.css";
+import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { CatalogProvider } from "@/context/CatalogContext";
 import { getCatalogState } from "@/lib/catalogStore";
 import { CANONICAL_ORIGIN } from "@/lib/seo";
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+  adjustFontFallback: true,
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jakarta",
+  display: "swap",
+  adjustFontFallback: true,
+});
 
 export const dynamic = "force-dynamic";
 
@@ -116,10 +123,18 @@ export default async function RootLayout({
     finishes: rawCatalog.finishes.filter((w) => w.available !== false),
   };
 
+  const initialNowMs = Date.now();
+
   return (
-    <html lang="es-CL">
+    <html
+      lang="es-CL"
+      className={`${cormorant.variable} ${jakarta.variable}`}
+    >
       <body className="antialiased min-h-screen flex flex-col">
-        <CatalogProvider initialCatalog={publicCatalog}>
+        <CatalogProvider
+          initialCatalog={publicCatalog}
+          initialNowMs={initialNowMs}
+        >
           <CartProvider>{children}</CartProvider>
         </CatalogProvider>
       </body>

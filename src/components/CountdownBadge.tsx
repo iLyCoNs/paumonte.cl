@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Clock } from "lucide-react";
+import { useCatalog } from "@/context/CatalogContext";
 
 interface CountdownBadgeProps {
   label: string;
@@ -9,11 +10,11 @@ interface CountdownBadgeProps {
   variant?: "dock" | "hero";
 }
 
-function computeRemaining(endsAt?: string) {
-  if (!endsAt) return null;
+function computeRemaining(endsAt?: string, nowMs = Date.now()) {
+  if (!endsAt || !nowMs) return null;
   const targetMs = Date.parse(endsAt);
   if (Number.isNaN(targetMs)) return null;
-  const diff = targetMs - Date.now();
+  const diff = targetMs - nowMs;
   if (diff <= 0) return null;
 
   const totalSeconds = Math.floor(diff / 1000);
@@ -33,12 +34,13 @@ export function CountdownBadge({
   endsAt,
   variant = "dock",
 }: CountdownBadgeProps) {
+  const { initialNowMs } = useCatalog();
   const [remaining, setRemaining] = useState<ReturnType<
     typeof computeRemaining
-  > | null>(null);
+  >>(() => computeRemaining(endsAt, initialNowMs));
 
   useEffect(() => {
-    const sync = () => setRemaining(computeRemaining(endsAt));
+    const sync = () => setRemaining(computeRemaining(endsAt, Date.now()));
     sync();
     const timer = window.setInterval(sync, 1000);
     return () => window.clearInterval(timer);

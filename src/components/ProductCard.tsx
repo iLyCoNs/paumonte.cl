@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import {
   BRAND_CONFIG,
-  assetPath,
   formatCLP,
   getProductFinishOptions,
   getProductScentOptions,
@@ -24,6 +23,7 @@ import {
 import { formatProductBadge } from "@/lib/campaigns";
 import { useCart } from "@/context/CartContext";
 import { useCatalog } from "@/context/CatalogContext";
+import { OptimizedImage } from "./OptimizedImage";
 
 interface ProductCardProps {
   product: Product;
@@ -95,12 +95,14 @@ export function ProductCard({ product, onInspect }: ProductCardProps) {
         <Link
           href={`/producto/${product.slug}`}
           aria-label={`Ver ficha de ${product.name}`}
-          className="block w-full h-full"
+          className="relative block w-full h-full"
         >
-          <img
-            src={assetPath(product.image)}
+          <OptimizedImage
+            src={product.image}
             alt={product.imageAlt || `${product.name} — ${product.category} Paumonté`}
-            className={`w-full h-full object-cover transition-transform duration-500 ${
+            fill
+            sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 390px"
+            className={`object-cover transition-transform duration-500 ${
               isSoldOut
                 ? "grayscale-[45%] brightness-90"
                 : "group-hover:scale-[1.04]"
@@ -134,7 +136,7 @@ export function ProductCard({ product, onInspect }: ProductCardProps) {
           })()}
 
           {!isSoldOut && discountPct > 0 && (
-            <span className="ml-auto rounded-full bg-[#E1725D] text-white px-2.5 py-1 text-[11px] font-semibold shadow-xs">
+            <span className="ml-auto rounded-full bg-[#A83E2B] text-white px-2.5 py-1 text-[11px] font-semibold shadow-xs">
               -{discountPct}%
             </span>
           )}
@@ -271,7 +273,7 @@ export function ProductCard({ product, onInspect }: ProductCardProps) {
         <div className="mt-auto pt-5 border-t border-[#2D3510]/10 flex items-end justify-between gap-3">
           <div>
             {strikePrice && (
-              <div className="text-xs text-[#8D7D6E] line-through">
+              <div className="text-xs text-[#6F6255] line-through">
                 {formatCLP(strikePrice)}
               </div>
             )}

@@ -2,9 +2,10 @@
 
 import React from "react";
 import { Flame, Leaf, MapPin, MessageCircle, Sparkles } from "lucide-react";
-import { BRAND_CONFIG, assetPath } from "@/data/catalog";
+import { BRAND_CONFIG } from "@/data/catalog";
 import { useCatalog } from "@/context/CatalogContext";
 import { InstagramIcon } from "./InstagramIcon";
+import { OptimizedImage } from "./OptimizedImage";
 
 export function RitualGuide() {
   const { siteConfig } = useCatalog();
@@ -14,10 +15,12 @@ export function RitualGuide() {
       <div id="como-usar" className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-5">
           <div className="relative rounded-3xl overflow-hidden aspect-square bg-[#3D251E] shadow-xl">
-            <img
-              src={assetPath("/images/kit-inicio.jpg")}
+            <OptimizedImage
+              src="/images/kit-inicio.jpg"
               alt="Ritual de uso de wax melts en quemador cerámico"
-              className="w-full h-full object-cover"
+              fill
+              sizes="(max-width: 1024px) 92vw, 480px"
+              className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#2D3510]/85 via-transparent to-transparent flex items-end p-6">
               <div className="text-[#FCFCE4]">
@@ -75,7 +78,7 @@ export function RitualGuide() {
                   className="bg-white rounded-2xl border border-[#2D3510]/10 p-5 space-y-2.5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-serif text-3xl font-semibold text-[#E1BFA6]">
+                    <span className="font-serif text-3xl font-semibold text-[#8A6547]">
                       {item.step}
                     </span>
                     <Icon className="w-5 h-5 text-[#2D3510]" />

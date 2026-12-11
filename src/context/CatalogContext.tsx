@@ -24,6 +24,7 @@ interface CatalogContextValue {
   finishes: WarmerFinish[];
   siteConfig: SiteConfig;
   updatedAt: string;
+  initialNowMs: number;
   setCatalogState: (next: CatalogState) => void;
   refreshCatalog: (includeHidden?: boolean) => Promise<void>;
 }
@@ -33,9 +34,11 @@ const CatalogContext = createContext<CatalogContextValue | null>(null);
 export function CatalogProvider({
   children,
   initialCatalog = DEFAULT_CATALOG_STATE,
+  initialNowMs = 0,
 }: {
   children: React.ReactNode;
   initialCatalog?: CatalogState;
+  initialNowMs?: number;
 }) {
   const [catalog, setCatalog] = useState<CatalogState>(initialCatalog);
 
@@ -103,6 +106,7 @@ export function CatalogProvider({
         finishes: catalog.finishes,
         siteConfig: catalog.siteConfig || DEFAULT_SITE_CONFIG,
         updatedAt: catalog.updatedAt,
+        initialNowMs,
         setCatalogState: setCatalog,
         refreshCatalog,
       }}

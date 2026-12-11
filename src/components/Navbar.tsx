@@ -80,7 +80,7 @@ export function Navbar() {
             <Link
               href="/"
               className="focus:outline-none shrink-0"
-              aria-label="Ir al inicio de Paumonté"
+              aria-label="Paumonté Perfumería para el hogar — Inicio"
             >
               <BrandMark variant="wordmark" tone="dark" size="sm" />
             </Link>
@@ -111,7 +111,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={openCart}
-              aria-label={`Abrir carrito (${totalItems} productos)`}
+              aria-label={`Carrito ${totalItems} — Abrir bolsa`}
               className="relative inline-flex items-center gap-1.5 sm:gap-2.5 rounded-full bg-[#2D3510] text-[#FCFCE4] px-3 sm:px-4 py-2 sm:py-2.5 text-sm font-medium shadow-sm hover:bg-[#3D3A13] transition-all cursor-pointer active:scale-[0.98]"
             >
               <ShoppingBag className="w-4 h-4 text-[#E1BFA6]" />

@@ -113,7 +113,7 @@ export function CatalogSection() {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Buscar wax melts, cera aromática, kit..."
             aria-label="Buscar productos"
-            className="w-full rounded-full border border-[#2D3510]/15 bg-white pl-10 pr-4 py-2.5 text-sm text-[#2D3510] placeholder:text-[#9D8E80] focus:outline-none focus:border-[#2D3510]"
+            className="w-full rounded-full border border-[#2D3510]/15 bg-white pl-10 pr-4 py-2.5 text-sm text-[#2D3510] placeholder:text-[#6F6255] focus:outline-none focus:border-[#2D3510]"
           />
         </div>
       </div>

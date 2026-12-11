@@ -87,7 +87,7 @@ export function FragranceGuide() {
                   </div>
                 </div>
                 {frag.limitedEdition && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E1725D]/15 text-[#B44B37] px-2.5 py-1 text-[10px] font-semibold">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E1725D]/15 text-[#993725] px-2.5 py-1 text-[10px] font-semibold">
                     <Sparkles className="w-3 h-3" />
                     Ed. Limitada
                   </span>
@@ -135,7 +135,7 @@ export function FragranceGuide() {
                   className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
                     canBuyPouch
                       ? "bg-[#F2E6CD] hover:bg-[#2D3510] text-[#2D3510] hover:text-[#FCFCE4] cursor-pointer"
-                      : "bg-[#EAE4D8] text-[#8D7D6E] cursor-not-allowed"
+                      : "bg-[#EAE4D8] text-[#5E5247] cursor-not-allowed"
                   }`}
                 >
                   <Plus className="w-3.5 h-3.5" />

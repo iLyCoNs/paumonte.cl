@@ -3,13 +3,13 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
-  assetPath,
   type HeroShowcaseAspect,
   type HeroShowcaseMode,
   type HeroShowcaseShape,
   type HeroShowcaseTransition,
 } from "@/data/catalog";
 import { BrandMark } from "./BrandMark";
+import { OptimizedImage } from "./OptimizedImage";
 
 interface HeroShowcaseFrameProps {
   mode?: HeroShowcaseMode;
@@ -115,39 +115,56 @@ export function HeroShowcaseFrame({
               style={{ transform: `translateX(-${safeIndex * 100}%)` }}
             >
               {slides.map((src, idx) => (
-                <img
+                <div
                   key={`${src.slice(0, 48)}-${idx}`}
-                  src={assetPath(src)}
+                  className="relative w-full h-full shrink-0"
+                >
+                  <OptimizedImage
+                    src={src}
+                    alt={
+                      idx === 0
+                        ? "Paumonté Perfumería Artesanal — Portada"
+                        : `Paumonté — Vista portada ${idx + 1}`
+                    }
+                    fill
+                    priority={idx === 0}
+                    sizes="(max-width: 1024px) 92vw, 448px"
+                    className="object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          ) : (
+            slides.map((src, idx) => (
+              <div
+                key={`${src.slice(0, 48)}-${idx}`}
+                className={`absolute inset-0 transition-opacity duration-700 ${
+                  idx === safeIndex ? "opacity-100 z-[1]" : "opacity-0 z-0"
+                }`}
+              >
+                <OptimizedImage
+                  src={src}
                   alt={
                     idx === 0
                       ? "Paumonté Perfumería Artesanal — Portada"
                       : `Paumonté — Vista portada ${idx + 1}`
                   }
-                  className="w-full h-full object-cover shrink-0"
+                  fill
+                  priority={idx === 0}
+                  sizes="(max-width: 1024px) 92vw, 448px"
+                  className="object-cover"
                 />
-              ))}
-            </div>
-          ) : (
-            slides.map((src, idx) => (
-              <img
-                key={`${src.slice(0, 48)}-${idx}`}
-                src={assetPath(src)}
-                alt={
-                  idx === 0
-                    ? "Paumonté Perfumería Artesanal — Portada"
-                    : `Paumonté — Vista portada ${idx + 1}`
-                }
-                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
-                  idx === safeIndex ? "opacity-100 z-[1]" : "opacity-0 z-0"
-                }`}
-              />
+              </div>
             ))
           )
         ) : (
-          <img
-            src={assetPath(slides[0])}
+          <OptimizedImage
+            src={slides[0]}
             alt="Quemador cerámico artesanal Paumonté junto a caja regalo Discovery Set y cera vegetal"
-            className="w-full h-full object-cover"
+            fill
+            priority
+            sizes="(max-width: 1024px) 92vw, 448px"
+            className="object-cover"
           />
         )}
 
@@ -158,7 +175,7 @@ export function HeroShowcaseFrame({
               type="button"
               onClick={goPrev}
               aria-label="Foto anterior de portada"
-              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-black/35 hover:bg-black/60 backdrop-blur-xs text-white flex items-center justify-center transition-colors cursor-pointer"
+              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-black/65 backdrop-blur-xs text-white flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -166,23 +183,27 @@ export function HeroShowcaseFrame({
               type="button"
               onClick={goNext}
               aria-label="Siguiente foto de portada"
-              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-black/35 hover:bg-black/60 backdrop-blur-xs text-white flex items-center justify-center transition-colors cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-black/65 backdrop-blur-xs text-white flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
-            <div className="absolute top-3.5 right-3.5 z-20 flex items-center gap-1.5 rounded-full bg-black/35 backdrop-blur-xs px-2.5 py-1.5">
+            <div className="absolute top-3 right-3 z-20 flex items-center gap-0.5 rounded-full bg-black/45 backdrop-blur-xs px-1.5 py-0.5">
               {slides.map((_, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => setActiveIndex(idx)}
                   aria-label={`Ver foto ${idx + 1}`}
-                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                    idx === safeIndex
-                      ? "w-4 bg-[#FCFCE4]"
-                      : "w-1.5 bg-white/50 hover:bg-white/80"
-                  }`}
-                />
+                  className="w-6 h-6 inline-flex items-center justify-center cursor-pointer"
+                >
+                  <span
+                    className={`h-1.5 rounded-full transition-all ${
+                      idx === safeIndex
+                        ? "w-4 bg-[#FCFCE4]"
+                        : "w-1.5 bg-white/60 hover:bg-white/90"
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           </>

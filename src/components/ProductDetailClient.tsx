@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import {
   BRAND_CONFIG,
-  assetPath,
   formatCLP,
   getProductFinishOptions,
   getProductScentOptions,
@@ -31,6 +30,7 @@ import { formatProductBadge, formatProductHighlight } from "@/lib/campaigns";
 import { useCart } from "@/context/CartContext";
 import { useCatalog } from "@/context/CatalogContext";
 import { CategoryPageClient } from "./CategoryPageClient";
+import { OptimizedImage } from "./OptimizedImage";
 import { PaymentMethodsStrip } from "./PaymentMethodsStrip";
 
 interface ProductDetailClientProps {
@@ -128,13 +128,16 @@ export function ProductDetailClient({
         {/* Image Column */}
         <div className="lg:col-span-6">
           <div className="relative aspect-square rounded-3xl overflow-hidden bg-[#F2E6CD] border border-[#2D3510]/12 shadow-lg">
-            <img
-              src={assetPath(product.image)}
+            <OptimizedImage
+              src={product.image}
               alt={
                 product.imageAlt ||
                 `${product.name} — ${product.category} artesanal Paumonté`
               }
-              className={`w-full h-full object-cover ${
+              fill
+              priority
+              sizes="(max-width: 1024px) 92vw, 580px"
+              className={`object-cover ${
                 isSoldOut ? "grayscale-[40%] brightness-95" : ""
               }`}
             />
@@ -164,7 +167,7 @@ export function ProductDetailClient({
               })()}
 
               {!isSoldOut && discountPct > 0 && (
-                <span className="ml-auto rounded-full bg-[#E1725D] text-white px-3 py-1.5 text-xs font-bold">
+                <span className="ml-auto rounded-full bg-[#A83E2B] text-white px-3 py-1.5 text-xs font-bold">
                   -{discountPct}%
                 </span>
               )}
@@ -205,7 +208,7 @@ export function ProductDetailClient({
                 {formatCLP(effectivePrice)}
               </span>
               {strikePrice && (
-                <span className="text-base text-[#8D7D6E] line-through">
+                <span className="text-base text-[#6F6255] line-through">
                   {formatCLP(strikePrice)}
                 </span>
               )}

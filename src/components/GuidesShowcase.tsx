@@ -1,8 +1,8 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Clock } from "lucide-react";
-import { assetPath } from "@/data/catalog";
 import { SEO_GUIDES } from "@/data/guides";
+import { OptimizedImage } from "./OptimizedImage";
 
 export function GuidesShowcase() {
   const featured = SEO_GUIDES.filter((g) => g.featuredOnHome).slice(0, 4);
@@ -49,12 +49,13 @@ export function GuidesShowcase() {
               className="group bg-white rounded-3xl border border-[#2D3510]/12 overflow-hidden flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-[#2D3510]/30 transition-all"
             >
               <div>
-                <div className="aspect-[16/10] bg-[#EFEAE0] overflow-hidden">
-                  <img
-                    src={assetPath(guide.coverImage)}
+                <div className="relative aspect-[16/10] bg-[#EFEAE0] overflow-hidden">
+                  <OptimizedImage
+                    src={guide.coverImage}
                     alt={guide.coverImageAlt}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
+                    fill
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 290px"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
                 <div className="p-4 sm:p-5 space-y-2">

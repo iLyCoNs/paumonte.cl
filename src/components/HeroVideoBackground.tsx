@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { assetPath } from "@/data/catalog";
 
 interface HeroVideoBackgroundProps {
   videoUrl?: string;
@@ -45,6 +44,7 @@ export function HeroVideoBackground({
   const [failed, setFailed] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState<boolean | null>(null);
+  const [videoActivated, setVideoActivated] = useState(false);
 
   useEffect(() => {
     try {
@@ -62,9 +62,48 @@ export function HeroVideoBackground({
 
       motionMq.addEventListener("change", onMotionChange);
       mobileMq.addEventListener("change", onMobileChange);
+
+      let idleTimer: number | undefined;
+      const activate = () => {
+        setVideoActivated(true);
+        window.removeEventListener("pointerdown", activate);
+        window.removeEventListener("scroll", activate);
+        window.removeEventListener("keydown", activate);
+        if (idleTimer !== undefined) {
+          window.clearTimeout(idleTimer);
+        }
+      };
+
+      if (!motionMq.matches) {
+        window.addEventListener("pointerdown", activate, {
+          once: true,
+          passive: true,
+        });
+        window.addEventListener("scroll", activate, {
+          once: true,
+          passive: true,
+        });
+        window.addEventListener("keydown", activate, { once: true });
+
+        const scheduleFallback = () => {
+          idleTimer = window.setTimeout(activate, 2600);
+        };
+        if (document.readyState === "complete") {
+          scheduleFallback();
+        } else {
+          window.addEventListener("load", scheduleFallback, { once: true });
+        }
+      }
+
       return () => {
         motionMq.removeEventListener("change", onMotionChange);
         mobileMq.removeEventListener("change", onMobileChange);
+        window.removeEventListener("pointerdown", activate);
+        window.removeEventListener("scroll", activate);
+        window.removeEventListener("keydown", activate);
+        if (idleTimer !== undefined) {
+          window.clearTimeout(idleTimer);
+        }
       };
     } catch {
       setIsMobileViewport(false);
@@ -73,7 +112,7 @@ export function HeroVideoBackground({
   }, []);
 
   const activeVideoSrc =
-    isMobileViewport === null
+    !videoActivated || isMobileViewport === null
       ? undefined
       : isMobileViewport && mobileVideoUrl
         ? mobileVideoUrl
@@ -102,12 +141,11 @@ export function HeroVideoBackground({
         <video
           key={activeVideoSrc}
           src={activeVideoSrc}
-          poster={assetPath("/images/hero-ritual.jpg")}
           autoPlay
           loop
           muted
           playsInline
-          preload="metadata"
+          preload="auto"
           onCanPlay={() => setReady(true)}
           onError={() => setFailed(true)}
           style={{

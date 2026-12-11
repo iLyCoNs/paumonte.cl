@@ -158,7 +158,7 @@ export default async function HomePage() {
                   )}
 
                   {siteConfig.globalDiscountPercent > 0 && (
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-[#E1725D] text-white px-3.5 py-1.5 text-xs font-bold tracking-wide shadow-sm">
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-[#A83E2B] text-white px-3.5 py-1.5 text-xs font-bold tracking-wide shadow-sm">
                       <Sparkles className="w-3.5 h-3.5" />
                       -{siteConfig.globalDiscountPercent}% DCTO EN TIENDA
                     </div>

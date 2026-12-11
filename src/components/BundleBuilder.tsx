@@ -2,10 +2,11 @@
 
 import React, { useState } from "react";
 import { Check, ShoppingBag, Sparkles } from "lucide-react";
-import { assetPath, formatCLP, isProductPurchasable } from "@/data/catalog";
+import { formatCLP, isProductPurchasable } from "@/data/catalog";
 import { getCampaignPreset } from "@/lib/campaigns";
 import { useCart } from "@/context/CartContext";
 import { useCatalog } from "@/context/CatalogContext";
+import { OptimizedImage } from "./OptimizedImage";
 
 export function BundleBuilder() {
   const { addDuoPromo, effectivePriceMap } = useCart();
@@ -162,11 +163,12 @@ export function BundleBuilder() {
         <div className="lg:col-span-5">
           <div className="rounded-3xl bg-[#FAF6EF] text-[#2D3510] p-6 sm:p-8 shadow-2xl border border-[#E1BFA6]/40">
             <div className="flex items-center gap-4 pb-5 border-b border-[#2D3510]/10">
-              <img
-                src={assetPath(
-                  pouchProduct?.image || "/images/pouch-wax-melts.jpg"
-                )}
+              <OptimizedImage
+                src={pouchProduct?.image || "/images/pouch-wax-melts.jpg"}
                 alt="Dúo de Pouches 100g Paumonté"
+                width={80}
+                height={80}
+                sizes="80px"
                 className="w-20 h-20 rounded-2xl object-cover shrink-0 bg-[#F2E6CD]"
               />
               <div>

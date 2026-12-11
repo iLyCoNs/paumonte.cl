@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { Bell, Check, Clock, Flame, ShoppingBag, Sparkles, X } from "lucide-react";
 import {
   BRAND_CONFIG,
-  assetPath,
   formatCLP,
   getProductFinishOptions,
   getProductScentOptions,
@@ -14,6 +13,7 @@ import {
 import { formatProductBadge, formatProductHighlight } from "@/lib/campaigns";
 import { useCart } from "@/context/CartContext";
 import { useCatalog } from "@/context/CatalogContext";
+import { OptimizedImage } from "./OptimizedImage";
 
 interface ProductQuickViewModalProps {
   product: Product | null;
@@ -86,10 +86,12 @@ export function ProductQuickViewModal({
 
         {/* Image Column */}
         <div className="relative bg-[#F2E6CD] aspect-square md:aspect-auto">
-          <img
-            src={assetPath(product.image)}
+          <OptimizedImage
+            src={product.image}
             alt={product.imageAlt || product.name}
-            className="w-full h-full object-cover"
+            fill
+            sizes="(max-width: 768px) 92vw, 384px"
+            className="object-cover"
           />
           {product.status === "agotado" ||
           (product.stock !== null && product.stock <= 0) ? (
@@ -235,7 +237,7 @@ export function ProductQuickViewModal({
                 return (
                   <>
                     {strikePrice && (
-                      <div className="text-xs text-[#8D7D6E] line-through">
+                      <div className="text-xs text-[#6F6255] line-through">
                         {formatCLP(strikePrice * quantity)}
                       </div>
                     )}
