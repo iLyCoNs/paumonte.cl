@@ -14,6 +14,8 @@ export function collectAllPublicUrls(catalog: CatalogState): string[] {
     `${CANONICAL_ORIGIN}/llms.txt`,
     `${CANONICAL_ORIGIN}/llms-full.txt`,
     `${CANONICAL_ORIGIN}/merchant-feed.xml`,
+    `${CANONICAL_ORIGIN}/openai-feed.jsonl`,
+    `${CANONICAL_ORIGIN}/openai-feed.json`,
   ]);
 
   const visibleProducts = catalog.products.filter((p) => p.status !== "oculto");

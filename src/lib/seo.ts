@@ -169,6 +169,8 @@ export function buildOrganizationSchema(
       "Quemadores cerámicos",
       "Productos aromáticos para el hogar",
       "Velas aromáticas sin llama",
+      "Regalos de Navidad en Puerto Montt",
+      "Regalos artesanales listos para entregar en Puerto Montt y Chile",
     ],
     address: {
       "@type": "PostalAddress",
@@ -177,6 +179,45 @@ export function buildOrganizationSchema(
       addressRegion: "Los Lagos",
       addressCountry: "CL",
     },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: -41.3941802,
+      longitude: -72.9145614,
+    },
+    location: {
+      "@type": "Place",
+      name: `Punto de retiro oficial Paumonté — ${
+        siteConfig.pickupLocation || BRAND_CONFIG.pickupLocation
+      }`,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Av. Presidente Ibáñez 432",
+        addressLocality: "Puerto Montt",
+        addressRegion: "Los Lagos",
+        postalCode: "5501898",
+        addressCountry: "CL",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: -41.4629103,
+        longitude: -72.9289706,
+      },
+      hasMap: "https://www.google.com/maps/search/?api=1&query=-41.4629103,-72.9289706",
+    },
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+        ],
+        opens: "10:30",
+        closes: "19:30",
+      },
+    ],
     areaServed: [
       { "@type": "City", name: "Puerto Montt" },
       { "@type": "Place", name: "Alerce" },
@@ -224,6 +265,11 @@ export function buildProductSchemaNode(
       ? siteConfig.countdownEndsAt.split("T")[0]
       : `${new Date().getUTCFullYear()}-12-31`;
 
+  const material =
+    product.id === "quemador-ceramico"
+      ? "Cerámica esmaltada artesanal"
+      : "Cera aromática 100% vegetal (soya)";
+
   return {
     "@type": "Product",
     "@id": `${productUrl}#product`,
@@ -237,7 +283,23 @@ export function buildProductSchemaNode(
       "@type": "Brand",
       name: BRAND_CONFIG.name,
     },
-    material: "Cera aromática 100% vegetal (soya)",
+    countryOfOrigin: {
+      "@type": "Country",
+      name: "Chile",
+    },
+    material,
+    additionalProperty: [
+      {
+        "@type": "PropertyValue",
+        name: "Formato",
+        value: product.weightOrSize,
+      },
+      {
+        "@type": "PropertyValue",
+        name: "Presentación",
+        value: "Empaque artesanal kraft con cinta satinada listo para regalar",
+      },
+    ],
     offers: {
       "@type": "Offer",
       url: productUrl,
@@ -246,11 +308,16 @@ export function buildProductSchemaNode(
       priceValidUntil,
       availability: getSchemaAvailability(product),
       itemCondition: "https://schema.org/NewCondition",
+      availableDeliveryMethod: [
+        "http://purl.org/goodrelations/v1#DeliveryModePickUp",
+        "http://purl.org/goodrelations/v1#DeliveryModeParcelService",
+      ],
       seller: {
         "@id": `${CANONICAL_ORIGIN}/#organization`,
       },
       shippingDetails: {
         "@type": "OfferShippingDetails",
+        shippingLabel: "Retiro gratis en Puerto Montt (coord.)",
         shippingRate: {
           "@type": "MonetaryAmount",
           value: 0,

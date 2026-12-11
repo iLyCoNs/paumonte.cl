@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
-import { BRAND_CONFIG, isProductPurchasable } from "@/data/catalog";
-import { applyDiscountedPrice } from "@/lib/campaigns";
+import { BRAND_CONFIG } from "@/data/catalog";
 import { getCatalogState } from "@/lib/catalogStore";
-import { CANONICAL_ORIGIN, absoluteAssetUrl, absoluteUrl } from "@/lib/seo";
+import {
+  GOOGLE_HOME_FRAGRANCES_CATEGORY_ID,
+  normalizeCatalogForFeeds,
+} from "@/lib/feeds";
+import { CANONICAL_ORIGIN } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -15,57 +18,45 @@ function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
-function resolveMerchantAvailability(status: string, purchasable: boolean): string {
-  if (status === "proximamente") return "preorder";
-  if (!purchasable) return "out_of_stock";
-  return "in_stock";
-}
-
 export async function GET() {
   const catalog = await getCatalogState();
-  const siteConfig = catalog.siteConfig;
-  const visibleProducts = catalog.products.filter((p) => p.status !== "oculto");
+  const items = normalizeCatalogForFeeds(catalog);
 
-  const itemsXml = visibleProducts
-    .map((product) => {
-      const link = absoluteUrl(`/producto/${product.slug}`);
-      const imageLink = product.image.startsWith("data:")
-        ? absoluteAssetUrl("/images/pouch-wax-melts.jpg")
-        : absoluteAssetUrl(product.image);
-      const basePrice = Math.max(100, Math.round(Number(product.price) || 0));
-      const livePrice = applyDiscountedPrice(
-        basePrice,
-        siteConfig?.globalDiscountPercent
+  const itemsXml = items
+    .map((item) => {
+      const highlightLines = item.highlights.map(
+        (h) => `      <g:product_highlight>${escapeXml(h)}</g:product_highlight>`
       );
-      const availability = resolveMerchantAvailability(
-        product.status,
-        isProductPurchasable(product)
-      );
-
-      const salePriceLine =
-        livePrice < basePrice
-          ? `      <g:sale_price>${livePrice} CLP</g:sale_price>\n`
-          : "";
 
       return [
         "    <item>",
-        `      <g:id>${escapeXml(product.id.toUpperCase())}</g:id>`,
-        `      <g:title>${escapeXml(`${product.name} — ${BRAND_CONFIG.name}`)}</g:title>`,
-        `      <g:description>${escapeXml(
-          product.description || product.subtitle
-        )}</g:description>`,
-        `      <g:link>${escapeXml(link)}</g:link>`,
-        `      <g:image_link>${escapeXml(imageLink)}</g:image_link>`,
+        `      <g:id>${escapeXml(item.id)}</g:id>`,
+        `      <g:title>${escapeXml(item.title)}</g:title>`,
+        `      <g:description>${escapeXml(item.description)}</g:description>`,
+        `      <g:link>${escapeXml(item.link)}</g:link>`,
+        `      <g:image_link>${escapeXml(item.imageLink)}</g:image_link>`,
+        `      <g:additional_image_link>${escapeXml(
+          item.additionalImageLink
+        )}</g:additional_image_link>`,
         "      <g:condition>new</g:condition>",
-        `      <g:availability>${availability}</g:availability>`,
-        `      <g:price>${basePrice} CLP</g:price>`,
-        ...(salePriceLine ? [salePriceLine.trimEnd()] : []),
+        `      <g:availability>${item.merchantAvailability}</g:availability>`,
+        `      <g:price>${item.basePriceClp} CLP</g:price>`,
+        ...(item.livePriceClp < item.basePriceClp
+          ? [`      <g:sale_price>${item.livePriceClp} CLP</g:sale_price>`]
+          : []),
         `      <g:brand>${escapeXml(BRAND_CONFIG.name)}</g:brand>`,
         `      <g:product_type>${escapeXml(
-          `Perfumería para el Hogar > ${product.category}`
+          `Perfumería para el Hogar > ${item.category}`
         )}</g:product_type>`,
-        "      <g:google_product_category>595</g:google_product_category>",
+        `      <g:google_product_category>${GOOGLE_HOME_FRAGRANCES_CATEGORY_ID}</g:google_product_category>`,
+        `      <g:material>${escapeXml(item.material)}</g:material>`,
         "      <g:identifier_exists>no</g:identifier_exists>",
+        ...highlightLines,
+        "      <g:shipping>",
+        "        <g:country>CL</g:country>",
+        "        <g:service>Retiro gratis en Puerto Montt (coord.)</g:service>",
+        "        <g:price>0 CLP</g:price>",
+        "      </g:shipping>",
         "    </item>",
       ].join("\n");
     })

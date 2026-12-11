@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { formatCLP } from "@/data/catalog";
+import { formatCLP, isProductPurchasable } from "@/data/catalog";
 import { getCatalogState } from "@/lib/catalogStore";
 import {
   CANONICAL_ORIGIN,
@@ -97,6 +97,16 @@ export async function generateMetadata({
       "og:type": "product",
       "product:price:amount": String(livePrice),
       "product:price:currency": "CLP",
+      "product:availability":
+        product.status === "proximamente"
+          ? "preorder"
+          : isProductPurchasable(product)
+            ? "instock"
+            : "oos",
+      "product:brand": "Paumonté",
+      "product:condition": "new",
+      "product:retailer_item_id": product.id.toUpperCase(),
+      "product:category": product.category,
     },
   };
 }

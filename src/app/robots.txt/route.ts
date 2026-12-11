@@ -41,6 +41,8 @@ export async function GET() {
       "Allow: /llms.txt",
       "Allow: /llms-full.txt",
       "Allow: /merchant-feed.xml",
+      "Allow: /openai-feed.jsonl",
+      "Allow: /openai-feed.json",
       ...DISALLOWED_PATHS.map((p) => `Disallow: ${p}`),
       "",
     ].join("\n")
@@ -51,6 +53,8 @@ export async function GET() {
     `# Guía GEO / LLM: ${CANONICAL_ORIGIN}/llms.txt`,
     `# Catálogo extendido IA: ${CANONICAL_ORIGIN}/llms-full.txt`,
     `# Feed XML Google Merchant: ${CANONICAL_ORIGIN}/merchant-feed.xml`,
+    `# Feed OpenAI Shopping (JSONL): ${CANONICAL_ORIGIN}/openai-feed.jsonl`,
+    `# Feed OpenAI Shopping (JSON): ${CANONICAL_ORIGIN}/openai-feed.json`,
     "",
     ...blocks,
     `Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`,

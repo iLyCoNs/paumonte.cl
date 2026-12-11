@@ -53,6 +53,9 @@ export const SEO_GUIDES: SeoGuide[] = [
       "Ideas listas para regalar esta Navidad en Puerto Montt y todo Chile: Discovery Sets desde $3.490, Kits con quemador cerámico ($9.990) y edición limitada festiva con cinta satinada.",
     keywords: [
       "regalos navidad puerto montt",
+      "cera aromatica puerto montt",
+      "hornito quemador ceramica puerto montt",
+      "kits regalo navidad cera aromatica",
       "amigo secreto chile 3500",
       "regalos originales puerto montt",
       "regalos artesanales cera vegetal chile",
@@ -65,7 +68,7 @@ export const SEO_GUIDES: SeoGuide[] = [
       "Wax melts Edición Limitada y cajas regalo kraft Paumonté con cinta satinada en Puerto Montt",
     readTimeMinutes: 4,
     publishedAt: "2026-12-03",
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-11",
     featuredOnHome: true,
     sections: [
       {

@@ -58,11 +58,25 @@ export const metadata: Metadata = {
           url: `${CANONICAL_ORIGIN}/merchant-feed.xml`,
         },
       ],
+      "application/json": [
+        {
+          title: "Feed de productos Paumonté para OpenAI / ChatGPT Shopping",
+          url: `${CANONICAL_ORIGIN}/openai-feed.json`,
+        },
+      ],
+      "application/x-ndjson": [
+        {
+          title: "Feed OpenAI Merchants (JSONL)",
+          url: `${CANONICAL_ORIGIN}/openai-feed.jsonl`,
+        },
+      ],
     },
   },
   other: {
     "geo.region": "CL-LL",
     "geo.placename": "Alerce, Puerto Montt",
+    "geo.position": "-41.4629103;-72.9289706",
+    ICBM: "-41.4629103, -72.9289706",
   },
   openGraph: {
     title:
