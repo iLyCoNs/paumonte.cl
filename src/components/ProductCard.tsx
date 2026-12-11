@@ -322,9 +322,10 @@ export function ProductCard({ product, onInspect }: ProductCardProps) {
                 </>
               ) : (
                 <>
-                  <Plus className="w-4 h-4 text-[#E1BFA6]" />
-                  <ShoppingBag className="w-4 h-4 sm:hidden" />
-                  <span className="hidden sm:inline">Agregar</span>
+                  <Plus className="w-4 h-4 text-[#E1BFA6]" aria-hidden="true" />
+                  <ShoppingBag className="w-4 h-4 sm:hidden" aria-hidden="true" />
+                  <span className="sr-only sm:not-sr-only">Agregar</span>
+                  <span className="sr-only">{` ${product.name} al carrito`}</span>
                 </>
               )}
             </button>
